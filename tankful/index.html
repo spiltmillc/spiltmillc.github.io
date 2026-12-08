@@ -66,7 +66,7 @@ header .logo span{white-space:nowrap}
 .fab{position:absolute;right:12px;z-index:1000;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.15);display:grid;place-items:center}
 .fab svg{width:24px;height:24px}
 #locBtn{bottom:24px}
-@media(max-width:759px){#locBtn{bottom:calc(var(--sh,96px) + 14px)}.leaflet-bottom.leaflet-left{bottom:calc(var(--sh,96px) - 10px)}}
+@media(max-width:759px){#locBtn{bottom:min(calc(var(--sh,96px) + 14px),calc(100% - 128px))}.leaflet-bottom.leaflet-left{bottom:min(calc(var(--sh,96px) - 10px),calc(100% - 170px))}}
 .pp{position:relative;display:inline-flex;align-items:center;gap:4px;transform:translate(-50%,-100%);margin-top:-6px;white-space:nowrap;border-radius:999px;padding:3px 9px 3px 6px;font:500 15px/1.2 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
 .pp::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg);border-right:2px solid #fff;border-bottom:2px solid #fff}
 .pp svg{width:12px;height:12px;flex:none}
@@ -416,7 +416,38 @@ Petron|Alabang-Zapote Rd|14.445|121.000|Las Piñas
 Flying V|Real St|14.455|120.987|Las Piñas
 Caltex|SLEX Sucat|14.460|121.045|Muntinlupa
 Shell|SLEX Alabang|14.420|121.045|Muntinlupa
-Seaoil|National Rd Putatan|14.395|121.045|Muntinlupa`;
+Seaoil|National Rd Putatan|14.395|121.045|Muntinlupa
+Shell|Alabang-Zapote Rd|14.449|120.993|Las Piñas
+Caltex|CAA Rd|14.458|120.985|Las Piñas
+Seaoil|Marcos Alvarez Ave|14.426|120.975|Las Piñas
+Petron|Gov. Pascual Ave|14.666|120.957|Malabon
+Shell|Letre Rd|14.659|120.962|Malabon
+Caltex|M.H. Del Pilar St|14.676|120.952|Malabon
+Petron|Shaw Blvd Wack Wack|14.583|121.050|Mandaluyong
+Caltex|Boni Ave|14.574|121.036|Mandaluyong
+Shell|Sumulong Hwy|14.627|121.098|Marikina
+Caltex|Marcos Hwy|14.631|121.084|Marikina
+Petron|Alabang-Zapote Rd|14.426|121.030|Muntinlupa
+Cleanfuel|National Rd Tunasan|14.375|121.050|Muntinlupa
+Petron|North Bay Blvd|14.656|120.947|Navotas
+Shell|C-4 Rd|14.648|120.952|Navotas
+Petron|Sucat Rd|14.466|121.019|Parañaque
+Petron|Aguirre Ave BF Homes|14.449|121.022|Parañaque
+Caltex|NAIA Rd|14.502|121.003|Parañaque
+Phoenix|Quirino Ave|14.494|120.993|Parañaque
+Shell|Taft Ave|14.545|120.998|Pasay
+Seaoil|Roxas Blvd|14.540|120.990|Pasay
+Shell|C-5 Bagong Ilog|14.570|121.066|Pasig
+Cleanfuel|Ortigas Ave Ext|14.583|121.093|Pasig
+Petron|P. Herrera St|14.545|121.068|Pateros
+Shell|M. Almeda St|14.543|121.064|Pateros
+Petron|N. Domingo St|14.606|121.030|San Juan
+Caltex|Ortigas Ave Greenhills|14.598|121.047|San Juan
+Caltex|C-5 Bagumbayan|14.505|121.060|Taguig
+Phoenix|Gen. Luna St|14.528|121.072|Taguig
+Shell|MacArthur Hwy Malinta|14.696|120.968|Valenzuela
+Caltex|NLEX Karuhatan|14.689|120.978|Valenzuela
+Seaoil|Maysan Rd|14.700|120.976|Valenzuela`;
 const H=3600e3,NOW=Date.now();
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const NAMES=['Rider J.','Ben R.','Mae (ride-hailing)','Rico','Lalamove rider','Grab driver','Jun','Aileen','Dan','Tess'];
@@ -510,12 +541,12 @@ function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visi
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
   $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' in '+AN():(brand?brand+' ':'')+f.n+' in '+AN();
-  $('sumS').textContent=top?`Average ${peso(A.avg)} · cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
+  $('sumS').textContent=top?`Average ${peso(A.avg)} · `+(A.avg>=top.p.v?`cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:`all ${peso(top.p.v-A.avg)}/L or more above average`):'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.n)}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
-   :`<p class="empty">No station matches. Try another gas station, gas type or a city such as Pasig.</p>`;
+   :`<div class="empty"><p>No ${esc(brand||'')} stations${city?' in '+esc(city):''} in our sample yet.</p><p class="meta">This prototype has ${ST.length} sample stations. The real app will list every station.</p>${brand?`<button class="btn alt" data-clr="brand">Show all brands${city?' in '+esc(city):''}</button>`:''}${city?`<button class="btn alt" data-clr="city">Show ${esc(brand||'all stations')} in all cities</button>`:''}</div>`;
   $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
-$('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id)};
+$('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id);const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='brand'){brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set')}else{city='';saved.city='';persist()}renderAll()}};
 $('q').oninput=e=>{q=e.target.value;list();drawPins()};
 $('sCheap').onclick=()=>{sort='cheap';list()};$('sNear').onclick=()=>{sort='near';list()};
 /* bottom sheet: peek, half, full */
@@ -547,7 +578,7 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
   const closest=[...all].sort((a,b)=>a.d-b.d)[0],cheapest=[...all].sort((a,b)=>a.p.v-b.p.v)[0];
   const tile=(k,x,w)=>`<button class="tile" data-id="${x.s.id}"><span class="k">${k}</span><span class="v">${x.p.v.toFixed(2)}</span><span class="w">${esc(x.s.b+' '+x.s.n)}</span><span class="w">${esc(w)}</span></button>`;
-  $('tiles').innerHTML=tile('Cheapest near you',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest in '+AN(),cheapest,'saves '+peso((A.avg-cheapest.p.v)*L)+' / '+L+' L');
+  $('tiles').innerHTML=tile('Cheapest near you',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest in '+AN(),cheapest,(A.avg>=cheapest.p.v?'saves '+peso((A.avg-cheapest.p.v)*L):peso((cheapest.p.v-A.avg)*L)+' over avg')+' / '+L+' L');
   $('peek').innerHTML=`<b>Cheapest near you</b> ${peso(near.p.v)} · ${esc(near.s.b+' '+near.s.n)}<small>${near.d.toFixed(1)} km away · swipe up for more</small>`}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
