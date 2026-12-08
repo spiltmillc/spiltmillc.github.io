@@ -658,7 +658,7 @@ function badges(){const L=saved.log,photo=Object.values(saved.r).some(o=>Object.
 let onbNext=null,onbAfter=null;
 const TIPS=[['<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>','Pick today\'s vehicle','Tap your vehicle at the top. We set its station and gas for you.'],
  ['▼','Find the best price','Navy pins are below the NCR average. Orange pins are above it. Swipe up for the cheapest picks near you.'],
- ['₱','Fill up and save','At the station, tap Fill up. We track what you spend and save for each vehicle.'],
+ ['₱','Fill up and save','After you gas up, open the station and tap Fill up. Enter the liters (the price is filled in for you). We compare it with the NCR average to show what you saved.'],
  ['★','Help other drivers','Report or confirm a price to earn points and badges. Prices change every Tuesday.']];
 function onboard(step,after){if(after!==undefined)onbAfter=after;const o=$('onb');
   if(step===0){o.innerHTML=`<div class="pb onb"><div class="hero"><svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#1B355A"/><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#1B355A" stroke-width="4"/><path d="M44.5 10.5 L53.5 19.5" stroke="#1B355A" stroke-width="4.5" stroke-linecap="round"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#1B355A"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#F28A30"/></svg>
