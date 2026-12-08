@@ -43,7 +43,7 @@ header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);pad
 .filters{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;gap:8px;pointer-events:none}
 .pill.car{margin-left:auto;min-width:0}.pill.car select{background:#e8edf5;color:#1B355A;border-color:#e8edf5;box-shadow:none;min-height:40px;font-size:15px;max-width:160px;padding-left:12px}
 .pill.car::after{border-color:#1B355A}
-.me{margin-left:0!important;white-space:nowrap;flex-shrink:0}
+.pill.car+.me{margin-left:0}.pill.car[style*=none]+.me{margin-left:auto}.me{white-space:nowrap;flex-shrink:0}
 .filters .pill{flex:1 1 0;min-width:0}.filters .pill select{width:100%}
 header .logo span{white-space:nowrap}
 .pill{pointer-events:auto;position:relative;flex:0 1 auto}
@@ -445,7 +445,7 @@ function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
 $('detail').onclick=e=>{if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
-  else if(e.target.closest('[data-fill]'))logFill(sel);
+  else if(e.target.closest('[data-fill]')){const id=sel;needSign(()=>logFill(id),'Sign in to track fill-ups and savings for your vehicles.')}
   else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
   else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
 function report(id){const s=ST.find(x=>x.id===id);
@@ -479,7 +479,7 @@ $('meBtn').onclick=()=>{if(!saved.user){needSign(()=>$('meBtn').click(),'Sign in
   <button class="btn" data-garage>My garage</button>
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
   <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Reset</button></div>`;$('mePane').classList.add('on')};
-$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
+$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
 let afterSign=null;
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
   $('signPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
@@ -496,7 +496,7 @@ function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
     if($('codeRow').hidden){if(!/^(09\d{9}|639\d{9})$/.test(ph)){$('sErr').textContent='Enter a PH mobile number, like 0917 123 4567.';return}$('sErr').textContent='';$('codeRow').hidden=false;$('sBtn').textContent='Sign in';$('sCode').focus();return}
     if(!/^\d{6}$/.test($('sCode').value)){$('sErr').textContent='Enter the 6-digit code.';return}
     done({name:$('sName').value.trim()||'Driver',via:'mobile number ending '+ph.slice(-4)})};
-  function done(u){saved.user=u;persist();$('signPane').classList.remove('on');renderAll();toast('Welcome, '+u.name+'!');const f=afterSign;afterSign=null;if(f)f()}}
+  function done(u){saved.user=u;persist();applyCar(curCar());$('signPane').classList.remove('on');renderAll();toast('Welcome, '+u.name+'!');const f=afterSign;afterSign=null;if(f)f()}}
 $('signPane').onclick=e=>{if(e.target.closest('[data-close]'))$('signPane').classList.remove('on')};
 /* garage: vehicles, today's pick, savings dashboard */
 const TYPES={moto:['Motorcycle',5],car:['Car',40],suv:['SUV / pickup',60],van:['Van / truck',70]};
@@ -505,9 +505,9 @@ if(!saved.cars){saved.cars=[
   {id:'c1',name:'My motorcycle',type:'moto',tank:5,brand:'',grade:'g91',prod:'',budget:1500,fills:[{t:daysAgo(1),l:4.2,v:58.90,avg:60.40,st:'Seaoil Quezon Ave'},{t:daysAgo(4),l:4.5,v:59.20,avg:60.40,st:'Cleanfuel Tondo'},{t:daysAgo(7),l:4.0,v:61.10,avg:60.80,st:'Petron EDSA Cubao'}],sample:1},
   {id:'c2',name:'Family car',type:'car',tank:40,brand:'Petron',grade:'g95',prod:'XCS',budget:8000,fills:[{t:daysAgo(3),l:32,v:63.10,avg:64.60,st:'Petron EDSA Cubao'},{t:daysAgo(6),l:28,v:63.40,avg:64.80,st:'Petron Ortigas Ave'}],sample:1}];
   saved.car='c1';persist()}
-const curCar=()=>saved.cars.find(c=>c.id===saved.car)||null;
+const curCar=()=>saved.user?saved.cars.find(c=>c.id===saved.car)||null:null;
 function fillL(){const c=curCar();return c?c.tank:VEHS.find(x=>x.id===veh).l}
-function carOpts(){$('carSel').innerHTML=saved.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="">No vehicle</option><option value="+add">Add vehicle</option><option value="+garage">My garage</option>';$('carSel').value=saved.car||''}
+function carOpts(){$('cPill').style.display=saved.user?'':'none';$('carSel').innerHTML=saved.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="">No vehicle</option><option value="+add">Add vehicle</option><option value="+garage">My garage</option>';$('carSel').value=saved.car||''}
 function applyCar(c){if(!c)return;brand=c.brand||'';prod=c.prod||'';fuel=c.prod&&c.brand?PR[c.brand].find(x=>x[0]===c.prod)[1]:c.grade;$('bSel').value=brand;$('bPill').classList.toggle('set',!!brand)}
 $('carSel').onchange=e=>{const v=e.target.value;if(v==='+add'){carOpts();editCar(null);return}if(v==='+garage'){carOpts();garage();return}saved.car=v;persist();if(v)applyCar(curCar());renderAll();const c=curCar();if(c)toast('Gassing up '+c.name+' today.')};
 const monthFills=c=>{const n=new Date();return c.fills.filter(f=>{const d=new Date(f.t);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()})};
