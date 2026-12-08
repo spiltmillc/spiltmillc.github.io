@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tankful NCR prototype</title>
-<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price pins, sort stations by cheapest or nearest, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
+<title>TankFul NCR prototype</title>
+<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price markers with up and down arrows, sort stations by cheapest or nearest, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-/* VOICE brand guidelines: helpful kaibigan at the pump, Taglish, numbers first, no bold
+/* VOICE TankFul: helpful kaibigan at the pump, Taglish, numbers first, no bold
    IDEA the roadside price board: big condensed figures on clean white panels
    PICTURE a pinch-and-drag map of Metro Manila with standard teardrop map pins carrying prices
-   COLOUR cream ground, Go Teal, Mango for the cheapest, Price Up orange for pricier
-   TYPE Plus Jakarta Sans 400 and 500 only
+   COLOUR white ground, Night Navy for cheaper and actions, Sunset fill for pricier, Ink text
+   TYPE Nunito 400 and 500, 800 only for the TankFul wordmark
    LAYOUT phone: slim header, map with two filter pills, pull-up list; wide: map left, list right */
-:root{color-scheme:light dark;--bg:light-dark(#FFF8EE,#17212B);--ink:light-dark(#17212B,#FFF8EE);--mute:light-dark(#3D4A56,#b9c2cc);--line:light-dark(#E8DFD0,#2e3b48);--panel:light-dark(#ffffff,#1e2a36);--blue:#0B7A6B;--blue2:light-dark(#e3f2ef,#143a35);--yel:#FFB627;--coral:#C2410C;--land:light-dark(#f4ede0,#1b2530);--water:light-dark(#bcd6f2,#0a1a33);--road:light-dark(#ffffff,#2c3a50);--road2:light-dark(#ffd27a,#6b5320);--grey:light-dark(#8a94a6,#6b778c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0F1B2D);--ink:light-dark(#0F1B2D,#ffffff);--mute:light-dark(#4A5563,#b3bccb);--line:light-dark(#e3e7ee,#253552);--panel:light-dark(#ffffff,#16263f);--blue:light-dark(#1B355A,#3d6db0);--navy:#1B355A;--blue2:light-dark(#e8edf5,#1d3354);--yel:#F28A30;--coral:#F28A30;--land:light-dark(#f3f1ec,#142236);--water:light-dark(#c4d6ea,#0a1628);--road:light-dark(#ffffff,#25395a);--road2:light-dark(#f6c79b,#5a4126);--grey:#7d8893}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
 b,strong,h1,h2,h3,th{font-weight:400}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .app{display:grid;grid-template-rows:auto 1fr;height:100%}
-header{background:var(--blue);color:#fff;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;z-index:1001}
-.logo{font:500 24px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;z-index:1001}
+.logo{font:800 24px/1 Nunito,system-ui,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .area{font-size:14px;opacity:.85}
-.me{margin-left:auto;background:rgba(255,248,238,.16);border:0;border-radius:999px;padding:8px 14px;color:#fff;min-height:40px}
+.me{margin-left:auto;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:8px 14px;color:#fff;min-height:40px}
 .main{position:relative;display:grid;grid-template-columns:1fr;overflow:hidden}
 @media(min-width:760px){.main{grid-template-columns:minmax(0,1fr) 390px}}
 .mapwrap{position:relative;overflow:hidden}
@@ -50,18 +50,18 @@ header{background:var(--blue);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .fab svg{width:24px;height:24px}
 #locBtn{bottom:24px}
 @media(max-width:759px){#locBtn{bottom:calc(40% + 14px)}}
-.mk{position:relative;width:34px;height:44px}
-.mk svg{position:absolute;inset:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.mk .head{fill:var(--blue)}
-.mk.cheap .head{fill:var(--yel)}.mk.cheap .glyph{fill:#17212B}
-.mk.est:not(.cheap) .head{fill:#7d8893}
-.mk.sel .head{fill:#17212B}
-.glyph{fill:#FFF8EE}
-.lab{position:absolute;left:30px;top:2px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap;font-size:12px;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.lab span{display:block;font:500 15px/1.15 "Plus Jakarta Sans",system-ui,sans-serif}
-.mk.cheap .lab{background:var(--yel);color:#17212B;border-color:#e09a10}
-.mk.est .lab span{color:var(--mute);font-style:italic}
-.zlo .mk:not(.cheap):not(.sel) .lab{display:none}
+.pp{position:relative;display:inline-flex;align-items:center;gap:4px;transform:translate(-50%,-100%);margin-top:-6px;white-space:nowrap;border-radius:999px;padding:3px 9px 3px 6px;font:500 15px/1.2 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
+.pp::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg);border-right:2px solid #fff;border-bottom:2px solid #fff}
+.pp svg{width:12px;height:12px;flex:none}
+.pp .bn{font-size:12px;opacity:.85}
+.pp.dn{background:#1B355A;color:#fff}
+.pp.up{background:#F28A30;color:#0F1B2D}
+.pp.est{border-style:dashed;font-style:italic}
+.pp.sel{outline:3px solid #0F1B2D;outline-offset:1px;z-index:2}
+.pp.cheap{box-shadow:0 0 0 3px rgba(27,53,90,.25),0 2px 6px rgba(0,0,0,.25)}
+.zlo .pp:not(.cheap):not(.sel){padding:0;width:14px;height:14px;font-size:0;transform:translate(-50%,-50%);margin:0}
+.zlo .pp:not(.cheap):not(.sel)>*{display:none}
+.zlo .pp:not(.cheap):not(.sel)::after{display:none}
 .youdot{width:22px;height:22px;border-radius:50%;background:#2a7bff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,123,255,.22)}
 .setting #map{cursor:crosshair}
 .hint{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:1000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;display:none;white-space:nowrap}
@@ -74,7 +74,7 @@ header{background:var(--blue);color:#fff;padding:8px 16px;padding-top:max(8px,en
 @media(max-width:759px){.grab{display:block}}
 .shead{padding:8px 16px 10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
 .sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.sum h1{margin:0;font:500 24px/1.05 "Plus Jakarta Sans",system-ui,sans-serif}
+.sum h1{margin:0;font:500 24px/1.05 Nunito,system-ui,sans-serif}
 .sum span{color:var(--mute);font-size:14px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
 .ctl input{flex:1 1 150px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
@@ -87,14 +87,14 @@ header{background:var(--blue);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .list{overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
 .item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
 .item:hover{background:var(--blue2)}
-.mark{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:500 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;flex:none}
+.mark{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:500 15px/1 Nunito,system-ui,sans-serif;color:#fff;flex:none}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 .meta{font-size:13px;color:var(--mute)}
 .fr{font-size:13px}
-.fr.ok{color:light-dark(#1a7a3e,#6fdc95)}.fr.old{color:light-dark(#b4521f,#ffa071)}.fr.est{color:var(--mute);font-style:italic}
-.pr{font-variant-numeric:tabular-nums;font:500 22px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-align:right;white-space:nowrap}
-.pr small{display:block;font:400 12px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--mute)}
-.pr.cheap span{background:var(--yel);color:#17212B;padding:0 4px;border-radius:4px}
+.fr.ok{color:var(--blue)}.fr.old{color:var(--mute)}.fr.est{color:var(--mute);font-style:italic}
+.pr{font-variant-numeric:tabular-nums;font:500 22px/1 Nunito,system-ui,sans-serif;text-align:right;white-space:nowrap}
+.pr small{display:block;font:400 12px/1.3 Nunito,system-ui,sans-serif;color:var(--mute)}
+.pr span{display:inline-block;padding:1px 6px;border-radius:6px;margin-bottom:4px}.pr.dn span{color:var(--blue)}.pr.up span{background:#F28A30;color:#0F1B2D}.pr.cheap span{background:#1B355A;color:#fff}
 .empty{padding:24px 16px;color:var(--mute)}
 .note{padding:12px 16px 20px;font-size:13px;color:var(--mute)}
 .pane{position:absolute;inset:0;background:var(--panel);z-index:1002;overflow-y:auto;display:none}
@@ -102,36 +102,36 @@ header{background:var(--blue);color:#fff;padding:8px 16px;padding-top:max(8px,en
 @media(min-width:760px){.pane{left:auto;width:390px;border-left:1px solid var(--line)}}
 .ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
 .ph button{border:1px solid var(--line);background:none;border-radius:10px;min-width:44px;min-height:44px;font-size:20px}
-.ph h2{margin:0;font:500 24px/1.05 "Plus Jakarta Sans",system-ui,sans-serif}
+.ph h2{margin:0;font:500 24px/1.05 Nunito,system-ui,sans-serif}
 .pb{padding:16px;display:grid;gap:16px}
 .board{border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
 .board div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
 .board div:first-child{border-top:0}
-.board .fp{font:500 26px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-align:right;grid-row:span 2;white-space:nowrap}
+.board .fp{font:500 26px/1 Nunito,system-ui,sans-serif;text-align:right;grid-row:span 2;white-space:nowrap}
 .board .on{background:var(--blue2)}
-.save{background:var(--yel);color:#17212B;border-radius:12px;padding:12px 14px}
-.save.bad{background:color-mix(in srgb,var(--coral) 18%,var(--panel));color:var(--ink)}
+.save{background:#1B355A;color:#fff;border-radius:12px;padding:12px 14px}
+.save.bad{background:#F28A30;color:#0F1B2D}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{min-height:48px;border-radius:999px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;padding:0 14px;text-align:center;display:grid;place-items:center;text-decoration:none;font-size:16px}
 .btn.alt{background:none;color:var(--blue)}
-:root[data-theme=dark] .btn.alt{color:#5fd1bf;border-color:#5fd1bf}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{color:#5fd1bf;border-color:#5fd1bf}}
+:root[data-theme=dark] .btn.alt{color:#9cc0f0;border-color:#9cc0f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{color:#9cc0f0;border-color:#9cc0f0}}
 .wide{grid-column:1/-1}
-.hist h3,.pb h3{margin:0 0 6px;font:500 20px/1.1 "Plus Jakarta Sans",system-ui,sans-serif}
+.hist h3,.pb h3{margin:0 0 6px;font:500 20px/1.1 Nunito,system-ui,sans-serif}
 .hist ul{list-style:none;margin:0;padding:0}
 .hist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 form{display:grid;gap:14px}
 label{display:grid;gap:6px}
 form select,form input[type=number]{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
-.big{font:500 40px/1 "Plus Jakarta Sans",system-ui,sans-serif !important;min-height:64px !important}
+.big{font:500 40px/1 Nunito,system-ui,sans-serif !important;min-height:64px !important}
 .thumb{max-width:100%;max-height:180px;border-radius:10px;display:none}
-.err{color:var(--coral);font-size:14px;min-height:1em}
+.err{color:var(--ink);font-size:14px;min-height:1em}.err:not(:empty){background:color-mix(in srgb,#F28A30 30%,var(--panel));padding:8px 10px;border-radius:8px}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:3000;display:none;gap:14px;align-items:center;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
-.toast button{background:none;border:0;color:var(--yel);min-height:36px}
+.toast button{background:none;border:0;color:inherit;text-decoration:underline;min-height:36px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{border:1px solid var(--line);border-radius:10px;padding:10px}
-.stats b{display:block;font:500 30px/1 "Plus Jakarta Sans",system-ui,sans-serif}
+.stats b{display:block;font:500 30px/1 Nunito,system-ui,sans-serif}
 .stats span{font-size:13px;color:var(--mute)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:999}
 </style>
@@ -139,7 +139,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 <body>
 <div class="app">
 <header>
-  <div class="logo"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C20.4 4 11 13.4 11 25c0 15.5 21 35 21 35s21-19.5 21-35C53 13.4 43.6 4 32 4z" fill="#FFF8EE"/><path d="M32 13c0 0-9.5 10.8-9.5 17.2a9.5 9.5 0 0 0 19 0C41.5 23.8 32 13 32 13z" fill="#FFB627"/></svg><span id="appName">tankful</span></div>
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#F28A30" stroke-width="4"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#F28A30" stroke="#F28A30" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 10.5 L53.5 19.5" stroke="#F28A30" stroke-width="4.5" stroke-linecap="round"/><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#F28A30"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#FFFFFF"/></svg><span id="appName">TankFul</span></div>
   <div class="area">Metro Manila</div>
   <button class="me" id="meBtn">0 pts</button>
 </header>
@@ -270,7 +270,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='tankful';
+const APP_NAME='TankFul';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>'₱'+v.toFixed(2);
@@ -290,14 +290,14 @@ $('bSel').onchange=e=>{brand=e.target.value;$('bPill').classList.toggle('set',!!
 $('vSel').onchange=e=>{veh=e.target.value;renderAll()};
 /* map */
 const wrap=$('wrap');let m=null,pinLayer=null,youMk=null;
-const PUMP='<path class="head" d="M17 1C8.7 1 2 7.6 2 15.8 2 26.6 17 43 17 43S32 26.6 32 15.8C32 7.6 25.3 1 17 1z"/><path class="glyph" d="M17 7.5s-6 6.8-6 10.9a6 6 0 0 0 12 0C23 14.3 17 7.5 17 7.5z"/>';
+const ARR={dn:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10 1.5 4.5h9z" fill="currentColor"/></svg>',up:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 5.5h-9z" fill="currentColor"/></svg>'};
 function drawPins(){if(!m)return;pinLayer.clearLayers();const A=area();
-  for(const s of visible()){const p=best(s,fuel);const cls=['mk',p.v<=A.cut?'cheap':'',p.est?'est':'',s.id===sel?'sel':''].join(' ');
-    const html=`<div class="${cls}"><svg viewBox="0 0 34 44">${PUMP}</svg><div class="lab">${esc(s.b)}<span>${p.est?'~':''}${p.v.toFixed(2)}</span></div></div>`;
-    const mk=L.marker([s.la,s.ln],{icon:L.divIcon({className:'',html,iconSize:[34,44],iconAnchor:[17,43]}),title:s.b+' '+s.n,keyboard:true,zIndexOffset:s.id===sel?1000:p.v<=A.cut?500:0});
+  for(const s of visible()){const p=best(s,fuel);const dir=p.v<A.avg?'dn':'up';const cls=['pp',dir,p.v<=A.cut?'cheap':'',p.est?'est':'',s.id===sel?'sel':''].join(' ');
+    const html=`<div class="${cls}">${ARR[dir]}<span class="bn">${esc(s.b)}</span>${p.est?'~':''}${p.v.toFixed(2)}</div>`;
+    const mk=L.marker([s.la,s.ln],{icon:L.divIcon({className:'',html,iconSize:[0,0],iconAnchor:[0,0]}),title:s.b+' '+s.n,keyboard:true,zIndexOffset:s.id===sel?1000:p.v<=A.cut?500:0});
     mk.on('click',()=>open(s.id));pinLayer.addLayer(mk)}
   if(youMk)youMk.setLatLng([you.la,you.ln])}
-const zcls=()=>wrap.classList.toggle('zlo',m.getZoom()<13);
+const zcls=()=>{wrap.classList.toggle('zlo',m.getZoom()<13);wrap.classList.toggle('zhi',m.getZoom()>=14)};
 function initMap(){if(!window.L){$('map').querySelector('.loading').textContent='The map library did not load. The list still works.';return}
   $('map').innerHTML='';
   m=L.map('map',{zoomControl:false,minZoom:10,maxZoom:18,tap:true}).setView([you.la,you.ln],13);
@@ -325,8 +325,8 @@ function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
   $('sumT').textContent=(brand?brand+' ':'')+f.n+' in NCR';
   $('sumS').textContent=top?`Average ${peso(A.avg)} · pinakamura saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
-  $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.b+' '+s.n)}</div><div class="meta"><b>${esc(s.b+' '+p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
-   +'<p class="note">Yellow pins are the cheapest, blue pins have a reported price, grey pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
+  $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.b+' '+s.n)}</div><div class="meta"><b>${esc(s.b+' '+p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
+   +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
    :`<p class="empty">No station matches. Try another gas station, gas type or a city such as Pasig.</p>`;
   $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
 $('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id)};
