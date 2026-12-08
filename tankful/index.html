@@ -193,9 +193,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
       <div class="shead">
         <div class="sheadrow"><h2 class="sec">All stations</h2><span class="meta" id="cnt"></span></div>
         <div class="sum"><h1 id="sumT">Stations</h1><span id="sumS"></span></div>
-        <div class="ctl"><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search station, product or city">
-          <div class="seg"><button id="sCheap" aria-pressed="true">Cheapest</button><button id="sNear" aria-pressed="false">Nearest</button></div></div>
-        <div class="chips"><label for="vSel" class="meta">Fill</label><select id="vSel"></select></div>
+        <div hidden><input id="q" type="search"><button id="sCheap"></button><button id="sNear"></button><select id="vSel"></select></div>
       </div>
       <div class="list" id="list"></div>
     </div>
@@ -287,7 +285,7 @@ try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
 const applySaved=()=>{for(const id in saved.r){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in saved.r[id])s.p[f]=Object.assign({},saved.r[id][f])}};
 applySaved();
-let fuel='d',veh='moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
+let fuel='d',veh=saved.veh||'moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
 const best=(s,g)=>{if(prod&&s.b===brand&&s.p[prod])return Object.assign({k:prod},s.p[prod]);let b=null;for(const[pn,pg]of PR[s.b])if(pg===g){const p=s.p[pn];if(!b||p.v<b.v)b=Object.assign({k:pn},p)}return b};
 const gradeOf=(s,pn)=>(PR[s.b].find(x=>x[0]===pn)||[])[1];
 const COAST=[[14.80,120.925],[14.70,120.927],[14.665,120.937],[14.64,120.945],[14.61,120.955],[14.595,120.957],[14.585,120.97],[14.56,120.981],[14.535,120.983],[14.51,120.987],[14.49,120.986],[14.47,120.976],[14.45,120.966],[14.43,120.95],[14.40,120.93],[14.33,120.905]];
@@ -364,7 +362,7 @@ $('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.r
 function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
-  $('cnt').textContent=a.length+' found';$('sumT').textContent=prod?brand+' '+prod+' in NCR':(brand?brand+' ':'')+f.n+' in NCR';
+  $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' in NCR':(brand?brand+' ':'')+f.n+' in NCR';
   $('sumS').textContent=top?`Average ${peso(A.avg)} · cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.b+' '+s.n)}</div><div class="meta"><b>${esc(s.b+' '+p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
@@ -441,9 +439,9 @@ $('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('o
 $('meBtn').onclick=()=>{if(!saved.user){needSign(()=>$('meBtn').click(),'Sign in to save your points and reports.');return}const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
   $('mePane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>${esc(saved.user.name)}</h2></div><div class="pb"><p class="meta" style="margin:0">Signed in with ${esc(saved.user.via)}</p>
   <div class="stats"><div><b>${saved.pts}</b><span>points</span></div><div><b>${n}</b><span>reports</span></div><div><b>${st}</b><span>stations</span></div></div>
-  <div><h2 class="sec" style="margin-bottom:6px">How points work</h2><p class="meta" style="margin:0">10 pts for a price report, 5 more with a photo of the board, 2 for confirming a price. In the full app, points could unlock perks from partner stations and fleets.</p></div>
+  <div><label for="myVeh"><span class="sec">My vehicle</span><select id="myVeh" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px">${VEHS.map(v=>`<option value="${v.id}" ${v.id===veh?'selected':''}>${v.n} (${v.l} L fill)</option>`).join('')}</select></label><h2 class="sec" style="margin-bottom:6px">How points work</h2><p class="meta" style="margin:0">10 pts for a price report, 5 more with a photo of the board, 2 for confirming a price. In the full app, points could unlock perks from partner stations and fleets.</p></div>
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
-  <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Reset</button></div>`;$('mePane').classList.add('on')};
+  <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Reset</button></div>`;$('mePane').classList.add('on');$('myVeh').onchange=e=>{veh=e.target.value;saved.veh=veh;persist();renderAll()}};
 $('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
 let afterSign=null;
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
