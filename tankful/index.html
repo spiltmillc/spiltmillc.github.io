@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-/* VOICE TankFul: helpful kaibigan at the pump, Taglish, numbers first, no bold
+/* VOICE TankFul: helpful friend at the pump, plain English, numbers first, no bold
    IDEA the roadside price board: big condensed figures on clean white panels
    PICTURE a pinch-and-drag map of Metro Manila with standard teardrop map pins carrying prices
    COLOUR white ground, Night Navy for cheaper and actions, Sunset fill for pricier, Ink text
@@ -268,7 +268,7 @@ Shell|SLEX Alabang|14.420|121.045|Muntinlupa
 Seaoil|National Rd Putatan|14.395|121.045|Muntinlupa`;
 const H=3600e3,NOW=Date.now();
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const NAMES=['Rider J.','Kuya Ben','Mae (TNVS)','Rico','Lalamove rider','Grab driver','Jun','Aileen','Dodong','Tess'];
+const NAMES=['Rider J.','Ben R.','Mae (ride-hailing)','Rico','Lalamove rider','Grab driver','Jun','Aileen','Dan','Tess'];
 const ST=S.split('\n').map((l,i)=>{const[b,n,la,ln,c]=l.split('|');const off=BR[b][2]+rnd()*1.6-.8;const kind=rnd();const age=kind<.45?rnd()*10*H:kind<.7?(24+rnd()*72)*H:null;
   const p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;const v=Math.round(Math.min(f.hi+x,Math.max(f.lo,mid+rnd()*2-1))*20)/20;
     p[pn]=age==null?{v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1)}:{v,t:NOW-age-rnd()*H,by:NAMES[Math.floor(rnd()*NAMES.length)],n:1+Math.floor(rnd()*5)}}
@@ -346,7 +346,7 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();
   m.on('click',e=>{if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
-  m.on('locationfound',e=>{you={la:e.latlng.lat,ln:e.latlng.lng};sort='near';renderAll();m.setView(e.latlng,15);toast('Nakita ka na. Nearest stations first.')});
+  m.on('locationfound',e=>{you={la:e.latlng.lat,ln:e.latlng.lng};sort='near';renderAll();m.setView(e.latlng,15);toast('Found you. Nearest stations first.')});
   m.on('locationerror',()=>{setting=true;wrap.classList.add('setting');toast('Location is off in this preview. Tap the map where you are.')});
   new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
   drawPins()}
@@ -356,7 +356,7 @@ function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
   $('sumT').textContent=prod?brand+' '+prod+' in NCR':(brand?brand+' ':'')+f.n+' in NCR';
-  $('sumS').textContent=top?`Average ${peso(A.avg)} · pinakamura saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
+  $('sumS').textContent=top?`Average ${peso(A.avg)} · cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.b+' '+s.n)}</div><div class="meta"><b>${esc(s.b+' '+p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
    :`<p class="empty">No station matches. Try another gas station, gas type or a city such as Pasig.</p>`;
@@ -387,14 +387,14 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   <p style="color:var(--ink)">${g[1]==='u'?`${g[0]} is going up. Gas up before Tuesday to save.`:`${g[0]} is going down. If you can, wait until Tuesday.`}</p>
   <button class="tog" id="alertTog" aria-pressed="${!!saved.alert}"><span>Alert me Monday night when it's final</span><i></i></button>
   <span class="sample">Sample numbers for this prototype.</span>`;
-  $('alertTog').onclick=()=>needSign(()=>{saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Sige! We will alert you Monday night.':'Tuesday alerts off.')},'Sign in to get Tuesday price alerts.');
+  $('alertTog').onclick=()=>needSign(()=>{saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Done. We will alert you Monday night.':'Tuesday alerts off.')},'Sign in to get Tuesday price alerts.');
   const L=VEHS.find(x=>x.id===veh).l,A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   if(!all.length){$('tiles').innerHTML='<p class="meta">No stations match these filters.</p>';$('peek').innerHTML='No stations match these filters.';return}
   const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
   const closest=[...all].sort((a,b)=>a.d-b.d)[0],cheapest=[...all].sort((a,b)=>a.p.v-b.p.v)[0];
   const tile=(k,x,w)=>`<button class="tile" data-id="${x.s.id}"><span class="k">${k}</span><span class="v">${x.p.v.toFixed(2)}</span><span class="w">${esc(x.s.b+' '+x.s.n)}</span><span class="w">${esc(w)}</span></button>`;
   $('tiles').innerHTML=tile('Cheapest near you',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest in NCR',cheapest,'saves '+peso((A.avg-cheapest.p.v)*L)+' / '+L+' L');
-  $('peek').innerHTML=`Pinakamura malapit sa'yo: ${peso(near.p.v)} at ${esc(near.s.b+' '+near.s.n)}<small>${near.d.toFixed(1)} km away · swipe up for Tuesday price watch and all stations</small>`}
+  $('peek').innerHTML=`Cheapest near you: ${peso(near.p.v)} at ${esc(near.s.b+' '+near.s.n)}<small>${near.d.toFixed(1)} km away · swipe up for Tuesday price watch and all stations</small>`}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=VEHS.find(x=>x.id===veh).l,p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
@@ -404,7 +404,7 @@ function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area
   <div class="save ${diff<0?'bad':''}">${diff>=0?`${peso(diff)} less than the NCR average on a ${L} L fill`:`${peso(-diff)} more than the NCR average on a ${L} L fill`}</div>
   <div class="acts"><button class="btn" data-rep>Report a price</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Still correct</button>
   <a class="btn alt wide" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Directions</a></div>
-  <div class="hist"><h3>Recent reports</h3><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Ikaw na ang mauna! Earn 10 pts.</span></li>'}</ul></div></div>`;
+  <div class="hist"><h3>Recent reports</h3><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
 $('detail').onclick=e=>{if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
   else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
@@ -422,7 +422,7 @@ function report(id){const s=ST.find(x=>x.id===id);
   $('rf').onsubmit=e=>{e.preventDefault();const f=$('rFuel').value,val=parseFloat($('rPrice').value),g=gradeOf(s,f),fd=FUELS.find(x=>x.id===g);
     if(!(val>=30&&val<=150)){$('rErr').textContent='Enter the price per liter, for example 76.40.';return}
     if(val<fd.lo-8||val>fd.hi+14){$('rErr').textContent=`That is far from today's range (${peso(fd.lo)} to ${peso(fd.hi)}). Check the board and try again.`;return}
-    const photo=$('rPhoto').files.length>0;$('report').classList.remove('on');fuel=g;commit(s,f,val,`Salamat! +${photo?15:10} pts`,photo?15:10,photo)}}
+    const photo=$('rPhoto').files.length>0;$('report').classList.remove('on');fuel=g;commit(s,f,val,`Thanks! +${photo?15:10} pts`,photo?15:10,photo)}}
 $('report').onclick=e=>{if(e.target.closest('[data-close]'))$('report').classList.remove('on')};
 let undo=null;
 function commit(s,f,val,msg,pts,photo){const before=JSON.stringify(saved),prevP=Object.assign({},s.p[f]);
@@ -437,12 +437,12 @@ $('meBtn').onclick=()=>{if(!saved.user){needSign(()=>$('meBtn').click(),'Sign in
   <div><h3>How points work</h3><p class="meta" style="margin:0">10 pts for a price report, 5 more with a photo of the board, 2 for confirming a price. In the full app, points could unlock perks from partner stations and fleets.</p></div>
   <div class="hist"><h3>History</h3><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report a price.</span></li>'}</ul></div>
   <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Clear my sample reports</button></div>`;$('mePane').classList.add('on')};
-$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Ingat sa biyahe!')}};
+$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
 let afterSign=null;
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
   $('signPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
   <p style="margin:0">${esc(why)} Your points follow you on any phone.</p>
-  <label for="sName">Your name or nickname<input id="sName" type="text" autocomplete="nickname" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px" placeholder="e.g. Kuya Ben"></label>
+  <label for="sName">Your name or nickname<input id="sName" type="text" autocomplete="nickname" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px" placeholder="e.g. Ben"></label>
   <label for="sPhone">Mobile number<input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0917 123 4567" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px"></label>
   <div id="codeRow" hidden><label for="sCode">6-digit code we texted you<input id="sCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:20px;letter-spacing:.2em"></label></div>
   <div class="err" id="sErr"></div><button class="btn" type="submit" id="sBtn">Send code</button>
