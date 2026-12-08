@@ -40,15 +40,23 @@ header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);pad
 .leaflet-container path.rmin{stroke:var(--road);stroke-opacity:1}
 .city{font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;pointer-events:none}
 .leaflet-control-attribution{font-size:11px}
-.filters{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.filters{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;flex-wrap:nowrap;gap:8px;pointer-events:none}
 .filters .brk{flex-basis:100%;height:0}
-.filters .pill.city{flex:0 0 auto;max-width:70%}.filters .pill.city select{padding-left:34px;min-height:38px;font-size:15px}
-.pill.city .pin{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#1B355A;pointer-events:none}
+.filters .pill select{font-size:15px;padding:0 26px 0 12px}.filters .pill::after{right:11px}
+.filters .pill.city select{padding-left:32px}
+.pill.city .pin{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#1B355A;pointer-events:none}
 .pill.city.set .pin{color:#fff}
 .pill.car{margin-left:auto;min-width:0}.pill.car select{background:#e8edf5;color:#1B355A;border-color:#e8edf5;box-shadow:none;min-height:40px;font-size:15px;max-width:160px;padding-left:12px}
 .pill.car::after{border-color:#1B355A}
 .pill.car+.me{margin-left:0}.pill.car[style*=none]+.me{margin-left:auto}.me{white-space:nowrap;flex-shrink:0}
-.filters .pill{flex:1 1 0;min-width:0}.filters .pill select{width:100%}
+.filters .pill{min-width:0}
+.filters .pill{display:flex;align-items:center;min-height:44px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:0 22px 0 11px;color:var(--ink)}
+.filters #bPill{flex:.9 1 0}.filters #fPill{flex:1.05 1 0}.filters #cityPill{flex:1.15 1 0;padding-left:28px}
+.filters .pill::after{right:9px!important;width:6px;height:6px}
+.filters .pv{font-size:14px;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.filters .pill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-height:0;padding:0;border:0;box-shadow:none}
+.filters .pill.set{background:var(--blue);border-color:var(--blue);color:#fff}
+
 header .logo span{white-space:nowrap}
 .pill{pointer-events:auto;position:relative;flex:0 1 auto}
 .pill select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:44px;padding:0 34px 0 14px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:100%;text-overflow:ellipsis}
@@ -303,9 +311,9 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
   <div class="mapwrap" id="wrap">
     <div id="map"><div class="loading">Loading map…</div></div>
     <div class="filters">
-      <label class="pill" id="bPill"><select id="bSel" aria-label="Gas station"></select></label>
-      <label class="pill" id="fPill"><select id="fSel" aria-label="Gas type"></select></label>
-      <i class="brk"></i><label class="pill city" id="cityPill"><svg class="pin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><select id="citySel" aria-label="City"></select></label>
+      <label class="pill" id="bPill"><span class="pv" id="bPv"></span><select id="bSel" aria-label="Gas station"></select></label>
+      <label class="pill" id="fPill"><span class="pv" id="fPv"></span><select id="fSel" aria-label="Gas type"></select></label>
+      <label class="pill city" id="cityPill"><svg class="pin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="pv" id="cPv"></span><select id="citySel" aria-label="City"></select></label>
     </div>
     <div class="hint">Tap the map where you are</div>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
@@ -461,7 +469,7 @@ const fillFuel=()=>{const G=id=>FUELS.find(f=>f.id===id).n;
    :`<option value="d">Diesel</option><optgroup label="Gasoline (unleaded)"><option value="g91">Unleaded 91 (regular)</option><option value="g95">Unleaded 95 (premium)</option><option value="g97">Unleaded 97+ (super premium)</option></optgroup>`;
   $('fSel').value=prod?'p:'+prod:fuel};
 fillFuel();
-$('bSel').innerHTML='<option value="">All gas stations</option>'+Object.keys(BR).map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
+$('bSel').innerHTML='<option value="">All stations</option>'+Object.keys(BR).map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
 $('vSel').innerHTML=VEHS.map(v=>`<option value="${v.id}">${v.n} (${v.l} L)</option>`).join('');
 $('fSel').onchange=e=>{const v=e.target.value;if(v.startsWith('p:')){prod=v.slice(2);fuel=PR[brand].find(x=>x[0]===prod)[1]}else{prod='';if(v)fuel=v}renderAll()};
 $('bSel').onchange=e=>{brand=e.target.value;prod='';if(brand){const m=PR[brand].find(x=>x[1]===fuel)||PR[brand][0];prod=m[0];fuel=m[1]}$('bPill').classList.toggle('set',!!brand);renderAll()};
@@ -739,9 +747,10 @@ function openFavs(){const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filte
   `<div class="empty"><div class="tipic" style="margin:0 auto">★</div><p>No favorites yet.</p><p class="meta">Open any station and tap ☆ at the top right. Your favorites show here with today's prices.</p><button class="btn" data-close>Browse the map</button></div>`}</div>`;$('favPane').classList.add('on')}
 $('favPane').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('favPane').classList.remove('on');return}const o=t.closest('[data-open]');if(o){open(o.dataset.open);return}
   const u=t.closest('[data-unfav]');if(u){const id=u.dataset.unfav,before=(saved.favs||[]).slice();saved.favs=before.filter(x=>x!==id);persist();renderAll();openFavs();undo=()=>{saved.favs=before;persist();renderAll();openFavs()};toast('Removed from favorites.',true)}};
-function cityOpts(){$('citySel').innerHTML='<option value="">All Metro Manila</option>'+CLIST.map(c=>`<option ${c===city?'selected':''}>${esc(c)}</option>`).join('');$('citySel').value=city;$('cityPill').classList.toggle('set',!!city)}
+function cityOpts(){$('citySel').innerHTML='<option value="">All cities</option>'+CLIST.map(c=>`<option ${c===city?'selected':''}>${esc(c)}</option>`).join('');$('citySel').value=city;$('cityPill').classList.toggle('set',!!city)}
 $('citySel').onchange=e=>{city=e.target.value;saved.city=city;persist();renderAll();if(typeof m!=='undefined'&&m){const pts=ST.filter(s=>!city||s.c===city).map(s=>[s.la,s.ln]);if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:14})}toast(city?'Showing '+city+'.':'Showing all of Metro Manila.')};
-function renderAll(){cityOpts();favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').innerHTML=saved.user?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':'Sign in';$('meBtn').setAttribute('aria-label',saved.user?'Open menu':'Sign in');if(sel&&$('detail').classList.contains('on'))open(sel)}
+function pillLabels(){const g={d:'Diesel',g91:'Unleaded 91',g95:'Unleaded 95',g97:'Unleaded 97+'};$('bPv').textContent=brand||'All brands';$('fPv').textContent=prod||g[fuel]||'Gas';$('cPv').textContent=city||'All cities'}
+function renderAll(){cityOpts();setTimeout(pillLabels,0);favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').innerHTML=saved.user?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':'Sign in';$('meBtn').setAttribute('aria-label',saved.user?'Open menu':'Sign in');if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')if(e.key==='Escape'&&$('menu').classList.contains('on')){closeMenu();return}
 if(e.key==='Escape')for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail','favPane'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
 $('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');initMap();renderAll();
