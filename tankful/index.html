@@ -160,7 +160,7 @@ header .logo span{white-space:nowrap}
 #tueCard .mv .d{background:#fff;color:#1B355A}
 #tueCard .tog{color:#fff}#tueCard .tog i{background:#4a6286}#tueCard .tog[aria-pressed=true] i{background:#F28A30}
 .mark.logo{background:#fff!important;border:1px solid var(--line);padding:3px;overflow:hidden}.mark.logo img{width:100%;height:100%;object-fit:contain;display:block}
-.gpb{gap:20px;background:#f6f8fb;min-height:100%}
+.gpb{align-content:start;gap:20px;background:#f6f8fb;min-height:100%}
 .vrail{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x mandatory}
 .vcard{flex:0 0 136px;scroll-snap-align:start;position:relative;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px;display:grid;gap:4px;text-align:left;justify-items:start;color:#0F1B2D;box-shadow:0 1px 3px rgba(15,27,45,.06)}
 .vcard .vi{width:42px;height:42px;border-radius:12px;background:#e8edf5;color:#1B355A;display:grid;place-items:center;font-size:24px;margin-bottom:4px}
@@ -188,6 +188,12 @@ header .logo span{white-space:nowrap}
 .fr{display:grid;justify-items:end;gap:2px}.fr b{font-weight:500;font-variant-numeric:tabular-nums}.sv{font-size:12px;border-radius:999px;padding:1px 8px}.sv.g{background:#e8edf5;color:#1B355A}.sv.b{background:#fde3cc;color:#0F1B2D}
 .rm{border:0;background:none;color:#4A5563;text-decoration:underline;min-height:44px;font-size:15px}
 .empty{background:#fff;border:1px dashed #a9b6c9;border-radius:16px;padding:20px;display:grid;gap:12px;text-align:center}.empty p{margin:0}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.flist li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;box-shadow:0 1px 3px rgba(15,27,45,.06)}
+.fopen{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left;color:#0F1B2D;width:100%}
+.fopen .mark{width:40px;height:40px;border-radius:12px}
+.fpv{font:500 24px/1.1 Nunito,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.facts .btn{min-height:40px;height:40px;padding:0 12px;font-size:15px;display:grid;place-items:center}
 .gcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#fff;text-align:left;width:100%}
 .gcard.on{border:2px solid #1B355A;background:#e8edf5}
 .gcard .nm{font-size:17px}
@@ -297,6 +303,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
       <div class="list" id="list"></div>
     </div>
   </section>
+  <section class="pane" id="favPane"></section>
   <section class="pane" id="detail"></section>
   <section class="pane" id="report"></section>
   <section class="pane" id="mePane"></section>
@@ -682,9 +689,9 @@ function openMenu(){const u=saved.user,nb=badges().filter(b=>b.ok).length;
   <div class="mlist"><button data-go="help">${ico('help')}How it works</button><button data-go="settings">${ico('gear')}Settings</button><button data-go="out">${ico('out')}Sign out</button></div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50)}
 function closeMenu(){$('menu').classList.remove('on');$('menu').setAttribute('aria-hidden','true')}
-function closePanes(){for(const id of['setPane','fillPane','carEdit','garage','mePane','detail','report'])$(id).classList.remove('on')}
+function closePanes(){for(const id of['favPane','setPane','fillPane','carEdit','garage','mePane','detail','report'])$(id).classList.remove('on')}
 $('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;closeMenu();closePanes();
-  if(k==='profile')openProfile();else if(k==='garage')garage();else if(k==='add')editCar(null);else if(k==='favs')setSheet('half');
+  if(k==='profile')openProfile();else if(k==='garage')garage();else if(k==='add')editCar(null);else if(k==='favs')openFavs();
   else if(k==='alerts'){saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Price alerts on. We will alert you Monday night.':'Price alerts off.')}
   else if(k==='help')onboard(1,null);else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
 function signOut(){delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();closePanes();renderAll();toast('Signed out. Drive safe!')}
@@ -698,13 +705,20 @@ function openSettings(){$('setPane').innerHTML=`<div class="ph"><button class="b
   $('setFuel').onchange=e=>{saved.defFuel=e.target.value;persist();if(!curCar()){fuel=saved.defFuel;prod='';renderAll()}}}
 $('setPane').onclick=e=>{if(e.target.closest('[data-close]'))$('setPane').classList.remove('on');if(e.target.closest('[data-sout]'))signOut();if(e.target.closest('[data-sreset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}};
 /* phone/browser back button closes the open screen */
-(()=>{let pushed=false,skip=false;const top=()=>{if($('menu').classList.contains('on'))return'menu';for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail'])if($(id).classList.contains('on'))return id;return null};
+(()=>{let pushed=false,skip=false;const top=()=>{if($('menu').classList.contains('on'))return'menu';for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail','favPane'])if($(id).classList.contains('on'))return id;return null};
   const sync=()=>{const t=top();if(t&&!pushed){history.pushState({tf:1},'');pushed=true}else if(!t&&pushed){pushed=false;skip=true;history.back()}};
   new MutationObserver(()=>setTimeout(sync,0)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   addEventListener('popstate',()=>{if(skip){skip=false;return}pushed=false;const t=top();if(!t)return;if(t==='menu')closeMenu();else{$(t).querySelector('[data-close]')?.click()||$(t).classList.remove('on')}setTimeout(sync,0)})})();
+function openFavs(){const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filter(Boolean).map(s=>({s,p:best(s,fuel),k:km(you,s)})).sort((a,b)=>a.p.v-b.p.v);const gname=prod||FUELS.find(x=>x.id===fuel).n;
+  $('favPane').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>Favorite stations</h2></div><div class="pb gpb">
+  ${f.length?`<div class="meta">${esc(gname)} prices, cheapest first. NCR average ${peso(A.avg)}.</div><ul class="flist">${f.map(({s,p,k},i)=>{const d=p.v-A.avg;return`<li><button class="fopen" data-open="${s.id}">${brandMark(s)}<span class="fi"><span class="fs">${esc(s.b+' '+s.n)}</span><span class="meta">${esc(s.c)} · ${k.toFixed(1)} km${i===0&&f.length>1?' · cheapest of your favorites':''}</span></span><span class="fr"><b class="fpv">${p.est?'~':''}${p.v.toFixed(2)}</b><span class="sv ${d<=0?'g':'b'}">${d<=0?'▼ '+Math.abs(d).toFixed(2)+' below':'▲ '+d.toFixed(2)+' above'}</span></span></button>
+  <div class="facts"><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Go</a><button class="btn alt" data-unfav="${s.id}">Remove</button></div></li>`}).join('')}</ul>`:
+  `<div class="empty"><div class="tipic" style="margin:0 auto">★</div><p>No favorites yet.</p><p class="meta">Open any station and tap ☆ at the top right. Your favorites show here with today's prices.</p><button class="btn" data-close>Browse the map</button></div>`}</div>`;$('favPane').classList.add('on')}
+$('favPane').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('favPane').classList.remove('on');return}const o=t.closest('[data-open]');if(o){open(o.dataset.open);return}
+  const u=t.closest('[data-unfav]');if(u){const id=u.dataset.unfav,before=(saved.favs||[]).slice();saved.favs=before.filter(x=>x!==id);persist();renderAll();openFavs();undo=()=>{saved.favs=before;persist();renderAll();openFavs()};toast('Removed from favorites.',true)}};
 function renderAll(){favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').innerHTML=saved.user?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':'Sign in';$('meBtn').setAttribute('aria-label',saved.user?'Open menu':'Sign in');if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')if(e.key==='Escape'&&$('menu').classList.contains('on')){closeMenu();return}
-if(e.key==='Escape')for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
+if(e.key==='Escape')for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail','favPane'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
 $('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');initMap();renderAll();
 }
 </script>
