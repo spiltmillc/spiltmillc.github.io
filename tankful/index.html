@@ -309,6 +309,9 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .sheet:not([data-s=peek]) .sbody{padding-top:12px}}
 .addst{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;width:100%}
 .tk-tiles{filter:grayscale(1) brightness(1.07) contrast(.88)}
+.item{grid-template-columns:40px minmax(0,1fr) auto 30px!important;gap:10px!important;padding-right:8px!important}
+.lstar{width:44px;height:44px;margin:-7px;display:grid;place-items:center;color:#9aa6b8;border-radius:50%}
+.lstar.on{color:#F28A30}.lstar:active{background:#e8edf5}
 /* uniform controls */
 .ph{flex-wrap:nowrap}.ph>div{flex:1;min-width:0}.ph h2{overflow:hidden;text-overflow:ellipsis}
 .me.icon{width:44px;height:44px;padding:0;border-radius:50%}
@@ -377,8 +380,8 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 {
 const FUELS=[{id:'d',n:'Diesel',lo:75.10,hi:85.50},{id:'g91',n:'Unleaded',lo:55.60,hi:64.90},{id:'g95',n:'Premium',lo:59.80,hi:68.90},{id:'g97',n:'Super premium',lo:64.50,hi:73.60}];
 const VEHS=[{id:'moto',n:'Motorcycle',l:5},{id:'car',n:'Car',l:40},{id:'van',n:'Van / truck',l:60}];
-const BR={Petron:['#1b3f9a','PT',1.4],Shell:['#e8b400','SH',1.8],Caltex:['#d8202b','CX',1.5],Seaoil:['#e05a1c','SO',.2],Phoenix:['#f08a00','PX',.4],Cleanfuel:['#2a8a3e','CF',-.6],Unioil:['#0a6fb8','UO',-.2],Jetti:['#3a3a3a','JT',-.8],'Flying V':['#a3121a','FV',-.4]};
-const PR={Petron:[['Diesel Max','d',0],['Turbo Diesel','d',3.5],['Xtra Advance','g91',0],['XCS','g95',0],['Blaze 100 Euro 6','g97',3.5]],
+const BR={Petron:['#1b3f9a','PT',1.4],Shell:['#e8b400','SH',1.8],Caltex:['#d8202b','CX',1.5],Seaoil:['#e05a1c','SO',.2],Phoenix:['#f08a00','PX',.4],Cleanfuel:['#2a8a3e','CF',-.6],Unioil:['#0a6fb8','UO',-.2],Jetti:['#3a3a3a','JT',-.8],'Flying V':['#a3121a','FV',-.4],Other:['#4A5563','',.2]};
+const PR={Other:[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],Petron:[['Diesel Max','d',0],['Turbo Diesel','d',3.5],['Xtra Advance','g91',0],['XCS','g95',0],['Blaze 100 Euro 6','g97',3.5]],
 Shell:[['FuelSave Diesel','d',0],['V-Power Diesel','d',4],['FuelSave Gasoline','g91',0],['V-Power Gasoline','g95',0],['V-Power Racing','g97',2]],
 Caltex:[['Diesel with Techron D','d',0],['Power Diesel with Techron D','d',3],['Silver 91 with Techron','g91',0],['Platinum 95 with Techron','g95',0]],
 Seaoil:[['Exceed Diesel','d',0],['Extreme U','g91',0],['Extreme 95','g95',0],['Extreme 97','g97',0]],
@@ -508,15 +511,15 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ago=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'};
-const fresh=p=>p.est?['est','DOE estimate, Dec 1']:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
+const fresh=p=>p.est?['est',p.far?'Estimate, not reported yet':'DOE estimate, Dec 1']:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
 const IC={back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',starOn:'<path fill="currentColor" d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',peso:'<path d="M8 20V4h5a4 4 0 0 1 0 8H8M5 7.5h14M5 10.5h14"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/>',fuel:'<path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M3 20h12M7 8h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',car:'<path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 17h.01"/>',gear:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'};
 const ico=(k,z=22,w=2)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
 const LOGO={};/* brand logo files go in logos/<slug>.png; initials show until a file exists */
-Object.keys(BR).forEach(b=>{const u='logos/'+b.toLowerCase().replace(/\s+/g,'-')+'.png',im=new Image();im.onload=()=>{LOGO[b]=u;renderAll()};im.src=u});
-const brandMark=s=>LOGO[s.b]?`<span class="mark logo"><img src="${LOGO[s.b]}" alt="${esc(s.b)}"></span>`:`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
+Object.keys(BR).filter(b=>b!=='Other').forEach(b=>{const u='logos/'+b.toLowerCase().replace(/\s+/g,'-')+'.png',im=new Image();im.onload=()=>{LOGO[b]=u;renderAll()};im.src=u});
+const SN=s=>s.b==='Other'?s.n:s.b+' '+s.n;const brandMark=s=>s.b==='Other'?`<span class="mark" style="background:#4A5563;color:#fff">${ico('fuel',18)}</span>`:LOGO[s.b]?`<span class="mark logo"><img src="${LOGO[s.b]}" alt="${esc(s.b)}"></span>`:`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
 let brand='',prod='';
-let city=saved.city||'near';const RAD=15,CLIST=[...new Set(ST.map(s=>s.c))].sort();const AN=()=>city==='near'?'your area':city==='all'?'NCR':city;const AVN=()=>city==='near'?'local':AN();const ANin=()=>city==='near'?'near you':'in '+AN();const inA=s=>city==='near'?km(you,s)<=RAD:city==='all'||s.c===city;
+let city=saved.city||'near';const RAD=15,CLIST=[...new Set(ST.map(s=>s.c))].sort();const AN=()=>city==='near'?'your area':city==='all'?'all areas':city;const AVN=()=>city==='near'?'local':AN();const ANin=()=>city==='near'?'near you':'in '+AN();const inA=s=>city==='near'?km(you,s)<=RAD:city==='all'||s.c===city;
 const area=()=>{const ps=ST.filter(inA).map(s=>best(s,fuel)).filter(Boolean).map(p=>p.v).sort((a,b)=>a-b);return{avg:ps.reduce((a,b)=>a+b,0)/ps.length,cut:ps[Math.floor(ps.length*.2)]}};
 const visible=()=>{const t=q.trim().toLowerCase();return ST.filter(s=>best(s,fuel)&&(!brand||s.b===brand)&&inA(s)&&(!t||(s.b+' '+s.n+' '+s.c+' '+PR[s.b].map(x=>x[0]).join(' ')).toLowerCase().includes(t)))};
 /* filters */
@@ -536,13 +539,13 @@ const ARR={dn:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10 1.5 4.
 function drawPins(){if(!m)return;pinLayer.clearLayers();const A=area();
   for(const s of visible()){const p=best(s,fuel);const dir=p.v<A.avg?'dn':'up';const cls=['pp',dir,p.v<=A.cut?'cheap':'',p.est?'est':'',s.id===sel?'sel':''].join(' ');
     const html=`<div class="${cls}">${ARR[dir]}<span class="bn">${esc(s.b)}</span>${p.est?'~':''}${p.v.toFixed(2)}</div>`;
-    const mk=L.marker([s.la,s.ln],{icon:L.divIcon({className:'',html,iconSize:[0,0],iconAnchor:[0,0]}),title:s.b+' '+s.n,keyboard:true,zIndexOffset:s.id===sel?1000:p.v<=A.cut?500:0});
+    const mk=L.marker([s.la,s.ln],{icon:L.divIcon({className:'',html,iconSize:[0,0],iconAnchor:[0,0]}),title:SN(s),keyboard:true,zIndexOffset:s.id===sel?1000:p.v<=A.cut?500:0});
     mk.on('click',()=>open(s.id));pinLayer.addLayer(mk)}
   if(youMk)youMk.setLatLng([you.la,you.ln])}
 const zcls=()=>{wrap.classList.toggle('zlo',m.getZoom()<13);wrap.classList.toggle('zhi',m.getZoom()>=14)};
 function initMap(){if(!window.L){$('map').querySelector('.loading').textContent='The map library did not load. The list still works.';return}
   $('map').innerHTML='';
-  m=L.map('map',{zoomControl:false,minZoom:10,maxZoom:18,tap:true}).setView([you.la,you.ln],13);
+  m=L.map('map',{zoomControl:false,minZoom:6,maxZoom:18,tap:true}).setView([you.la,you.ln],13);
   L.control.zoom({position:'bottomleft'}).addTo(m);
   const base=L.layerGroup();const ll=a=>a.map(([la,ln])=>[la,ln]);
   base.addLayer(L.polygon(ll(BAY),{className:'water',interactive:false}));base.addLayer(L.polygon(ll(LAKE),{className:'water',interactive:false}));
@@ -555,9 +558,9 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   if(!/claude|frame/.test(location.hostname)){tiles.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});tiles.addTo(m)}
   pinLayer=L.layerGroup().addTo(m);
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
-  m.on('zoomend',zcls);zcls();
+  m.on('zoomend',zcls);zcls();let mvT=0;m.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{if(m.getZoom()>=11){const c=m.getCenter();loadOSM(c.lat,c.lng,true)}},700)});
   m.on('click',e=>{if(adding){adding=false;wrap.classList.remove('setting');$('hint').textContent='Tap the map where you are';addForm(e.latlng.lat,e.latlng.lng);return}if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
-  m.on('locationfound',e=>{locating=false;you={la:e.latlng.lat,ln:e.latlng.lng};city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
+  m.on('locationfound',e=>{locating=false;you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
   m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
   if(!/claude|frame/.test(location.hostname)){quietLoc=true;findMe()}
   new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
@@ -570,12 +573,12 @@ function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visi
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
   $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' '+ANin():(brand?brand+' ':'')+f.n+' '+ANin();
   $('sumS').textContent=top?`Average ${peso(A.avg)} · `+(A.avg>=top.p.v?`cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:`all ${peso(top.p.v-A.avg)}/L or more above average`):'';
-  $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.n)}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
+  $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.n)}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span><span class="lstar ${favs().includes(s.id)?'on':''}" role="button" tabindex="0" data-lfav="${s.id}" aria-label="${favs().includes(s.id)?'Remove from favorites':'Add to favorites'}">${ico(favs().includes(s.id)?'starOn':'star',22)}</span></button>`}).join('')
    +`<button class="btn alt addst" data-addst>${ico('plus',20)} Add a missing station</button><p class="meta" style="text-align:center;margin:6px 0 0">${ST.some(x=>x.osm&&!x.user)?'Stations from OpenStreetMap.':(typeof osmFail!=='undefined'&&osmFail)?'Sample stations. OpenStreetMap did not respond, so reload to try again.':/claude|frame/.test(location.hostname)?'Sample stations. The test site loads real ones from OpenStreetMap.':'Sample stations. Loading real stations…'}</p>`
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
-   :`<div class="empty"><p>No ${esc(brand||'')} stations ${city==='near'?'near you':'in '+esc(AN())} in our sample yet.</p><p class="meta">This prototype has ${ST.length} sample stations. The real app will list every station.</p>${brand?`<button class="btn alt" data-clr="brand">Show all brands ${city==='near'?'near me':'in '+esc(AN())}</button>`:''}${city!=='all'?`<button class="btn alt" data-clr="city">Show ${esc(brand||'all stations')} in all of NCR</button>`:''}</div>`;
+   :`<div class="empty"><p>No ${esc(brand||'')} stations ${city==='near'?'near you':'in '+esc(AN())} in our sample yet.</p><p class="meta">This prototype has ${ST.length} sample stations. The real app will list every station.</p>${brand?`<button class="btn alt" data-clr="brand">Show all brands ${city==='near'?'near me':'in '+esc(AN())}</button>`:''}${city!=='all'?`<button class="btn alt" data-clr="city">Show ${esc(brand||'all stations')} in all areas</button>`:''}</div>`;
   $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
-$('list').onclick=e=>{if(e.target.closest('[data-addst]')){startAdd();return}const b=e.target.closest('.item');if(b)open(b.dataset.id);const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='brand'){brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set')}else{city='all';saved.city='all';persist()}renderAll()}};
+$('list').onclick=e=>{const lf=e.target.closest('[data-lfav]');if(lf){e.stopPropagation();const id=lf.dataset.lfav;needSign(()=>toggleFav(id,true),'Sign in to save your favorite stations.');return}if(e.target.closest('[data-addst]')){startAdd();return}const b=e.target.closest('.item');if(b)open(b.dataset.id);const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='brand'){brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set')}else{city='all';saved.city='all';persist()}renderAll()}};
 $('q').oninput=e=>{q=e.target.value;list();drawPins()};
 $('sCheap').onclick=()=>{sort='cheap';list()};$('sNear').onclick=()=>{sort='near';list()};
 /* bottom sheet: peek, half, full */
@@ -606,14 +609,14 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   if(!all.length){$('tiles').innerHTML='<p class="meta">No stations match these filters.</p>';$('peek').innerHTML='No stations match these filters.';return}
   const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
   const closest=[...all].sort((a,b)=>a.d-b.d)[0],cheapest=[...all].sort((a,b)=>a.p.v-b.p.v)[0];
-  const tile=(k,x,w)=>`<button class="tile" data-id="${x.s.id}"><span class="k">${k}</span><span class="v">${x.p.v.toFixed(2)}</span><span class="w">${esc(x.s.b+' '+x.s.n)}</span><span class="w">${esc(w)}</span></button>`;
+  const tile=(k,x,w)=>`<button class="tile" data-id="${x.s.id}"><span class="k">${k}</span><span class="v">${x.p.v.toFixed(2)}</span><span class="w">${esc(SN(x.s))}</span><span class="w">${esc(w)}</span></button>`;
   $('tiles').innerHTML=tile('Cheapest close by',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest '+ANin(),cheapest,(A.avg>=cheapest.p.v?'saves '+peso((A.avg-cheapest.p.v)*L):peso((cheapest.p.v-A.avg)*L)+' over avg')+' / '+L+' L');
-  $('peek').innerHTML=`${brandMark(near.s)}<span class="pk"><small>Cheapest close by · ${near.d.toFixed(1)} km</small><b>${esc(near.s.b+' '+near.s.n)}</b></span><span class="pkp">${peso(near.p.v)}</span>`}
+  $('peek').innerHTML=`${brandMark(near.s)}<span class="pk"><small>Cheapest close by · ${near.d.toFixed(1)} km</small><b>${esc(SN(near.s))}</b></span><span class="pkp">${peso(near.p.v)}</span>`}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
   const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
-  $('detail').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button>${brandMark(s)}<div><h2>${esc(s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${ico(favs().includes(s.id)?'starOn':'star',24)}</button></div>
+  $('detail').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button>${brandMark(s)}<div><h2>${esc(s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div></div>
   <div class="pb"><div class="acts3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn" data-rep>Report</button><button class="btn alt" data-fill>Fill up</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Confirm</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.osm?s.la+','+s.ln:encodeURIComponent(s.b+" gas station "+s.n+", "+s.c+", Metro Manila")}" target="_blank" rel="noopener">Go</a></div><div class="hero2 ${diff<0?'warnc':''}"><div class="htop"><span class="hv">${esc(p.k)} · ${L} L fill</span><span class="hv">${p.est?'~':''}${peso(p.v)}/L</span></div><div><span class="hk">${diff>=0?'You save':'You pay more'}</span><b class="hb">${peso(Math.abs(diff))}</b><span class="hk">${diff>=0?'compared with the '+esc(AVN())+' average':'than the '+esc(AVN())+' average'} (${peso(A.avg)}/L)</span></div></div><section class="gsec"><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div></section>
   <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2>${ex.length?'<span class="sample">Sample reports for this prototype. In the app, these come from drivers who report or confirm a price.</span>':''}<ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
@@ -622,7 +625,7 @@ $('detail').onclick=e=>{if(e.target.closest('[data-fav]')){const id=sel;needSign
   else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
   else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
 function report(id){const s=ST.find(x=>x.id===id);
-  $('report').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div><h2>Report</h2><div class="meta">${esc(s.b+' '+s.n)}</div></div></div>
+  $('report').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div><h2>Report</h2><div class="meta">${esc(SN(s))}</div></div></div>
   <form class="pb" id="rf" novalidate><label for="rFuel">Product<select id="rFuel">${PR[s.b].map(([pn,g])=>`<option value="${esc(pn)}" ${pn===best(s,fuel).k?'selected':''}>${esc(pn)} (${FUELS.find(z=>z.id===g).n})</option>`).join('')}</select></label>
   <label for="rPrice">Price on the board (₱ per liter)<input id="rPrice" class="big" type="number" inputmode="decimal" step="0.01" min="30" max="150" value="${best(s,fuel).v.toFixed(2)}"></label>
   <label for="rPhoto">Photo of the price board (optional, +5 pts)<input id="rPhoto" type="file" accept="image/*"></label><img id="thumb" class="thumb" alt="Price board photo preview">
@@ -650,7 +653,7 @@ function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)
   <section class="gsec"><h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}"><i aria-hidden="true">${ico(b.ic,22)}</i><span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span></div>`).join('')}</div></section>
   <h2 class="sec">Helping other drivers</h2>
   <div class="kpis"><div><span class="kk">Points</span><b>${saved.pts}</b></div><div><span class="kk">Reports</span><b>${n}</b></div><div><span class="kk">Stations</span><b>${st}</b></div></div>
-  <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
+  <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(SN(s))} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
   </div>`;$('mePane').classList.add('on')}
 $('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
 let afterSign=null;
@@ -729,7 +732,7 @@ function editCar(c){const x=c||{name:'',type:'car',tank:40,brand:'',grade:'g91',
     if(!c)saved.cars.push(o);saved.car=o.id;persist();applyCar(o);$('carEdit').classList.remove('on');renderAll();toast(c?'Vehicle updated.':'Vehicle added.');if(onbNext){const f=onbNext;onbNext=null;f()}else garage()}}
 $('carEdit').onclick=e=>{if(e.target.closest('[data-close]')){$('carEdit').classList.remove('on');if(onbNext){const f=onbNext;onbNext=null;f()}}};
 function logFill(id){const c=curCar();if(!c){toast('Add a vehicle first.');editCar(null);return}const s=ST.find(x=>x.id===id),p=best(s,fuel);
-  $('fillPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div><h2>Fill up</h2><div class="meta">${esc(c.name)} at ${esc(s.b+' '+s.n)}</div></div></div><form class="pb gpb" id="ff" novalidate>
+  $('fillPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div><h2>Fill up</h2><div class="meta">${esc(c.name)} at ${esc(SN(s))}</div></div></div><form class="pb gpb" id="ff" novalidate>
   <div class="row2"><label class="fld" for="fL"><span class="sec">Liters</span><input id="fL" type="number" inputmode="decimal" step="0.1" value="${c.tank}"></label>
   <label class="fld" for="fV"><span class="sec">Price per liter</span><input id="fV" type="number" inputmode="decimal" step="0.01" value="${p.v.toFixed(2)}"></label></div>
   <div class="hero2"><div><span class="hk">Total</span><b class="hb" id="fBig"></b><span class="hk" id="fTot"></span></div></div><div class="err" id="fErr"></div><button class="btn" type="submit">Save</button></form>`;
@@ -768,7 +771,7 @@ $('onb').onclick=e=>{const t=e.target;
   const n=t.closest('[data-onext]');if(n){const k=+n.dataset.onext;k>=TIPS.length?onbDone():onboard(k+1);return}
   if(t.closest('[data-odone]'))onbDone()};
 const favs=()=>saved.user?(saved.favs||[]):[];
-function toggleFav(id){saved.favs=saved.favs||[];const on=saved.favs.includes(id);saved.favs=on?saved.favs.filter(x=>x!==id):[...saved.favs,id];persist();renderAll();open(id);toast(on?'Removed from favorites.':'Saved to favorites.')}
+function toggleFav(id,stay){saved.favs=saved.favs||[];const on=saved.favs.includes(id);saved.favs=on?saved.favs.filter(x=>x!==id):[...saved.favs,id];persist();renderAll();if(!stay)open(id);toast(on?'Removed from favorites.':'Saved to favorites.')}
 function favBox(){const b=$('favBox');if(!saved.user){b.innerHTML='';return}const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filter(Boolean);
   b.innerHTML=`<div style="display:grid;gap:8px"><h2 class="sec">Favorite stations</h2>${f.length?`<div class="favs">${f.map(s=>{const p=best(s,fuel),d=p.v-A.avg;return`<button class="favc" data-open="${s.id}">${brandMark(s)}<span class="fn">${esc(s.n)}</span><span class="fp">${p.est?'~':''}${p.v.toFixed(2)}</span><span class="meta">${d<=0?ARR.dn+' '+Math.abs(d).toFixed(2)+' below avg':ARR.up+' '+d.toFixed(2)+' above avg'}</span></button>`}).join('')}</div>`:'<p class="meta" style="margin:0">Tap ☆ on any station to keep it here.</p>'}</div>`}
 $('favBox').onclick=e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)};
@@ -802,12 +805,12 @@ function openFavs(){const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filte
   $('favPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Favorite stations</h2></div><div class="pb gpb">
   ${f.length?`<div class="meta">${esc(gname)} prices, cheapest first. ${esc(AVN().replace(/^./,c=>c.toUpperCase()))} average ${peso(A.avg)}.</div><ul class="flist">${f.map(({s,p,k},i)=>{const d=p.v-A.avg;return`<li><button class="fopen" data-open="${s.id}">${brandMark(s)}<span class="fi"><span class="fs">${esc(s.n)}</span><span class="meta">${esc(s.c)} · ${k.toFixed(1)} km${i===0&&f.length>1?' · cheapest of your favorites':''}</span></span><span class="frt"><b class="fpv">${p.est?'~':''}${p.v.toFixed(2)}</b><span class="sv ${d<=0?'g':'b'}">${d<=0?'▼ '+Math.abs(d).toFixed(2)+' below':'▲ '+d.toFixed(2)+' above'}</span></span></button>
   <div class="facts"><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.osm?s.la+','+s.ln:encodeURIComponent(s.b+" gas station "+s.n+", "+s.c+", Metro Manila")}" target="_blank" rel="noopener">Go</a><button class="btn alt" data-unfav="${s.id}">Remove</button></div></li>`}).join('')}</ul>`:
-  `<div class="empty"><div class="tipic" style="margin:0 auto">${ico('star',36)}</div><p>No favorites yet.</p><p class="meta">Open any station and tap the star at the top right. Your favorites show here with today's prices.</p><button class="btn" data-close>Browse the map</button></div>`}</div>`;$('favPane').classList.add('on')}
+  `<div class="empty"><div class="tipic" style="margin:0 auto">${ico('star',36)}</div><p>No favorites yet.</p><p class="meta">Tap the star on any station in the list. Your favorites show here with today's prices.</p><button class="btn" data-close>Browse the map</button></div>`}</div>`;$('favPane').classList.add('on')}
 $('favPane').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('favPane').classList.remove('on');return}const o=t.closest('[data-open]');if(o){open(o.dataset.open);return}
   const u=t.closest('[data-unfav]');if(u){const id=u.dataset.unfav,before=(saved.favs||[]).slice();saved.favs=before.filter(x=>x!==id);persist();renderAll();openFavs();undo=()=>{saved.favs=before;persist();renderAll();openFavs()};toast('Removed from favorites.',true)}};
-function cityOpts(){$('citySel').innerHTML=`<option value="near">Near me</option>`+CLIST.map(c=>`<option ${c===city?'selected':''}>${esc(c)}</option>`).join('')+'<option value="all">All of NCR</option>';$('citySel').value=city;$('cityPill').classList.toggle('set',city!=='near')}
-$('citySel').onchange=e=>{city=e.target.value;if(city==='near'){quietLoc=false;findMe()}saved.city=city;persist();renderAll();if(typeof m!=='undefined'&&m){const pts=ST.filter(inA).map(s=>[s.la,s.ln]).concat(city==='near'?[[you.la,you.ln]]:[]);if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:14})}toast(city==='near'?'Showing stations near you.':city==='all'?'Showing all of Metro Manila.':'Showing '+city+'.')};
-function pillLabels(){const g={d:'Diesel',g91:'Unleaded',g95:'Premium',g97:'Super premium'};$('bPv').textContent=brand||'All brands';$('fPv').textContent=prod||g[fuel]||'Gas';$('cPv').textContent=city==='near'?'Near me':city==='all'?'All of NCR':city}
+function cityOpts(){$('citySel').innerHTML=`<option value="near">Near me</option>`+CLIST.map(c=>`<option ${c===city?'selected':''}>${esc(c)}</option>`).join('')+'<option value="all">All areas</option>';$('citySel').value=city;$('cityPill').classList.toggle('set',city!=='near')}
+$('citySel').onchange=e=>{city=e.target.value;if(city==='near'){quietLoc=false;findMe()}saved.city=city;persist();renderAll();if(typeof m!=='undefined'&&m){const pts=ST.filter(inA).map(s=>[s.la,s.ln]).concat(city==='near'?[[you.la,you.ln]]:[]);if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:14})}toast(city==='near'?'Showing stations near you.':city==='all'?'Showing all areas.':'Showing '+city+'.')};
+function pillLabels(){const g={d:'Diesel',g91:'Unleaded',g95:'Premium',g97:'Super premium'};$('bPv').textContent=brand||'All brands';$('fPv').textContent=prod||g[fuel]||'Gas';$('cPv').textContent=city==='near'?'Near me':city==='all'?'All areas':city}
 function renderAll(){cityOpts();setTimeout(pillLabels,0);favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').classList.toggle('icon',!!saved.user);$('meBtn').innerHTML=saved.user?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':'Sign in';$('meBtn').setAttribute('aria-label',saved.user?'Open menu':'Sign in');if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')if(e.key==='Escape'&&$('menu').classList.contains('on')){closeMenu();return}
 if(e.key==='Escape')for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail','favPane'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
@@ -829,24 +832,30 @@ function addForm(la,ln){const c=nearCity(la,ln);$('setPane').innerHTML=`<div cla
   $('setPane').onclick=e=>{if(e.target.closest('[data-close]')){$('setPane').classList.remove('on');return}if(!e.target.closest('[data-asave]'))return;
     const n=$('aName').value.trim();if(!n){$('aName').focus();toast('Add the street or a landmark.');return}
     const a={id:'u'+Date.now(),b:$('aBrand').value,n,la,ln,c};saved.added=(saved.added||[]).concat(a);persist();addSaved();$('setPane').classList.remove('on');renderAll();open(a.id);toast('Added. Thanks for helping other drivers.')}}
-/* Real stations: in the hosted app, load every NCR fuel station from OpenStreetMap (amenity=fuel), cars only, no LPG/Gasul shops */
-let osmFail=false;const OSMK='tankful.osm.v1',BMAP=[['flying v','Flying V'],['flyingv','Flying V'],['sea oil','Seaoil'],['seaoil','Seaoil'],['petron','Petron'],['shell','Shell'],['caltex','Caltex'],['phoenix','Phoenix'],['cleanfuel','Cleanfuel'],['clean fuel','Cleanfuel'],['unioil','Unioil'],['jetti','Jetti']];
-const PLACE=CITIES.filter(c=>!/Bay/.test(c[0]));
+/* Real stations: load fuel stations from OpenStreetMap around wherever the map is, anywhere in the Philippines. Cars only, no LPG/Gasul shops. */
+let osmFail=false,osmBusy=false,osmGot=false;const OSMK='tankful.osm.v2',BMAP=[['flying v','Flying V'],['flyingv','Flying V'],['sea oil','Seaoil'],['seaoil','Seaoil'],['petron','Petron'],['shell','Shell'],['caltex','Caltex'],['phoenix','Phoenix'],['cleanfuel','Cleanfuel'],['clean fuel','Cleanfuel'],['unioil','Unioil'],['jetti','Jetti']];
+const PLACE=CITIES.filter(c=>!/Bay/.test(c[0]));const inNCR=(la,ln)=>la>14.34&&la<14.79&&ln>120.89&&ln<121.14;
 function osmToST(els){const out=[];for(const e of els){const t=e.tags||{},la=e.lat??(e.center&&e.center.lat),ln=e.lon??(e.center&&e.center.lon);if(la==null)continue;
-  const txt=[t.brand,t.name,t.operator].filter(Boolean).join(' ').toLowerCase();if(/lpg|gasul|autogas/.test(txt)||t.shop==='gas')continue;
-  const bm=BMAP.find(([k])=>txt.includes(k));if(!bm)continue;const b=bm[1];
-  let n=(t.name||'').replace(new RegExp(bm[0].replace(' ','\\s*'),'i'),'').replace(/^[\s\-–,·]+|[\s\-–,·]+$/g,'').replace(/^(gas(oline)? station|station)$/i,'');
-  if(!n)n=t['addr:street']||'';const cityT=t['addr:city']||'';let c=PLACE.find(p=>cityT&&cityT.toLowerCase().includes(p[0].toLowerCase().replace('ñ','n'))||cityT.toLowerCase().includes(p[0].toLowerCase()));
-  if(!c)c=[...PLACE].sort((a,z)=>km({la,ln},{la:a[1],ln:a[2]})-km({la,ln},{la:z[1],ln:z[2]}))[0];if(!n)n=c[0];
+  const txt=[t.brand,t.name,t.operator].filter(Boolean).join(' ').toLowerCase();if(/lpg|gasul|autogas|\bgas refill|cooking gas/.test(txt)||t.shop==='gas'||t.fuel==='lpg')continue;
+  const bm=BMAP.find(([k])=>txt.includes(k));const b=bm?bm[1]:'Other';
+  let n=bm?(t.name||'').replace(new RegExp(bm[0].replace(' ','\\s*'),'i'),''):(t.name||t.brand||t.operator||'');n=n.replace(/^[\s\-–,·]+|[\s\-–,·]+$/g,'').replace(/^(gas(oline)? station|station)$/i,'');
+  if(!n)n=t['addr:street']||'';const cityT=t['addr:city']||t['addr:municipality']||'';let c=null;
+  if(inNCR(la,ln)){c=PLACE.find(p=>cityT&&cityT.toLowerCase().replace('ñ','n').includes(p[0].toLowerCase().replace('ñ','n')));if(!c)c=[...PLACE].sort((a,z)=>km({la,ln},{la:a[1],ln:a[2]})-km({la,ln},{la:z[1],ln:z[2]}))[0];c=c[0]}
+  else c=cityT.replace(/^City of\s+/i,'').replace(/\s+City$/i,' City')||t['addr:province']||'Nearby';
+  if(!n)n=c;
   let h=0;for(const ch of String(e.id))h=(h*31+ch.charCodeAt(0))%2147483647;let sd=h||1;const r=()=>(sd=sd*16807%2147483647)/2147483647;
-  const off=BR[b][2]+r()*1.6-.8,p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;p[pn]={v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1)}}
-  out.push({id:'o'+e.type[0]+e.id,b,n,la,ln,c:c[0],p,h:[],osm:1})}return out}
-function useOSM(list){if(!list||list.length<20)return;ST.length=0;ST.push(...list);addSaved();CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
-async function loadOSM(){if(/claude|frame/.test(location.hostname))return;
-  try{const c=JSON.parse(localStorage.getItem(OSMK)||'null');if(c&&Date.now()-c.t<7*864e5&&c.s.length){useOSM(c.s);return}}catch(e){}
-  const q='[out:json][timeout:60];nwr["amenity"="fuel"](14.34,120.89,14.79,121.14);out center tags;';
-  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);const res=await fetch(u,{method:'POST',signal:ac.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});clearTimeout(tm);if(!res.ok)continue;const j=await res.json();const list=osmToST(j.elements||[]);if(list.length<20)continue;
-    try{localStorage.setItem(OSMK,JSON.stringify({t:Date.now(),s:list}))}catch(e){}useOSM(list);toast('Loaded '+list.length+' real stations from OpenStreetMap.');return}catch(e){}}osmFail=true;renderAll()}
+  const off=BR[b][2]+r()*1.6-.8,p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;p[pn]={v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1),...(inNCR(la,ln)?{}:{far:1})}}
+  out.push({id:'o'+(e.type||'x')[0]+e.id,b,n,la,ln,c,p,h:[],osm:1,far:!inNCR(la,ln)})}return out}
+function useOSM(list){if(!list||!list.length)return;if(!osmGot){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);osmGot=true}
+  const have=new Set(ST.map(x=>x.id));for(const x of list)if(!have.has(x.id))ST.push(x);addSaved();CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
+const cellOf=(la,ln)=>Math.round(la*5)/5+','+Math.round(ln*5)/5;const osmDone=new Set();
+async function loadOSM(la=you.la,ln=you.ln,quiet){if(/claude|frame/.test(location.hostname)||osmBusy)return;const cell=cellOf(la,ln);if(osmDone.has(cell))return;
+  let cache={};try{cache=JSON.parse(localStorage.getItem(OSMK)||'{}')}catch(e){}
+  const hit=cache[cell];if(hit&&Date.now()-hit.t<7*864e5&&hit.s.length){osmDone.add(cell);useOSM(hit.s);return}
+  osmBusy=true;const q=`[out:json][timeout:25];nwr["amenity"="fuel"](around:25000,${la.toFixed(4)},${ln.toFixed(4)});out center tags;`;
+  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const res=await fetch(u,{method:'POST',signal:ac.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});clearTimeout(tm);if(!res.ok)continue;const j=await res.json();const list=osmToST(j.elements||[]);
+    osmDone.add(cell);osmBusy=false;osmFail=false;cache[cell]={t:Date.now(),s:list};const keys=Object.keys(cache);if(keys.length>12)delete cache[keys[0]];try{localStorage.setItem(OSMK,JSON.stringify(cache))}catch(e){}
+    if(list.length){useOSM(list);if(!quiet)toast('Loaded '+list.length+' stations near here.')}else{renderAll();toast('No stations found on the map here yet. Add one if you know it.')}return}catch(e){}}osmBusy=false;osmFail=true;renderAll()}
 $('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');addSaved();initMap();renderAll();loadOSM();
 }
 </script>
