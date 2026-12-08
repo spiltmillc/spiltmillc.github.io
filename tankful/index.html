@@ -308,6 +308,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .sheet:not([data-s=peek]) .peek{border-bottom:1px solid var(--line);box-shadow:0 6px 12px -6px rgba(15,27,45,.18)}
 .sheet:not([data-s=peek]) .sbody{padding-top:12px}}
 .addst{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;width:100%}
+.tk-tiles{filter:saturate(.7) brightness(1.02)}.tk-gray{filter:grayscale(1) brightness(1.08) contrast(.92)}
 /* uniform controls */
 .ph{flex-wrap:nowrap}.ph>div{flex:1;min-width:0}.ph h2{overflow:hidden;text-overflow:ellipsis}
 .me.icon{width:44px;height:44px;padding:0;border-radius:50%}
@@ -549,8 +550,11 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   for(const r of ROADS){base.addLayer(L.polyline(ll(r.p),{className:'rcase',weight:r.m?9:6,interactive:false}));base.addLayer(L.polyline(ll(r.p),{className:r.m?'rmaj':'rmin',weight:r.m?6:3.5,interactive:false}))}
   for(const[n,la,ln]of CITIES)base.addLayer(L.marker([la,ln],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="city" style="transform:translate(-50%,-50%)">${esc(n)}</div>`,iconSize:[0,0]})}));
   base.addTo(m);
-  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
-  if(!/claude|frame/.test(location.hostname)){tiles.once('tileload',()=>{m.removeLayer(base)});tiles.addTo(m)}
+  /* muted light basemap so navy and orange pins stand out; falls back to grayscale OSM tiles */
+  const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,className:'tk-tiles',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
+  if(!/claude|frame/.test(location.hostname)){let bad=0,swapped=false;tiles.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});
+    tiles.on('tileerror',()=>{if(swapped||++bad<4)return;swapped=true;m.removeLayer(tiles);const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'tk-tiles tk-gray',attribution:'&copy; OpenStreetMap contributors'});osm.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});osm.addTo(m)});
+    tiles.addTo(m)}
   pinLayer=L.layerGroup().addTo(m);
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();
@@ -569,7 +573,7 @@ function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visi
   $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' '+ANin():(brand?brand+' ':'')+f.n+' '+ANin();
   $('sumS').textContent=top?`Average ${peso(A.avg)} · `+(A.avg>=top.p.v?`cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:`all ${peso(top.p.v-A.avg)}/L or more above average`):'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.n)}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
-   +`<button class="btn alt addst" data-addst>${ico('plus',20)} Add a missing station</button><p class="meta" style="text-align:center;margin:6px 0 0">${ST.some(x=>x.osm)?'Stations from OpenStreetMap.':'Sample stations. The test site loads real ones from OpenStreetMap.'}</p>`
+   +`<button class="btn alt addst" data-addst>${ico('plus',20)} Add a missing station</button><p class="meta" style="text-align:center;margin:6px 0 0">${ST.some(x=>x.osm&&!x.user)?'Stations from OpenStreetMap.':(typeof osmFail!=='undefined'&&osmFail)?'Sample stations. OpenStreetMap did not respond, so reload to try again.':/claude|frame/.test(location.hostname)?'Sample stations. The test site loads real ones from OpenStreetMap.':'Sample stations. Loading real stations…'}</p>`
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
    :`<div class="empty"><p>No ${esc(brand||'')} stations ${city==='near'?'near you':'in '+esc(AN())} in our sample yet.</p><p class="meta">This prototype has ${ST.length} sample stations. The real app will list every station.</p>${brand?`<button class="btn alt" data-clr="brand">Show all brands ${city==='near'?'near me':'in '+esc(AN())}</button>`:''}${city!=='all'?`<button class="btn alt" data-clr="city">Show ${esc(brand||'all stations')} in all of NCR</button>`:''}</div>`;
   $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
@@ -828,7 +832,7 @@ function addForm(la,ln){const c=nearCity(la,ln);$('setPane').innerHTML=`<div cla
     const n=$('aName').value.trim();if(!n){$('aName').focus();toast('Add the street or a landmark.');return}
     const a={id:'u'+Date.now(),b:$('aBrand').value,n,la,ln,c};saved.added=(saved.added||[]).concat(a);persist();addSaved();$('setPane').classList.remove('on');renderAll();open(a.id);toast('Added. Thanks for helping other drivers.')}}
 /* Real stations: in the hosted app, load every NCR fuel station from OpenStreetMap (amenity=fuel), cars only, no LPG/Gasul shops */
-const OSMK='tankful.osm.v1',BMAP=[['flying v','Flying V'],['flyingv','Flying V'],['sea oil','Seaoil'],['seaoil','Seaoil'],['petron','Petron'],['shell','Shell'],['caltex','Caltex'],['phoenix','Phoenix'],['cleanfuel','Cleanfuel'],['clean fuel','Cleanfuel'],['unioil','Unioil'],['jetti','Jetti']];
+let osmFail=false;const OSMK='tankful.osm.v1',BMAP=[['flying v','Flying V'],['flyingv','Flying V'],['sea oil','Seaoil'],['seaoil','Seaoil'],['petron','Petron'],['shell','Shell'],['caltex','Caltex'],['phoenix','Phoenix'],['cleanfuel','Cleanfuel'],['clean fuel','Cleanfuel'],['unioil','Unioil'],['jetti','Jetti']];
 const PLACE=CITIES.filter(c=>!/Bay/.test(c[0]));
 function osmToST(els){const out=[];for(const e of els){const t=e.tags||{},la=e.lat??(e.center&&e.center.lat),ln=e.lon??(e.center&&e.center.lon);if(la==null)continue;
   const txt=[t.brand,t.name,t.operator].filter(Boolean).join(' ').toLowerCase();if(/lpg|gasul|autogas/.test(txt)||t.shop==='gas')continue;
@@ -843,8 +847,8 @@ function useOSM(list){if(!list||list.length<20)return;ST.length=0;ST.push(...lis
 async function loadOSM(){if(/claude|frame/.test(location.hostname))return;
   try{const c=JSON.parse(localStorage.getItem(OSMK)||'null');if(c&&Date.now()-c.t<7*864e5&&c.s.length){useOSM(c.s);return}}catch(e){}
   const q='[out:json][timeout:60];nwr["amenity"="fuel"](14.34,120.89,14.79,121.14);out center tags;';
-  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const res=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!res.ok)continue;const j=await res.json();const list=osmToST(j.elements||[]);if(list.length<20)continue;
-    try{localStorage.setItem(OSMK,JSON.stringify({t:Date.now(),s:list}))}catch(e){}useOSM(list);toast('Loaded '+list.length+' real stations from OpenStreetMap.');return}catch(e){}}}
+  for(const u of['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);const res=await fetch(u,{method:'POST',signal:ac.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});clearTimeout(tm);if(!res.ok)continue;const j=await res.json();const list=osmToST(j.elements||[]);if(list.length<20)continue;
+    try{localStorage.setItem(OSMK,JSON.stringify({t:Date.now(),s:list}))}catch(e){}useOSM(list);toast('Loaded '+list.length+' real stations from OpenStreetMap.');return}catch(e){}}osmFail=true;renderAll()}
 $('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');addSaved();initMap();renderAll();loadOSM();
 }
 </script>
