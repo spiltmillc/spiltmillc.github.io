@@ -200,6 +200,9 @@ header .logo span{white-space:nowrap}
 @media(min-width:760px){.pane{left:auto;width:390px;border-left:1px solid var(--line)}}
 .ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
 .ph button{border:1px solid var(--line);background:none;border-radius:10px;min-width:44px;min-height:44px;font-size:20px}
+.ph .back{display:flex;align-items:center;gap:2px;border:0;background:#e8edf5;color:#1B355A;border-radius:999px;padding:0 14px 0 8px;font-size:16px;flex-shrink:0}
+.ph .back:active{background:#d5deeb}
+.ph{flex-wrap:wrap}.ph .back+*{min-width:0}
 .ph h2{margin:0;font:700 22px/1.05 Nunito,system-ui,sans-serif}
 .pb{padding:16px;display:grid;gap:16px}
 .board{border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
@@ -482,7 +485,7 @@ $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
   const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
-  $('detail').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button>${brandMark(s)}<div><h2>${esc(s.b+' '+s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${favs().includes(s.id)?'★':'☆'}</button></div>
+  $('detail').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>${brandMark(s)}<div><h2>${esc(s.b+' '+s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${favs().includes(s.id)?'★':'☆'}</button></div>
   <div class="pb"><div class="acts3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn" data-rep>Report</button><button class="btn alt" data-fill>Fill up</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Confirm</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Go</a></div><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div>
   <div class="save ${diff<0?'bad':''}">${diff>=0?`${peso(diff)} less than the NCR average on a ${L} L fill`:`${peso(-diff)} more than the NCR average on a ${L} L fill`}</div>
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
@@ -492,7 +495,7 @@ $('detail').onclick=e=>{if(e.target.closest('[data-fav]')){const id=sel;needSign
   else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
   else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
 function report(id){const s=ST.find(x=>x.id===id);
-  $('report').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><div><h2>Report</h2><div class="meta">${esc(s.b+' '+s.n)}</div></div></div>
+  $('report').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div><h2>Report</h2><div class="meta">${esc(s.b+' '+s.n)}</div></div></div>
   <form class="pb" id="rf" novalidate><label for="rFuel">Product<select id="rFuel">${PR[s.b].map(([pn,g])=>`<option value="${esc(pn)}" ${pn===best(s,fuel).k?'selected':''}>${esc(pn)} (${FUELS.find(z=>z.id===g).n})</option>`).join('')}</select></label>
   <label for="rPrice">Price on the board (₱ per liter)<input id="rPrice" class="big" type="number" inputmode="decimal" step="0.01" min="30" max="150" value="${best(s,fuel).v.toFixed(2)}"></label>
   <label for="rPhoto">Photo of the price board (optional, +5 pts)<input id="rPhoto" type="file" accept="image/*"></label><img id="thumb" class="thumb" alt="Price board photo preview">
@@ -515,7 +518,7 @@ let tt;function toast(m,u){$('tMsg').textContent=m;$('tUndo').style.display=u?''
 $('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('on')};
 $('meBtn').onclick=()=>{if(!saved.user){needSign(()=>{},'Sign in to save your points and reports.');return}openMenu()};
 function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
-  $('mePane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>${esc(saved.user.name)}</h2></div><div class="pb"><p class="meta" style="margin:0">Signed in with ${esc(saved.user.via)}</p>
+  $('mePane').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>${esc(saved.user.name)}</h2></div><div class="pb"><p class="meta" style="margin:0">Signed in with ${esc(saved.user.via)}</p>
   ${totalHTML()}
   <h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}"><i aria-hidden="true">${b.ic}</i><span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span></div>`).join('')}</div>
   <h2 class="sec">Helping other drivers</h2>
@@ -525,7 +528,7 @@ function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)
 $('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
 let afterSign=null;
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
-  $('signPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
+  $('signPane').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
   <p style="margin:0">${esc(why)} Your points follow you on any phone.</p>
   <label for="sName">Your name or nickname<input id="sName" type="text" autocomplete="nickname" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px" placeholder="e.g. Ben"></label>
   <label for="sPhone">Mobile number<input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0917 123 4567" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px"></label>
@@ -556,7 +559,7 @@ function applyCar(c){if(!c)return;brand=c.brand||'';prod=c.prod||'';fuel=c.prod&
 $('carSel').onchange=e=>{const v=e.target.value;saved.car=v;persist();if(v)applyCar(curCar());renderAll();const c=curCar();if(c)toast('Gassing up '+c.name+' today.')};
 const monthFills=c=>{const n=new Date();return c.fills.filter(f=>{const d=new Date(f.t);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()})};
 function garage(){const c=curCar();
-  $('garage').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>My garage</h2></div><div class="pb">
+  $('garage').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>My garage</h2></div><div class="pb">
   <h2 class="sec">Vehicles</h2>${saved.cars.map(x=>`<button class="gcard ${x.id===saved.car?'on':''}" data-pick="${esc(x.id)}"><span><div class="nm">${esc(x.name)}</div><div class="meta">${esc(TYPES[x.type][0])} · ${x.tank} L · ${esc(x.brand||'Any station')} ${esc(x.prod||FUELS.find(f=>f.id===x.grade).n)}</div></span><span class="meta">${x.id===saved.car?'Today':''}</span></button>`).join('')}
   <button class="btn alt" data-add>Add vehicle</button>
   ${c?dashHTML(c):'<p class="meta">Pick a vehicle to see its savings.</p>'}
@@ -573,7 +576,7 @@ $('garage').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('garage
   const dl=t.closest('[data-del]');if(dl){const before=JSON.stringify(saved.cars),bc=saved.car;saved.cars=saved.cars.filter(x=>x.id!==dl.dataset.del);if(saved.car===dl.dataset.del)saved.car=saved.cars[0]?.id||'';persist();renderAll();garage();undo=()=>{saved.cars=JSON.parse(before);saved.car=bc;persist();renderAll();garage()};toast('Vehicle removed.',true)}};
 function editCar(c){const x=c||{name:'',type:'car',tank:40,brand:'',grade:'g91',prod:'',budget:5000};
   const prodOpts=b=>b?PR[b].map(([pn,g])=>`<option value="p:${esc(pn)}">${esc(pn)} (${FUELS.find(f=>f.id===g).n})</option>`).join(''):FUELS.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
-  $('carEdit').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>${c?'Edit vehicle':'Add vehicle'}</h2></div><form class="pb" id="cf" novalidate>
+  $('carEdit').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>${c?'Edit vehicle':'Add vehicle'}</h2></div><form class="pb" id="cf" novalidate>
   <label class="fld" for="cName"><span class="sec">Name</span><input id="cName" value="${esc(x.name)}" placeholder="e.g. Work van"></label>
   <div class="row2"><label class="fld" for="cType"><span class="sec">Type</span><select id="cType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===x.type?'selected':''}>${v[0]}</option>`).join('')}</select></label>
   <label class="fld" for="cTank"><span class="sec">Tank (L)</span><input id="cTank" type="number" inputmode="decimal" min="1" max="200" value="${x.tank}"></label></div>
@@ -590,7 +593,7 @@ function editCar(c){const x=c||{name:'',type:'car',tank:40,brand:'',grade:'g91',
     if(!c)saved.cars.push(o);saved.car=o.id;persist();applyCar(o);$('carEdit').classList.remove('on');renderAll();toast(c?'Vehicle updated.':'Vehicle added.');if(onbNext){const f=onbNext;onbNext=null;f()}else garage()}}
 $('carEdit').onclick=e=>{if(e.target.closest('[data-close]')){$('carEdit').classList.remove('on');if(onbNext){const f=onbNext;onbNext=null;f()}}};
 function logFill(id){const c=curCar();if(!c){toast('Add a vehicle first.');editCar(null);return}const s=ST.find(x=>x.id===id),p=best(s,fuel);
-  $('fillPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><div><h2>Fill up</h2><div class="meta">${esc(c.name)} at ${esc(s.b+' '+s.n)}</div></div></div><form class="pb" id="ff" novalidate>
+  $('fillPane').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div><h2>Fill up</h2><div class="meta">${esc(c.name)} at ${esc(s.b+' '+s.n)}</div></div></div><form class="pb" id="ff" novalidate>
   <div class="row2"><label class="fld" for="fL"><span class="sec">Liters</span><input id="fL" type="number" inputmode="decimal" step="0.1" value="${c.tank}"></label>
   <label class="fld" for="fV"><span class="sec">Price per liter</span><input id="fV" type="number" inputmode="decimal" step="0.01" value="${p.v.toFixed(2)}"></label></div>
   <p class="meta" style="margin:0" id="fTot"></p><div class="err" id="fErr"></div><button class="btn" type="submit">Save</button></form>`;
@@ -648,7 +651,7 @@ $('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}c
   else if(k==='alerts'){saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Price alerts on. We will alert you Monday night.':'Price alerts off.')}
   else if(k==='help')onboard(1,null);else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
 function signOut(){delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();closePanes();renderAll();toast('Signed out. Drive safe!')}
-function openSettings(){$('setPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Settings</h2></div><div class="pb">
+function openSettings(){$('setPane').innerHTML=`<div class="ph"><button class="back" data-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>Settings</h2></div><div class="pb">
   <h2 class="sec">Alerts</h2><button class="tog" id="setAlert" aria-pressed="${!!saved.alert}"><span>Tuesday price alerts (Monday night)</span><i></i></button>
   <h2 class="sec">Map</h2><label class="fld" for="setFuel"><span class="meta">Gas to show when no vehicle is picked</span><select id="setFuel">${FUELS.map(f=>`<option value="${f.id}" ${f.id===(saved.defFuel||'d')?'selected':''}>${f.n}</option>`).join('')}</select></label>
   <div class="meta">Area: Metro Manila. More areas coming soon.</div>
@@ -657,6 +660,11 @@ function openSettings(){$('setPane').innerHTML=`<div class="ph"><button data-clo
   $('setAlert').onclick=()=>{saved.alert=!saved.alert;persist();insights();$('setAlert').setAttribute('aria-pressed',!!saved.alert)};
   $('setFuel').onchange=e=>{saved.defFuel=e.target.value;persist();if(!curCar()){fuel=saved.defFuel;prod='';renderAll()}}}
 $('setPane').onclick=e=>{if(e.target.closest('[data-close]'))$('setPane').classList.remove('on');if(e.target.closest('[data-sout]'))signOut();if(e.target.closest('[data-sreset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}};
+/* phone/browser back button closes the open screen */
+(()=>{let pushed=false,skip=false;const top=()=>{if($('menu').classList.contains('on'))return'menu';for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail'])if($(id).classList.contains('on'))return id;return null};
+  const sync=()=>{const t=top();if(t&&!pushed){history.pushState({tf:1},'');pushed=true}else if(!t&&pushed){pushed=false;skip=true;history.back()}};
+  new MutationObserver(()=>setTimeout(sync,0)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  addEventListener('popstate',()=>{if(skip){skip=false;return}pushed=false;const t=top();if(!t)return;if(t==='menu')closeMenu();else{$(t).querySelector('[data-close]')?.click()||$(t).classList.remove('on')}setTimeout(sync,0)})})();
 function renderAll(){favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').innerHTML=saved.user?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':'Sign in';$('meBtn').setAttribute('aria-label',saved.user?'Open menu':'Sign in');if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')if(e.key==='Escape'&&$('menu').classList.contains('on')){closeMenu();return}
 if(e.key==='Escape')for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
