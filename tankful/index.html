@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TankFul NCR prototype</title>
-<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price markers with up and down arrows, sort stations by cheapest or nearest, sign in to earn points, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
+<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price markers with up and down arrows, sort stations by cheapest or nearest, sign in to earn points, see a Tuesday price watch, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
@@ -15,8 +15,8 @@
    COLOUR white ground, Night Navy for cheaper and actions, Sunset fill for pricier, Ink text
    TYPE Nunito 400 and 500, 800 only for the TankFul wordmark
    LAYOUT phone: slim header, map with two filter pills, pull-up list; wide: map left, list right */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0F1B2D);--ink:light-dark(#0F1B2D,#ffffff);--mute:light-dark(#4A5563,#b3bccb);--line:light-dark(#e3e7ee,#253552);--panel:light-dark(#ffffff,#16263f);--blue:light-dark(#1B355A,#3d6db0);--navy:#1B355A;--blue2:light-dark(#e8edf5,#1d3354);--yel:#F28A30;--coral:#F28A30;--land:light-dark(#f3f1ec,#142236);--water:light-dark(#c4d6ea,#0a1628);--road:light-dark(#ffffff,#25395a);--road2:light-dark(#f6c79b,#5a4126);--grey:#7d8893}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#0F1B2D;--mute:#4A5563;--line:#e3e7ee;--panel:#ffffff;--blue:#1B355A;--navy:#1B355A;--blue2:#e8edf5;--yel:#F28A30;--coral:#F28A30;--land:#f3f1ec;--water:#c4d6ea;--road:#ffffff;--road2:#f6c79b;--grey:#7d8893}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
@@ -25,10 +25,10 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .app{display:grid;grid-template-rows:auto 1fr;height:100%}
-header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;z-index:1001}
+header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;z-index:1001}
 .logo{font:800 24px/1 Nunito,system-ui,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.area{font-size:14px;opacity:.85}
-.me{margin-left:auto;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:8px 14px;color:#fff;min-height:40px}
+.area{font-size:14px;color:var(--mute)}
+.me{margin-left:auto;background:var(--navy);border:0;border-radius:999px;padding:8px 16px;color:#fff;min-height:40px}
 .main{position:relative;display:grid;grid-template-columns:1fr;overflow:hidden}
 @media(min-width:760px){.main{grid-template-columns:minmax(0,1fr) 390px}}
 .mapwrap{position:relative;overflow:hidden}
@@ -49,12 +49,15 @@ header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .fab{position:absolute;right:12px;z-index:1000;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.15);display:grid;place-items:center}
 .fab svg{width:24px;height:24px}
 #locBtn{bottom:24px}
-@media(max-width:759px){#locBtn{bottom:calc(40% + 14px)}}
+@media(max-width:759px){#locBtn{bottom:calc(var(--sh,96px) + 14px)}.leaflet-bottom.leaflet-left{bottom:calc(var(--sh,96px) - 10px)}}
 .pp{position:relative;display:inline-flex;align-items:center;gap:4px;transform:translate(-50%,-100%);margin-top:-6px;white-space:nowrap;border-radius:999px;padding:3px 9px 3px 6px;font:500 15px/1.2 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
 .pp::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg);border-right:2px solid #fff;border-bottom:2px solid #fff}
 .pp svg{width:12px;height:12px;flex:none}
 .pp .bn{font-size:12px;opacity:.85}
-.pp.dn{background:#1B355A;color:#fff}
+.pp.dn{background:#fff;color:#1B355A;border-color:#1B355A}
+.pp.dn::after{border-color:#1B355A}
+.pp.dn.cheap{background:#1B355A;color:#fff;border-color:#fff}
+.pp.dn.cheap::after{border-color:#fff}
 .pp.up{background:#F28A30;color:#0F1B2D}
 .pp.est{border-style:dashed;font-style:italic}
 .pp.sel{outline:3px solid #0F1B2D;outline-offset:1px;z-index:2}
@@ -67,14 +70,17 @@ header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .hint{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:1000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;display:none;white-space:nowrap}
 .setting .hint{display:block}
 .sheet{background:var(--panel);display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;border-left:1px solid var(--line);z-index:1001}
-@media(max-width:759px){.sheet{position:absolute;left:0;right:0;bottom:0;height:40%;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:height .25s}.sheet.open{height:86%}}
+.sbody{overflow-y:auto;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
+.peek{display:none;padding:2px 16px 12px;border:0;background:none;width:100%;text-align:left;font-size:16px}
+.peek small{display:block;color:var(--mute);font-size:13px}
+@media(max-width:759px){.sheet{position:absolute;left:0;right:0;bottom:0;height:var(--sh,96px);border-left:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.14);transition:height .25s;touch-action:none}.sheet .sbody{touch-action:pan-y}.sheet.drag{transition:none}.peek{display:block}.sheet[data-s=peek] .sbody{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
-.grab{display:none;border:0;background:none;padding:8px 0 2px;width:100%}
+.grab{display:none;border:0;background:none;padding:10px 0 6px;width:100%;touch-action:none}
 .grab::before{content:"";display:block;margin:auto;width:44px;height:5px;border-radius:3px;background:var(--line)}
 @media(max-width:759px){.grab{display:block}}
 .shead{padding:8px 16px 10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
 .sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.sum h1{margin:0;font:500 24px/1.05 Nunito,system-ui,sans-serif}
+.sum h1{margin:0;font:500 20px/1.1 Nunito,system-ui,sans-serif}
 .sum span{color:var(--mute);font-size:14px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
 .ctl input{flex:1 1 150px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
@@ -84,7 +90,24 @@ header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .vrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .vrow select{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:36px;padding:0 8px;font-size:16px;color:var(--ink)}
 .tue{font-size:14px;color:var(--mute)}
-.list{overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+.list{}
+.ins{padding:12px 16px;display:grid;gap:12px;border-bottom:1px solid var(--line)}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;background:#fff}
+.card h3{margin:0;font:500 17px/1.2 Nunito,system-ui,sans-serif}
+.card p{margin:0;font-size:14px;color:var(--mute)}
+.mv{display:flex;flex-wrap:wrap;gap:8px}
+.mv span{border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.mv .u{background:#F28A30;color:#0F1B2D}.mv .d{background:#1B355A;color:#fff}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border:0;background:none;padding:0;text-align:left;font-size:15px;width:100%}
+.tog i{flex:none;width:46px;height:28px;border-radius:999px;background:#cfd5df;position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.tog[aria-pressed=true] i{background:#1B355A}.tog[aria-pressed=true] i::after{left:21px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;text-align:left;display:grid;gap:2px;min-height:44px}
+.tile .k{font-size:12px;color:var(--mute)}
+.tile .v{font:500 20px/1.1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tile .w{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sample{font-size:12px;color:var(--mute)}
 .item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
 .item:hover{background:var(--blue2)}
 .mark{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:500 15px/1 Nunito,system-ui,sans-serif;color:#fff;flex:none}
@@ -94,7 +117,7 @@ header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .fr.ok{color:var(--blue)}.fr.old{color:var(--mute)}.fr.est{color:var(--mute);font-style:italic}
 .pr{font-variant-numeric:tabular-nums;font:500 22px/1 Nunito,system-ui,sans-serif;text-align:right;white-space:nowrap}
 .pr small{display:block;font:400 12px/1.3 Nunito,system-ui,sans-serif;color:var(--mute)}
-.pr span{display:inline-block;padding:1px 6px;border-radius:6px;margin-bottom:4px}.pr.dn span{color:var(--blue)}.pr.up span{background:#F28A30;color:#0F1B2D}.pr.cheap span{background:#1B355A;color:#fff}
+.pr span{display:inline-block;padding:1px 6px;border-radius:6px;margin-bottom:4px}.pr.dn span{color:var(--navy)}.pr.up span{background:#F28A30;color:#0F1B2D}.pr.cheap span{background:#1B355A;color:#fff}
 .empty{padding:24px 16px;color:var(--mute)}
 .note{padding:12px 16px 20px;font-size:13px;color:var(--mute)}
 .pane{position:absolute;inset:0;background:var(--panel);z-index:1002;overflow-y:auto;display:none}
@@ -114,8 +137,6 @@ header{background:var(--navy);color:#fff;padding:8px 16px;padding-top:max(8px,en
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{min-height:48px;border-radius:999px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;padding:0 14px;text-align:center;display:grid;place-items:center;text-decoration:none;font-size:16px}
 .btn.alt{background:none;color:var(--blue)}
-:root[data-theme=dark] .btn.alt{color:#9cc0f0;border-color:#9cc0f0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{color:#9cc0f0;border-color:#9cc0f0}}
 .wide{grid-column:1/-1}
 .hist h3,.pb h3{margin:0 0 6px;font:500 20px/1.1 Nunito,system-ui,sans-serif}
 .hist ul{list-style:none;margin:0;padding:0}
@@ -139,7 +160,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 <body>
 <div class="app">
 <header>
-  <div class="logo"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#F28A30" stroke-width="4"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#F28A30" stroke="#F28A30" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 10.5 L53.5 19.5" stroke="#F28A30" stroke-width="4.5" stroke-linecap="round"/><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#F28A30"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#FFFFFF"/></svg><span id="appName">TankFul</span></div>
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#1B355A" stroke-width="4"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#1B355A" stroke="#1B355A" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 10.5 L53.5 19.5" stroke="#1B355A" stroke-width="4.5" stroke-linecap="round"/><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#1B355A"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#F28A30"/></svg><span id="appName">TankFul</span></div>
   <div class="area">Metro Manila</div>
   <button class="me" id="meBtn">0 pts</button>
 </header>
@@ -153,16 +174,22 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
     <div class="hint">Tap the map where you are</div>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
-  <section class="sheet" id="sheet">
-    <button class="grab" id="grab" aria-label="Expand list"></button>
-    <div class="shead">
-      <div class="sum"><h1 id="sumT">Stations</h1><span id="sumS"></span></div>
-      <div class="ctl"><input id="q" type="search" placeholder="Search station, product or city" autocomplete="off">
-        <div class="seg"><button id="sCheap" aria-pressed="true">Cheapest</button><button id="sNear" aria-pressed="false">Nearest</button></div></div>
-      <div class="vrow"><label for="vSel">Fill cost for</label><select id="vSel"></select></div>
-      <div class="tue" id="tue"></div>
+  <section class="sheet" id="sheet" data-s="peek">
+    <button class="grab" id="grab" aria-label="Show station list"></button>
+    <button class="peek" id="peek"></button>
+    <div class="sbody" id="sbody">
+      <div class="ins">
+        <div class="card" id="tueCard"></div>
+        <div><h3 style="margin:0 0 8px;font:500 17px/1.2 Nunito,system-ui,sans-serif">Best picks for you</h3><div class="tiles" id="tiles"></div></div>
+      </div>
+      <div class="shead">
+        <div class="sum"><h1 id="sumT">Stations</h1><span id="sumS"></span></div>
+        <div class="ctl"><input id="q" type="search" placeholder="Search station, product or city" autocomplete="off">
+          <div class="seg"><button id="sCheap" aria-pressed="true">Cheapest</button><button id="sNear" aria-pressed="false">Nearest</button></div></div>
+        <div class="vrow"><label for="vSel">Fill cost for</label><select id="vSel"></select></div>
+      </div>
+      <div class="list" id="list"></div>
     </div>
-    <div class="list" id="list"></div>
   </section>
   <section class="pane" id="detail"></section>
   <section class="pane" id="report"></section>
@@ -333,7 +360,38 @@ function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id
 $('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id)};
 $('q').oninput=e=>{q=e.target.value;list();drawPins()};
 $('sCheap').onclick=()=>{sort='cheap';list()};$('sNear').onclick=()=>{sort='near';list()};
-$('grab').onclick=()=>$('sheet').classList.toggle('open');
+/* bottom sheet: peek, half, full */
+const sheet=$('sheet');const SH={peek:96,half:.5,full:.88};
+const shPx=k=>{const H=$('wrap').parentElement.clientHeight;const v=SH[k];return v<1?Math.round(H*v):v};
+function setSheet(k){sheet.dataset.s=k;const px=shPx(k);sheet.style.height='';document.documentElement.style.setProperty('--sh',px+'px');$('grab').setAttribute('aria-label',k==='peek'?'Show station list':'Show more map')}
+$('grab').onclick=()=>setSheet(sheet.dataset.s==='peek'?'half':sheet.dataset.s==='half'?'full':'peek');
+$('peek').onclick=()=>setSheet('half');
+{let y0=null,h0=0,moved=0;const start=e=>{if(innerWidth>=760)return;y0=e.clientY;h0=sheet.getBoundingClientRect().height;moved=0;sheet.classList.add('drag')};
+ const move=e=>{if(y0==null)return;moved=Math.abs(e.clientY-y0);const h=Math.max(80,Math.min(shPx('full'),h0-(e.clientY-y0)));sheet.style.height=h+'px'};
+ const end=e=>{if(y0==null)return;sheet.classList.remove('drag');const h=sheet.getBoundingClientRect().height,dy=e.clientY-y0;y0=null;if(moved<6){sheet.style.height='';return}
+  const c=['peek','half','full'].map(k=>[k,Math.abs(shPx(k)-h)]).sort((a,b)=>a[1]-b[1])[0][0];setSheet(dy<-40&&c==='peek'?'half':dy>40&&c==='full'?'half':c)};
+ for(const el of[$('grab'),$('peek')]){el.addEventListener('pointerdown',e=>{start(e);el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}}
+addEventListener('resize',()=>setSheet(sheet.dataset.s));
+/* insights: Tuesday watch and best picks */
+const nextTue=()=>{const d=new Date();const n=(9-d.getDay())%7||7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
+const MOVES=[['Diesel','u','up ₱0.80 to ₱1.10'],['Gasoline','d','down ₱0.30 to ₱0.60'],['Kerosene','u','up ₱0.50 to ₱0.70']];
+function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'}),today=new Date().getDay()===2;
+  const g=fuel==='d'?MOVES[0]:MOVES[1];
+  $('tueCard').innerHTML=`<h3>Tuesday price watch · ${esc(td)}</h3>
+  <p>${today?'New prices took effect today. ':''}Early estimate for next week, from oil industry sources:</p>
+  <div class="mv">${MOVES.map(([n,c,v])=>`<span class="${c}">${c==='u'?'▲':'▼'} ${n} ${v}</span>`).join('')}</div>
+  <p style="color:var(--ink)">${g[1]==='u'?`${g[0]} is going up. Gas up before Tuesday to save.`:`${g[0]} is going down. If you can, wait until Tuesday.`}</p>
+  <button class="tog" id="alertTog" aria-pressed="${!!saved.alert}"><span>Alert me Monday night when it's final</span><i></i></button>
+  <span class="sample">Sample numbers for this prototype.</span>`;
+  $('alertTog').onclick=()=>needSign(()=>{saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Sige! We will alert you Monday night.':'Tuesday alerts off.')},'Sign in to get Tuesday price alerts.');
+  const L=VEHS.find(x=>x.id===veh).l,A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
+  if(!all.length){$('tiles').innerHTML='<p class="meta">No stations match these filters.</p>';$('peek').innerHTML='No stations match these filters.';return}
+  const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
+  const closest=[...all].sort((a,b)=>a.d-b.d)[0],cheapest=[...all].sort((a,b)=>a.p.v-b.p.v)[0];
+  const tile=(k,x,w)=>`<button class="tile" data-id="${x.s.id}"><span class="k">${k}</span><span class="v">${x.p.v.toFixed(2)}</span><span class="w">${esc(x.s.b+' '+x.s.n)}</span><span class="w">${esc(w)}</span></button>`;
+  $('tiles').innerHTML=tile('Cheapest near you',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest in NCR',cheapest,'saves '+peso((A.avg-cheapest.p.v)*L)+' / '+L+' L');
+  $('peek').innerHTML=`Pinakamura malapit sa'yo: ${peso(near.p.v)} at ${esc(near.s.b+' '+near.s.n)}<small>${near.d.toFixed(1)} km away · swipe up for Tuesday price watch and all stations</small>`}
+$('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=VEHS.find(x=>x.id===veh).l,p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
   const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
@@ -394,9 +452,9 @@ function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
     done({name:$('sName').value.trim()||'Driver',via:'mobile number ending '+ph.slice(-4)})};
   function done(u){saved.user=u;persist();$('signPane').classList.remove('on');renderAll();toast('Welcome, '+u.name+'!');const f=afterSign;afterSign=null;if(f)f()}}
 $('signPane').onclick=e=>{if(e.target.closest('[data-close]'))$('signPane').classList.remove('on')};
-function renderAll(){list();drawPins();$('fSel').value=fuel;$('vSel').value=veh;$('fPill').classList.toggle('set',false);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
+function renderAll(){list();insights();drawPins();$('fSel').value=fuel;$('vSel').value=veh;$('fPill').classList.toggle('set',false);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
-$('appName').textContent=APP_NAME;{const d=new Date();const n=(9-d.getDay())%7||7;const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);$('tue').textContent=(d.getDay()===2?'New pump prices took effect today. ':'Pump prices change every Tuesday. ')+'Next change: Tue, '+t.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+'.'}initMap();renderAll();
+$('appName').textContent=APP_NAME;setSheet('peek');initMap();renderAll();
 }
 </script>
 </body>
