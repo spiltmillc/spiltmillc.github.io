@@ -168,8 +168,8 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
   <div class="mapwrap" id="wrap">
     <div id="map"><div class="loading">Loading map…</div></div>
     <div class="filters">
-      <label class="pill" id="fPill"><span class="sr" hidden>Gas type</span><select id="fSel" aria-label="Gas type"></select></label>
       <label class="pill" id="bPill"><select id="bSel" aria-label="Gas station"></select></label>
+      <label class="pill" id="fPill"><select id="fSel" aria-label="Gas type"></select></label>
     </div>
     <div class="hint">Tap the map where you are</div>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
@@ -201,7 +201,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 <script src="leaflet.js"></script>
 <script>
 {
-const FUELS=[{id:'d',n:'Diesel',lo:75.10,hi:85.50},{id:'g91',n:'Regular 91',lo:55.60,hi:64.90},{id:'g95',n:'Premium 95',lo:59.80,hi:68.90},{id:'g97',n:'Super 97+',lo:64.50,hi:73.60}];
+const FUELS=[{id:'d',n:'Diesel',lo:75.10,hi:85.50},{id:'g91',n:'Unleaded 91',lo:55.60,hi:64.90},{id:'g95',n:'Unleaded 95',lo:59.80,hi:68.90},{id:'g97',n:'Unleaded 97+',lo:64.50,hi:73.60}];
 const VEHS=[{id:'moto',n:'Motorcycle',l:5},{id:'car',n:'Car',l:40},{id:'van',n:'Van / truck',l:60}];
 const BR={Petron:['#1b3f9a','PT',1.4],Shell:['#e8b400','SH',1.8],Caltex:['#d8202b','CX',1.5],Seaoil:['#e05a1c','SO',.2],Phoenix:['#f08a00','PX',.4],Cleanfuel:['#2a8a3e','CF',-.6],Unioil:['#0a6fb8','UO',-.2],Jetti:['#3a3a3a','JT',-.8],'Flying V':['#a3121a','FV',-.4]};
 const PR={Petron:[['Diesel Max','d',0],['Turbo Diesel','d',3.5],['Xtra Advance','g91',0],['XCS','g95',0],['Blaze 100 Euro 6','g97',3.5]],
@@ -279,7 +279,7 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){
 const applySaved=()=>{for(const id in saved.r){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in saved.r[id])s.p[f]=Object.assign({},saved.r[id][f])}};
 applySaved();
 let fuel='d',veh='moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
-const best=(s,g)=>{let b=null;for(const[pn,pg]of PR[s.b])if(pg===g){const p=s.p[pn];if(!b||p.v<b.v)b=Object.assign({k:pn},p)}return b};
+const best=(s,g)=>{if(prod&&s.b===brand&&s.p[prod])return Object.assign({k:prod},s.p[prod]);let b=null;for(const[pn,pg]of PR[s.b])if(pg===g){const p=s.p[pn];if(!b||p.v<b.v)b=Object.assign({k:pn},p)}return b};
 const gradeOf=(s,pn)=>(PR[s.b].find(x=>x[0]===pn)||[])[1];
 const COAST=[[14.80,120.925],[14.70,120.927],[14.665,120.937],[14.64,120.945],[14.61,120.955],[14.595,120.957],[14.585,120.97],[14.56,120.981],[14.535,120.983],[14.51,120.987],[14.49,120.986],[14.47,120.976],[14.45,120.966],[14.43,120.95],[14.40,120.93],[14.33,120.905]];
 const BAY=COAST.concat([[14.33,120.6],[14.8,120.6]]);
@@ -306,15 +306,19 @@ const ago=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return 
 const fresh=p=>p.est?['est','DOE estimate, Dec 1']:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
 const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
 const brandMark=s=>`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
-let brand='';
+let brand='',prod='';
 const area=()=>{const ps=ST.map(s=>best(s,fuel)).filter(Boolean).map(p=>p.v).sort((a,b)=>a-b);return{avg:ps.reduce((a,b)=>a+b,0)/ps.length,cut:ps[Math.floor(ps.length*.2)]}};
 const visible=()=>{const t=q.trim().toLowerCase();return ST.filter(s=>best(s,fuel)&&(!brand||s.b===brand)&&(!t||(s.b+' '+s.n+' '+s.c+' '+PR[s.b].map(x=>x[0]).join(' ')).toLowerCase().includes(t)))};
 /* filters */
-$('fSel').innerHTML=FUELS.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
+const fillFuel=()=>{const G=id=>FUELS.find(f=>f.id===id).n;
+  $('fSel').innerHTML=brand?['d','g91','g95','g97'].map(g=>{const ps=PR[brand].filter(x=>x[1]===g);return ps.length?`<optgroup label="${G(g)}">${ps.map(x=>`<option value="p:${esc(x[0])}">${esc(x[0])}</option>`).join('')}</optgroup>`:''}).join('')
+   :`<option value="d">Diesel</option><optgroup label="Gasoline (unleaded)"><option value="g91">Unleaded 91 (regular)</option><option value="g95">Unleaded 95 (premium)</option><option value="g97">Unleaded 97+ (super premium)</option></optgroup>`;
+  $('fSel').value=prod?'p:'+prod:fuel};
+fillFuel();
 $('bSel').innerHTML='<option value="">All gas stations</option>'+Object.keys(BR).map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
 $('vSel').innerHTML=VEHS.map(v=>`<option value="${v.id}">${v.n} (${v.l} L)</option>`).join('');
-$('fSel').onchange=e=>{fuel=e.target.value;renderAll()};
-$('bSel').onchange=e=>{brand=e.target.value;$('bPill').classList.toggle('set',!!brand);renderAll()};
+$('fSel').onchange=e=>{const v=e.target.value;if(v.startsWith('p:')){prod=v.slice(2);fuel=PR[brand].find(x=>x[0]===prod)[1]}else{prod='';if(v)fuel=v}renderAll()};
+$('bSel').onchange=e=>{brand=e.target.value;prod='';if(brand){const m=PR[brand].find(x=>x[1]===fuel)||PR[brand][0];prod=m[0];fuel=m[1]}$('bPill').classList.toggle('set',!!brand);renderAll()};
 $('vSel').onchange=e=>{veh=e.target.value;renderAll()};
 /* map */
 const wrap=$('wrap');let m=null,pinLayer=null,youMk=null;
@@ -351,7 +355,7 @@ $('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.r
 function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
-  $('sumT').textContent=(brand?brand+' ':'')+f.n+' in NCR';
+  $('sumT').textContent=prod?brand+' '+prod+' in NCR':(brand?brand+' ':'')+f.n+' in NCR';
   $('sumS').textContent=top?`Average ${peso(A.avg)} · pinakamura saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.b+' '+s.n)}</div><div class="meta"><b>${esc(s.b+' '+p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
@@ -452,7 +456,7 @@ function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
     done({name:$('sName').value.trim()||'Driver',via:'mobile number ending '+ph.slice(-4)})};
   function done(u){saved.user=u;persist();$('signPane').classList.remove('on');renderAll();toast('Welcome, '+u.name+'!');const f=afterSign;afterSign=null;if(f)f()}}
 $('signPane').onclick=e=>{if(e.target.closest('[data-close]'))$('signPane').classList.remove('on')};
-function renderAll(){list();insights();drawPins();$('fSel').value=fuel;$('vSel').value=veh;$('fPill').classList.toggle('set',false);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
+function renderAll(){list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
 $('appName').textContent=APP_NAME;setSheet('peek');initMap();renderAll();
 }
