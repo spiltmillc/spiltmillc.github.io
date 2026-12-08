@@ -154,6 +154,12 @@ header .logo span{white-space:nowrap}
 .mlist button svg{color:#1B355A;flex-shrink:0}
 .mlist button:active{background:#e8edf5}
 .mstate{margin-left:auto;font-size:14px;color:#4A5563}
+#tueCard{background:#1B355A;border-color:#1B355A;color:#fff}
+#tueCard .sec,#tueCard h3{color:#fff!important}
+#tueCard p,#tueCard .sample{color:#d5deeb!important}
+#tueCard .mv .d{background:#fff;color:#1B355A}
+#tueCard .tog{color:#fff}#tueCard .tog i{background:#4a6286}#tueCard .tog[aria-pressed=true] i{background:#F28A30}
+.mark.logo{background:#fff!important;border:1px solid var(--line);padding:3px;overflow:hidden}.mark.logo img{width:100%;height:100%;object-fit:contain;display:block}
 .gcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#fff;text-align:left;width:100%}
 .gcard.on{border:2px solid #1B355A;background:#e8edf5}
 .gcard .nm{font-size:17px}
@@ -380,7 +386,9 @@ const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFrac
 const ago=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'};
 const fresh=p=>p.est?['est','DOE estimate, Dec 1']:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
 const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
-const brandMark=s=>`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
+const LOGO={};/* brand logo files go in logos/<slug>.png; initials show until a file exists */
+Object.keys(BR).forEach(b=>{const u='logos/'+b.toLowerCase().replace(/\s+/g,'-')+'.png',im=new Image();im.onload=()=>{LOGO[b]=u;renderAll()};im.src=u});
+const brandMark=s=>LOGO[s.b]?`<span class="mark logo"><img src="${LOGO[s.b]}" alt="${esc(s.b)}"></span>`:`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
 let brand='',prod='';
 const area=()=>{const ps=ST.map(s=>best(s,fuel)).filter(Boolean).map(p=>p.v).sort((a,b)=>a-b);return{avg:ps.reduce((a,b)=>a+b,0)/ps.length,cut:ps[Math.floor(ps.length*.2)]}};
 const visible=()=>{const t=q.trim().toLowerCase();return ST.filter(s=>best(s,fuel)&&(!brand||s.b===brand)&&(!t||(s.b+' '+s.n+' '+s.c+' '+PR[s.b].map(x=>x[0]).join(' ')).toLowerCase().includes(t)))};
@@ -459,7 +467,7 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   $('tueCard').innerHTML=`<h2 class="sec">Tuesday price watch</h2><h3>Next change: ${esc(td)}</h3>
   <p>${today?'New prices took effect today. ':''}Early estimate for next week:</p>
   <div class="mv">${MOVES.map(([n,c,v])=>`<span class="${c}">${c==='u'?'▲':'▼'} ${n} ${v}</span>`).join('')}</div>
-  <p style="color:var(--ink)">${g[1]==='u'?`${g[0]} is going up. Gas up before Tuesday to save.`:`${g[0]} is going down. If you can, wait until Tuesday.`}</p>
+  <p style="color:#fff!important">${g[1]==='u'?`${g[0]} is going up. Gas up before Tuesday to save.`:`${g[0]} is going down. If you can, wait until Tuesday.`}</p>
   <button class="tog" id="alertTog" aria-pressed="${!!saved.alert}"><span>Monday alert</span><i></i></button>
   <span class="sample">Sample numbers for this prototype.</span>`;
   $('alertTog').onclick=()=>needSign(()=>{saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Done. We will alert you Monday night.':'Tuesday alerts off.')},'Sign in to get Tuesday price alerts.');
