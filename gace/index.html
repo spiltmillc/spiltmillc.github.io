@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tankful NCR prototype</title>
+<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price pins, sort stations by cheapest or nearest, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+/* VOICE brand guidelines: helpful kaibigan at the pump, Taglish, numbers first, no bold
+   IDEA the roadside price board: big condensed figures on clean white panels
+   PICTURE a pinch-and-drag map of Metro Manila with standard teardrop map pins carrying prices
+   COLOUR cream ground, Go Teal, Mango for the cheapest, Price Up orange for pricier
+   TYPE Plus Jakarta Sans 400 and 500 only
+   LAYOUT phone: slim header, map with two filter pills, pull-up list; wide: map left, list right */
+:root{color-scheme:light dark;--bg:light-dark(#FFF8EE,#17212B);--ink:light-dark(#17212B,#FFF8EE);--mute:light-dark(#3D4A56,#b9c2cc);--line:light-dark(#E8DFD0,#2e3b48);--panel:light-dark(#ffffff,#1e2a36);--blue:#0B7A6B;--blue2:light-dark(#e3f2ef,#143a35);--yel:#FFB627;--coral:#C2410C;--land:light-dark(#f4ede0,#1b2530);--water:light-dark(#bcd6f2,#0a1a33);--road:light-dark(#ffffff,#2c3a50);--road2:light-dark(#ffd27a,#6b5320);--grey:light-dark(#8a94a6,#6b778c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+b,strong,h1,h2,h3,th{font-weight:400}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{background:var(--blue);color:#fff;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;z-index:1001}
+.logo{font:500 24px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.area{font-size:14px;opacity:.85}
+.me{margin-left:auto;background:rgba(255,248,238,.16);border:0;border-radius:999px;padding:8px 14px;color:#fff;min-height:40px}
+.main{position:relative;display:grid;grid-template-columns:1fr;overflow:hidden}
+@media(min-width:760px){.main{grid-template-columns:minmax(0,1fr) 390px}}
+.mapwrap{position:relative;overflow:hidden}
+#map{position:absolute;inset:0;background:var(--land);font:inherit}
+.leaflet-container path.water{fill:var(--water);fill-opacity:1;stroke:none}
+.leaflet-container path.river{stroke:var(--water);stroke-opacity:1}
+.leaflet-container path.rcase{stroke:var(--line);stroke-opacity:1}
+.leaflet-container path.rmaj{stroke:var(--road2);stroke-opacity:1}
+.leaflet-container path.rmin{stroke:var(--road);stroke-opacity:1}
+.city{font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;pointer-events:none}
+.leaflet-control-attribution{font-size:11px}
+.filters{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;gap:8px;pointer-events:none}
+.pill{pointer-events:auto;position:relative;flex:0 1 auto}
+.pill select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:44px;padding:0 34px 0 14px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:100%;text-overflow:ellipsis}
+.pill::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.pill.set select{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pill.set::after{border-color:#fff}
+.fab{position:absolute;right:12px;z-index:1000;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.15);display:grid;place-items:center}
+.fab svg{width:24px;height:24px}
+#locBtn{bottom:24px}
+@media(max-width:759px){#locBtn{bottom:calc(40% + 14px)}}
+.mk{position:relative;width:34px;height:44px}
+.mk svg{position:absolute;inset:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.mk .head{fill:var(--blue)}
+.mk.cheap .head{fill:var(--yel)}.mk.cheap .glyph{fill:#17212B}
+.mk.est:not(.cheap) .head{fill:#7d8893}
+.mk.sel .head{fill:#17212B}
+.glyph{fill:#FFF8EE}
+.lab{position:absolute;left:30px;top:2px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap;font-size:12px;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.lab span{display:block;font:500 15px/1.15 "Plus Jakarta Sans",system-ui,sans-serif}
+.mk.cheap .lab{background:var(--yel);color:#17212B;border-color:#e09a10}
+.mk.est .lab span{color:var(--mute);font-style:italic}
+.zlo .mk:not(.cheap):not(.sel) .lab{display:none}
+.youdot{width:22px;height:22px;border-radius:50%;background:#2a7bff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,123,255,.22)}
+.setting #map{cursor:crosshair}
+.hint{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:1000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;display:none;white-space:nowrap}
+.setting .hint{display:block}
+.sheet{background:var(--panel);display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;border-left:1px solid var(--line);z-index:1001}
+@media(max-width:759px){.sheet{position:absolute;left:0;right:0;bottom:0;height:40%;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:height .25s}.sheet.open{height:86%}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.grab{display:none;border:0;background:none;padding:8px 0 2px;width:100%}
+.grab::before{content:"";display:block;margin:auto;width:44px;height:5px;border-radius:3px;background:var(--line)}
+@media(max-width:759px){.grab{display:block}}
+.shead{padding:8px 16px 10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sum h1{margin:0;font:500 24px/1.05 "Plus Jakarta Sans",system-ui,sans-serif}
+.sum span{color:var(--mute);font-size:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl input{flex:1 1 150px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;padding:0 12px;min-height:44px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.vrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.vrow select{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:36px;padding:0 8px;font-size:16px;color:var(--ink)}
+.tue{font-size:14px;color:var(--mute)}
+.list{overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
+.item:hover{background:var(--blue2)}
+.mark{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:500 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;flex:none}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.meta{font-size:13px;color:var(--mute)}
+.fr{font-size:13px}
+.fr.ok{color:light-dark(#1a7a3e,#6fdc95)}.fr.old{color:light-dark(#b4521f,#ffa071)}.fr.est{color:var(--mute);font-style:italic}
+.pr{font-variant-numeric:tabular-nums;font:500 22px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-align:right;white-space:nowrap}
+.pr small{display:block;font:400 12px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--mute)}
+.pr.cheap span{background:var(--yel);color:#17212B;padding:0 4px;border-radius:4px}
+.empty{padding:24px 16px;color:var(--mute)}
+.note{padding:12px 16px 20px;font-size:13px;color:var(--mute)}
+.pane{position:absolute;inset:0;background:var(--panel);z-index:1002;overflow-y:auto;display:none}
+.pane.on{display:block}
+@media(min-width:760px){.pane{left:auto;width:390px;border-left:1px solid var(--line)}}
+.ph{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.ph button{border:1px solid var(--line);background:none;border-radius:10px;min-width:44px;min-height:44px;font-size:20px}
+.ph h2{margin:0;font:500 24px/1.05 "Plus Jakarta Sans",system-ui,sans-serif}
+.pb{padding:16px;display:grid;gap:16px}
+.board{border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.board div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.board div:first-child{border-top:0}
+.board .fp{font:500 26px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-align:right;grid-row:span 2;white-space:nowrap}
+.board .on{background:var(--blue2)}
+.save{background:var(--yel);color:#17212B;border-radius:12px;padding:12px 14px}
+.save.bad{background:color-mix(in srgb,var(--coral) 18%,var(--panel));color:var(--ink)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:48px;border-radius:999px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;padding:0 14px;text-align:center;display:grid;place-items:center;text-decoration:none;font-size:16px}
+.btn.alt{background:none;color:var(--blue)}
+:root[data-theme=dark] .btn.alt{color:#5fd1bf;border-color:#5fd1bf}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.alt{color:#5fd1bf;border-color:#5fd1bf}}
+.wide{grid-column:1/-1}
+.hist h3,.pb h3{margin:0 0 6px;font:500 20px/1.1 "Plus Jakarta Sans",system-ui,sans-serif}
+.hist ul{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px}
+form select,form input[type=number]{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.big{font:500 40px/1 "Plus Jakarta Sans",system-ui,sans-serif !important;min-height:64px !important}
+.thumb{max-width:100%;max-height:180px;border-radius:10px;display:none}
+.err{color:var(--coral);font-size:14px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:3000;display:none;gap:14px;align-items:center;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--yel);min-height:36px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.stats b{display:block;font:500 30px/1 "Plus Jakarta Sans",system-ui,sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:999}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C20.4 4 11 13.4 11 25c0 15.5 21 35 21 35s21-19.5 21-35C53 13.4 43.6 4 32 4z" fill="#FFF8EE"/><path d="M32 13c0 0-9.5 10.8-9.5 17.2a9.5 9.5 0 0 0 19 0C41.5 23.8 32 13 32 13z" fill="#FFB627"/></svg><span id="appName">tankful</span></div>
+  <div class="area">Metro Manila</div>
+  <button class="me" id="meBtn">0 pts</button>
+</header>
+<div class="main">
+  <div class="mapwrap" id="wrap">
+    <div id="map"><div class="loading">Loading map…</div></div>
+    <div class="filters">
+      <label class="pill" id="fPill"><span class="sr" hidden>Gas type</span><select id="fSel" aria-label="Gas type"></select></label>
+      <label class="pill" id="bPill"><select id="bSel" aria-label="Gas station"></select></label>
+    </div>
+    <div class="hint">Tap the map where you are</div>
+    <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+  </div>
+  <section class="sheet" id="sheet">
+    <button class="grab" id="grab" aria-label="Expand list"></button>
+    <div class="shead">
+      <div class="sum"><h1 id="sumT">Stations</h1><span id="sumS"></span></div>
+      <div class="ctl"><input id="q" type="search" placeholder="Search station, product or city" autocomplete="off">
+        <div class="seg"><button id="sCheap" aria-pressed="true">Cheapest</button><button id="sNear" aria-pressed="false">Nearest</button></div></div>
+      <div class="vrow"><label for="vSel">Fill cost for</label><select id="vSel"></select></div>
+      <div class="tue" id="tue"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+  <section class="pane" id="detail"></section>
+  <section class="pane" id="report"></section>
+  <section class="pane" id="mePane"></section>
+</div>
+</div>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
+<script src="leaflet.js"></script>
+<script>
+{
+const FUELS=[{id:'d',n:'Diesel',lo:75.10,hi:85.50},{id:'g91',n:'Regular 91',lo:55.60,hi:64.90},{id:'g95',n:'Premium 95',lo:59.80,hi:68.90},{id:'g97',n:'Super 97+',lo:64.50,hi:73.60}];
+const VEHS=[{id:'moto',n:'Motorcycle',l:5},{id:'car',n:'Car',l:40},{id:'van',n:'Van / truck',l:60}];
+const BR={Petron:['#1b3f9a','PT',1.4],Shell:['#e8b400','SH',1.8],Caltex:['#d8202b','CX',1.5],Seaoil:['#e05a1c','SO',.2],Phoenix:['#f08a00','PX',.4],Cleanfuel:['#2a8a3e','CF',-.6],Unioil:['#0a6fb8','UO',-.2],Jetti:['#3a3a3a','JT',-.8],'Flying V':['#a3121a','FV',-.4]};
+const PR={Petron:[['Diesel Max','d',0],['Turbo Diesel','d',3.5],['Xtra Advance','g91',0],['XCS','g95',0],['Blaze 100 Euro 6','g97',3.5]],
+Shell:[['FuelSave Diesel','d',0],['V-Power Diesel','d',4],['FuelSave Gasoline','g91',0],['V-Power Gasoline','g95',0],['V-Power Racing','g97',2]],
+Caltex:[['Diesel with Techron D','d',0],['Power Diesel with Techron D','d',3],['Silver 91 with Techron','g91',0],['Platinum 95 with Techron','g95',0]],
+Seaoil:[['Exceed Diesel','d',0],['Extreme U','g91',0],['Extreme 95','g95',0],['Extreme 97','g97',0]],
+Phoenix:[['Phoenix Diesel','d',0],['Phoenix Super','g91',0],['PULSE 95','g95',0],['PULSE 97','g97',0]],
+Cleanfuel:[['High-performance Diesel','d',0],['Clean 91','g91',0],['Premium 95','g95',0],['Race 97','g97',0]],
+Unioil:[['Euro5 Diesel','d',0],['Gasoline 91','g91',0],['Gasoline 95','g95',0],['Gasoline 97','g97',0]],
+Jetti:[['Diesel','d',0],['Gasoline 91','g91',0],['Gasoline 95','g95',0]],
+'Flying V':[['Diesel','d',0],['Gasoline 91','g91',0],['Gasoline 95','g95',0]]};
+const GEN={Jetti:1,'Flying V':1};
+const S=`Petron|EDSA Cubao|14.619|121.053|Quezon City
+Shell|Aurora Blvd|14.622|121.060|Quezon City
+Caltex|Kamuning|14.632|121.040|Quezon City
+Seaoil|Quezon Ave|14.640|121.025|Quezon City
+Petron|North Ave|14.652|121.030|Quezon City
+Shell|Commonwealth Philcoa|14.657|121.054|Quezon City
+Phoenix|Commonwealth Ave|14.684|121.072|Quezon City
+Cleanfuel|Commonwealth Batasan|14.698|121.083|Quezon City
+Petron|Fairview|14.725|121.062|Quezon City
+Unioil|Tandang Sora|14.676|121.048|Quezon City
+Caltex|Katipunan|14.640|121.074|Quezon City
+Jetti|Visayas Ave|14.665|121.035|Quezon City
+Jetti|Quirino Hwy Novaliches|14.718|121.040|Quezon City
+Shell|Balintawak|14.657|121.001|Caloocan
+Petron|Monumento|14.656|120.985|Caloocan
+Seaoil|Samson Rd|14.657|120.970|Caloocan
+Flying V|MacArthur Hwy|14.700|120.975|Valenzuela
+Petron|NLEX Valenzuela|14.715|120.987|Valenzuela
+Unioil|Gov. Pascual|14.668|120.957|Malabon
+Caltex|C4 Road|14.650|120.950|Navotas
+Shell|España Blvd|14.608|120.990|Manila
+Petron|Taft Ave|14.575|120.992|Manila
+Cleanfuel|Tondo|14.615|120.968|Manila
+Seaoil|Sta. Mesa|14.600|121.012|Manila
+Caltex|Roxas Blvd|14.565|120.984|Manila
+Phoenix|Shaw Blvd|14.583|121.045|Mandaluyong
+Shell|Boni Ave|14.574|121.035|Mandaluyong
+Shell|N. Domingo|14.603|121.035|San Juan
+Petron|Ortigas Ave|14.592|121.070|Pasig
+Caltex|C5 Bagong Ilog|14.570|121.070|Pasig
+Seaoil|Pasig Blvd|14.565|121.085|Pasig
+Unioil|Marcos Hwy|14.625|121.095|Marikina
+Petron|Sumulong Hwy|14.632|121.102|Marikina
+Jetti|J.P. Rizal|14.648|121.108|Marikina
+Petron|Buendia|14.556|121.015|Makati
+Shell|EDSA Guadalupe|14.565|121.046|Makati
+Caltex|Chino Roces|14.548|121.012|Makati
+Cleanfuel|EDSA Magallanes|14.540|121.020|Makati
+Shell|BGC 5th Ave|14.552|121.050|Taguig
+Petron|C5 FTI|14.510|121.040|Taguig
+Seaoil|Gen. Luna|14.528|121.070|Taguig
+Phoenix|M. Almeda|14.545|121.067|Pateros
+Petron|EDSA Taft|14.537|121.001|Pasay
+Caltex|Macapagal Blvd|14.530|120.990|Pasay
+Shell|Sucat Rd|14.480|121.030|Parañaque
+Unioil|Dr. A. Santos Ave|14.485|121.010|Parañaque
+Cleanfuel|Coastal Rd|14.495|120.993|Parañaque
+Petron|Alabang-Zapote Rd|14.445|121.000|Las Piñas
+Flying V|Real St|14.455|120.987|Las Piñas
+Caltex|SLEX Sucat|14.460|121.045|Muntinlupa
+Shell|SLEX Alabang|14.420|121.045|Muntinlupa
+Seaoil|National Rd Putatan|14.395|121.045|Muntinlupa`;
+const H=3600e3,NOW=Date.now();
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const NAMES=['Rider J.','Kuya Ben','Mae (TNVS)','Rico','Lalamove rider','Grab driver','Jun','Aileen','Dodong','Tess'];
+const ST=S.split('\n').map((l,i)=>{const[b,n,la,ln,c]=l.split('|');const off=BR[b][2]+rnd()*1.6-.8;const kind=rnd();const age=kind<.45?rnd()*10*H:kind<.7?(24+rnd()*72)*H:null;
+  const p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;const v=Math.round(Math.min(f.hi+x,Math.max(f.lo,mid+rnd()*2-1))*20)/20;
+    p[pn]=age==null?{v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1)}:{v,t:NOW-age-rnd()*H,by:NAMES[Math.floor(rnd()*NAMES.length)],n:1+Math.floor(rnd()*5)}}
+  return{id:'s'+i,b,n,la:+la,ln:+ln,c,p,h:[]}});
+const KEY='tankful.proto.v2';let saved={r:{},pts:0,log:[]};
+try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const applySaved=()=>{for(const id in saved.r){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in saved.r[id])s.p[f]=Object.assign({},saved.r[id][f])}};
+applySaved();
+let fuel='d',veh='moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
+const best=(s,g)=>{let b=null;for(const[pn,pg]of PR[s.b])if(pg===g){const p=s.p[pn];if(!b||p.v<b.v)b=Object.assign({k:pn},p)}return b};
+const gradeOf=(s,pn)=>(PR[s.b].find(x=>x[0]===pn)||[])[1];
+const COAST=[[14.80,120.925],[14.70,120.927],[14.665,120.937],[14.64,120.945],[14.61,120.955],[14.595,120.957],[14.585,120.97],[14.56,120.981],[14.535,120.983],[14.51,120.987],[14.49,120.986],[14.47,120.976],[14.45,120.966],[14.43,120.95],[14.40,120.93],[14.33,120.905]];
+const BAY=COAST.concat([[14.33,120.6],[14.8,120.6]]);
+const LAKE=[[14.33,121.06],[14.38,121.056],[14.41,121.056],[14.44,121.06],[14.47,121.066],[14.50,121.082],[14.515,121.10],[14.53,121.13],[14.5,121.3],[14.33,121.3]];
+const RIV=[[[14.595,120.957],[14.593,120.975],[14.592,120.99],[14.588,121.005],[14.58,121.02],[14.572,121.035],[14.566,121.05],[14.562,121.07],[14.556,121.09],[14.535,121.105],[14.52,121.11]],[[14.562,121.07],[14.58,121.085],[14.61,121.092],[14.64,121.10],[14.68,121.11],[14.74,121.12]]];
+const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[14.652,121.033],[14.63,121.047],[14.619,121.053],[14.6,121.057],[14.588,121.057],[14.567,121.046],[14.556,121.035],[14.549,121.028],[14.54,121.016],[14.537,121.001],[14.535,120.988]]},
+{n:'C5',m:1,p:[[14.676,121.066],[14.655,121.072],[14.64,121.075],[14.61,121.08],[14.585,121.076],[14.56,121.066],[14.545,121.058],[14.52,121.05],[14.505,121.04],[14.49,121.04]]},
+{n:'SLEX',m:1,p:[[14.575,120.995],[14.56,121.01],[14.535,121.02],[14.51,121.035],[14.48,121.042],[14.45,121.044],[14.42,121.046],[14.38,121.05],[14.33,121.06]]},
+{n:'NLEX',m:1,p:[[14.657,121.0],[14.68,120.99],[14.71,120.985],[14.75,120.97],[14.8,120.955]]},
+{n:'Commonwealth',m:0,p:[[14.652,121.049],[14.665,121.058],[14.676,121.066],[14.69,121.077],[14.70,121.085],[14.715,121.075],[14.73,121.062],[14.76,121.05]]},
+{n:'Roxas Blvd',m:0,p:[[14.59,120.975],[14.565,120.985],[14.535,120.988],[14.51,120.99],[14.49,120.99],[14.46,120.98],[14.43,120.965]]},
+{n:'Quezon Ave',m:0,p:[[14.61,120.99],[14.625,121.01],[14.64,121.025],[14.652,121.04],[14.652,121.049]]},
+{n:'Ortigas',m:0,p:[[14.6,121.03],[14.59,121.057],[14.59,121.08],[14.59,121.11]]},
+{n:'Marcos Hwy',m:0,p:[[14.62,121.053],[14.625,121.08],[14.63,121.1],[14.625,121.13]]},
+{n:'MacArthur',m:0,p:[[14.657,120.984],[14.69,120.978],[14.72,120.972],[14.78,120.96]]},
+{n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
+{n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
+const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
+const APP_NAME='tankful';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso=v=>'₱'+v.toFixed(2);
+const ago=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'};
+const fresh=p=>p.est?['est','DOE estimate, Dec 1']:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
+const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
+const brandMark=s=>`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
+let brand='';
+const area=()=>{const ps=ST.map(s=>best(s,fuel)).filter(Boolean).map(p=>p.v).sort((a,b)=>a-b);return{avg:ps.reduce((a,b)=>a+b,0)/ps.length,cut:ps[Math.floor(ps.length*.2)]}};
+const visible=()=>{const t=q.trim().toLowerCase();return ST.filter(s=>best(s,fuel)&&(!brand||s.b===brand)&&(!t||(s.b+' '+s.n+' '+s.c+' '+PR[s.b].map(x=>x[0]).join(' ')).toLowerCase().includes(t)))};
+/* filters */
+$('fSel').innerHTML=FUELS.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
+$('bSel').innerHTML='<option value="">All gas stations</option>'+Object.keys(BR).map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('');
+$('vSel').innerHTML=VEHS.map(v=>`<option value="${v.id}">${v.n} (${v.l} L)</option>`).join('');
+$('fSel').onchange=e=>{fuel=e.target.value;renderAll()};
+$('bSel').onchange=e=>{brand=e.target.value;$('bPill').classList.toggle('set',!!brand);renderAll()};
+$('vSel').onchange=e=>{veh=e.target.value;renderAll()};
+/* map */
+const wrap=$('wrap');let m=null,pinLayer=null,youMk=null;
+const PUMP='<path class="head" d="M17 1C8.7 1 2 7.6 2 15.8 2 26.6 17 43 17 43S32 26.6 32 15.8C32 7.6 25.3 1 17 1z"/><path class="glyph" d="M17 7.5s-6 6.8-6 10.9a6 6 0 0 0 12 0C23 14.3 17 7.5 17 7.5z"/>';
+function drawPins(){if(!m)return;pinLayer.clearLayers();const A=area();
+  for(const s of visible()){const p=best(s,fuel);const cls=['mk',p.v<=A.cut?'cheap':'',p.est?'est':'',s.id===sel?'sel':''].join(' ');
+    const html=`<div class="${cls}"><svg viewBox="0 0 34 44">${PUMP}</svg><div class="lab">${esc(s.b)}<span>${p.est?'~':''}${p.v.toFixed(2)}</span></div></div>`;
+    const mk=L.marker([s.la,s.ln],{icon:L.divIcon({className:'',html,iconSize:[34,44],iconAnchor:[17,43]}),title:s.b+' '+s.n,keyboard:true,zIndexOffset:s.id===sel?1000:p.v<=A.cut?500:0});
+    mk.on('click',()=>open(s.id));pinLayer.addLayer(mk)}
+  if(youMk)youMk.setLatLng([you.la,you.ln])}
+const zcls=()=>wrap.classList.toggle('zlo',m.getZoom()<13);
+function initMap(){if(!window.L){$('map').querySelector('.loading').textContent='The map library did not load. The list still works.';return}
+  $('map').innerHTML='';
+  m=L.map('map',{zoomControl:false,minZoom:10,maxZoom:18,tap:true}).setView([you.la,you.ln],13);
+  L.control.zoom({position:'bottomleft'}).addTo(m);
+  const base=L.layerGroup();const ll=a=>a.map(([la,ln])=>[la,ln]);
+  base.addLayer(L.polygon(ll(BAY),{className:'water',interactive:false}));base.addLayer(L.polygon(ll(LAKE),{className:'water',interactive:false}));
+  for(const r of RIV)base.addLayer(L.polyline(ll(r),{className:'river',weight:4,interactive:false}));
+  for(const r of ROADS){base.addLayer(L.polyline(ll(r.p),{className:'rcase',weight:r.m?9:6,interactive:false}));base.addLayer(L.polyline(ll(r.p),{className:r.m?'rmaj':'rmin',weight:r.m?6:3.5,interactive:false}))}
+  for(const[n,la,ln]of CITIES)base.addLayer(L.marker([la,ln],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="city" style="transform:translate(-50%,-50%)">${esc(n)}</div>`,iconSize:[0,0]})}));
+  base.addTo(m);
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+  if(!/claude|frame/.test(location.hostname)){tiles.once('tileload',()=>{m.removeLayer(base)});tiles.addTo(m)}
+  pinLayer=L.layerGroup().addTo(m);
+  youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
+  m.on('zoomend',zcls);zcls();
+  m.on('click',e=>{if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
+  m.on('locationfound',e=>{you={la:e.latlng.lat,ln:e.latlng.lng};sort='near';renderAll();m.setView(e.latlng,15);toast('Nakita ka na. Nearest stations first.')});
+  m.on('locationerror',()=>{setting=true;wrap.classList.add('setting');toast('Location is off in this preview. Tap the map where you are.')});
+  new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
+  drawPins()}
+$('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}
+  try{m.locate({setView:false,timeout:8000,enableHighAccuracy:true})}catch(e){setting=true;wrap.classList.add('setting')}};
+function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
+  a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
+  const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
+  $('sumT').textContent=(brand?brand+' ':'')+f.n+' in NCR';
+  $('sumS').textContent=top?`Average ${peso(A.avg)} · pinakamura saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:'';
+  $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.b+' '+s.n)}</div><div class="meta"><b>${esc(s.b+' '+p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
+   +'<p class="note">Yellow pins are the cheapest, blue pins have a reported price, grey pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
+   :`<p class="empty">No station matches. Try another gas station, gas type or a city such as Pasig.</p>`;
+  $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
+$('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id)};
+$('q').oninput=e=>{q=e.target.value;list();drawPins()};
+$('sCheap').onclick=()=>{sort='cheap';list()};$('sNear').onclick=()=>{sort='near';list()};
+$('grab').onclick=()=>$('sheet').classList.toggle('open');
+function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=VEHS.find(x=>x.id===veh).l,p=best(s,fuel),diff=(A.avg-p.v)*L;
+  const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
+  const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
+  $('detail').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button>${brandMark(s)}<div><h2>${esc(s.b+' '+s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div></div>
+  <div class="pb"><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div>
+  <div class="save ${diff<0?'bad':''}">${diff>=0?`${peso(diff)} less than the NCR average on a ${L} L fill`:`${peso(-diff)} more than the NCR average on a ${L} L fill`}</div>
+  <div class="acts"><button class="btn" data-rep>Report a price</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Still correct</button>
+  <a class="btn alt wide" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Directions</a></div>
+  <div class="hist"><h3>Recent reports</h3><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Ikaw na ang mauna! Earn 10 pts.</span></li>'}</ul></div></div>`;
+  $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
+$('detail').onclick=e=>{if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
+  else if(e.target.closest('[data-rep]'))report(sel);
+  else if(e.target.closest('[data-ok]')){const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)}};
+function report(id){const s=ST.find(x=>x.id===id);
+  $('report').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><div><h2>Report a price</h2><div class="meta">${esc(s.b+' '+s.n)}</div></div></div>
+  <form class="pb" id="rf" novalidate><label for="rFuel">Product<select id="rFuel">${PR[s.b].map(([pn,g])=>`<option value="${esc(pn)}" ${pn===best(s,fuel).k?'selected':''}>${esc(pn)} (${FUELS.find(z=>z.id===g).n})</option>`).join('')}</select></label>
+  <label for="rPrice">Price on the board (₱ per liter)<input id="rPrice" class="big" type="number" inputmode="decimal" step="0.01" min="30" max="150" value="${best(s,fuel).v.toFixed(2)}"></label>
+  <label for="rPhoto">Photo of the price board (optional, +5 pts)<input id="rPhoto" type="file" accept="image/*"></label><img id="thumb" class="thumb" alt="Price board photo preview">
+  <div class="err" id="rErr"></div><button class="btn" type="submit">Submit report</button>
+  <p class="meta" style="margin:0">Reports show right away. In the real app, a photo or two matching reports mark a price as verified.</p></form>`;
+  $('report').classList.add('on');setTimeout(()=>{$('rPrice').focus();$('rPrice').select()},50);
+  $('rFuel').onchange=e=>{$('rPrice').value=s.p[e.target.value].v.toFixed(2)};
+  $('rPhoto').onchange=e=>{const f=e.target.files[0];const t=$('thumb');if(f){t.src=URL.createObjectURL(f);t.style.display='block'}else t.style.display='none'};
+  $('rf').onsubmit=e=>{e.preventDefault();const f=$('rFuel').value,val=parseFloat($('rPrice').value),g=gradeOf(s,f),fd=FUELS.find(x=>x.id===g);
+    if(!(val>=30&&val<=150)){$('rErr').textContent='Enter the price per liter, for example 76.40.';return}
+    if(val<fd.lo-8||val>fd.hi+14){$('rErr').textContent=`That is far from today's range (${peso(fd.lo)} to ${peso(fd.hi)}). Check the board and try again.`;return}
+    const photo=$('rPhoto').files.length>0;$('report').classList.remove('on');fuel=g;commit(s,f,val,`Salamat! +${photo?15:10} pts`,photo?15:10,photo)}}
+$('report').onclick=e=>{if(e.target.closest('[data-close]'))$('report').classList.remove('on')};
+let undo=null;
+function commit(s,f,val,msg,pts,photo){const before=JSON.stringify(saved),prevP=Object.assign({},s.p[f]);
+  const same=!s.p[f].est&&Math.abs(s.p[f].v-val)<.005;const np={v:val,t:Date.now(),by:'You',n:same?(s.p[f].n||1)+1:1,photo:!!photo};
+  s.p[f]=np;saved.r[s.id]=saved.r[s.id]||{};saved.r[s.id][f]=np;saved.pts+=pts;saved.log.push({s:s.id,f,v:val,t:np.t});persist();
+  undo=()=>{saved=JSON.parse(before);s.p[f]=prevP;persist();renderAll();if(sel)open(sel)};renderAll();open(s.id);toast(msg,true)}
+let tt;function toast(m,u){$('tMsg').textContent=m;$('tUndo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+$('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('on')};
+$('meBtn').onclick=()=>{const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
+  $('mePane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Your reports</h2></div><div class="pb">
+  <div class="stats"><div><b>${saved.pts}</b><span>points</span></div><div><b>${n}</b><span>reports</span></div><div><b>${st}</b><span>stations</span></div></div>
+  <div><h3>How points work</h3><p class="meta" style="margin:0">10 pts for a price report, 5 more with a photo of the board, 2 for confirming a price. In the full app, points could unlock perks from partner stations and fleets.</p></div>
+  <div class="hist"><h3>History</h3><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report a price.</span></li>'}</ul></div>
+  <button class="btn alt" data-reset>Clear my sample reports</button></div>`;$('mePane').classList.add('on')};
+$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[]};persist();location.reload()}};
+function renderAll(){list();drawPins();$('fSel').value=fuel;$('vSel').value=veh;$('fPill').classList.toggle('set',false);$('meBtn').textContent=saved.pts+' pts';if(sel&&$('detail').classList.contains('on'))open(sel)}
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
+$('appName').textContent=APP_NAME;{const d=new Date();const n=(9-d.getDay())%7||7;const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);$('tue').textContent=(d.getDay()===2?'New pump prices took effect today. ':'Pump prices change every Tuesday. ')+'Next change: Tue, '+t.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+'.'}initMap();renderAll();
+}
+</script>
+</body>
+</html>
