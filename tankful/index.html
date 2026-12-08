@@ -308,7 +308,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .sheet:not([data-s=peek]) .peek{border-bottom:1px solid var(--line);box-shadow:0 6px 12px -6px rgba(15,27,45,.18)}
 .sheet:not([data-s=peek]) .sbody{padding-top:12px}}
 .addst{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;width:100%}
-.tk-tiles{filter:saturate(.7) brightness(1.02)}.tk-gray{filter:grayscale(1) brightness(1.08) contrast(.92)}
+.tk-tiles{filter:grayscale(1) brightness(1.07) contrast(.88)}
 /* uniform controls */
 .ph{flex-wrap:nowrap}.ph>div{flex:1;min-width:0}.ph h2{overflow:hidden;text-overflow:ellipsis}
 .me.icon{width:44px;height:44px;padding:0;border-radius:50%}
@@ -550,11 +550,9 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   for(const r of ROADS){base.addLayer(L.polyline(ll(r.p),{className:'rcase',weight:r.m?9:6,interactive:false}));base.addLayer(L.polyline(ll(r.p),{className:r.m?'rmaj':'rmin',weight:r.m?6:3.5,interactive:false}))}
   for(const[n,la,ln]of CITIES)base.addLayer(L.marker([la,ln],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="city" style="transform:translate(-50%,-50%)">${esc(n)}</div>`,iconSize:[0,0]})}));
   base.addTo(m);
-  /* muted light basemap so navy and orange pins stand out; falls back to grayscale OSM tiles */
-  const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,className:'tk-tiles',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
-  if(!/claude|frame/.test(location.hostname)){let bad=0,swapped=false;tiles.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});
-    tiles.on('tileerror',()=>{if(swapped||++bad<4)return;swapped=true;m.removeLayer(tiles);const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'tk-tiles tk-gray',attribution:'&copy; OpenStreetMap contributors'});osm.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});osm.addTo(m)});
-    tiles.addTo(m)}
+  /* OSM tiles recolored to a muted gray so navy and orange pins stand out (free, no API key) */
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'tk-tiles',attribution:'&copy; OpenStreetMap contributors'});
+  if(!/claude|frame/.test(location.hostname)){tiles.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});tiles.addTo(m)}
   pinLayer=L.layerGroup().addTo(m);
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();
