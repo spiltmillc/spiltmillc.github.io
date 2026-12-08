@@ -41,6 +41,11 @@ header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);pad
 .city{font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;pointer-events:none}
 .leaflet-control-attribution{font-size:11px}
 .filters{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;gap:8px;pointer-events:none}
+.pill.car{margin-left:auto;min-width:0}.pill.car select{background:#e8edf5;color:#1B355A;border-color:#e8edf5;box-shadow:none;min-height:40px;font-size:15px;max-width:160px;padding-left:12px}
+.pill.car::after{border-color:#1B355A}
+.me{margin-left:0!important;white-space:nowrap;flex-shrink:0}
+.filters .pill{flex:1 1 0;min-width:0}.filters .pill select{width:100%}
+header .logo span{white-space:nowrap}
 .pill{pointer-events:auto;position:relative;flex:0 1 auto}
 .pill select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:44px;padding:0 34px 0 14px;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:100%;text-overflow:ellipsis}
 .pill::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
@@ -111,6 +116,28 @@ header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);pad
 .tile .v{font:500 20px/1.1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .tile .w{font-size:12px;color:#4A5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sample{font-size:12px;color:var(--mute)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bdg{border:1px dashed var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 10px;align-items:center;color:#4A5563}
+.bdg i{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;background:#eef0f3;color:#8a94a3}
+.bdg .bn{font-size:15px}
+.bdg.ok{border:1px solid #1B355A;background:#e8edf5;color:#0F1B2D}
+.bdg.ok i{background:#F28A30;color:#0F1B2D}
+.vbars{display:grid;gap:8px}.vb{display:grid;grid-template-columns:110px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:14px}.vb .meta{text-align:right}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#fff;text-align:left;width:100%}
+.gcard.on{border:2px solid #1B355A;background:#e8edf5}
+.gcard .nm{font-size:17px}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dash div{border-radius:12px;padding:10px;background:#e8edf5}
+.dash div:first-child{background:#1B355A;color:#fff}.dash div:first-child span{color:#d5deeb}
+.dash b{display:block;font:500 22px/1.1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.dash span{font-size:12px;color:#4A5563}
+.bud{height:12px;border-radius:999px;background:#e8edf5;overflow:hidden}
+.bud i{display:block;height:100%;background:#1B355A;border-radius:999px}
+.bud.over i{background:#F28A30}
+.fld{display:grid;gap:6px}
+.fld input,.fld select{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
 .sec{margin:0;font:700 13px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
 .card h3,.hist h3,.pb h3,.sum h1{font-weight:700 !important;color:var(--navy)}
 .sheadrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -172,7 +199,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 <div class="app">
 <header>
   <div class="logo"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#1B355A" stroke-width="4"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#1B355A" stroke="#1B355A" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 10.5 L53.5 19.5" stroke="#1B355A" stroke-width="4.5" stroke-linecap="round"/><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#1B355A"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#F28A30"/></svg><span id="appName">TankFul</span></div>
-  <div class="area">Metro Manila</div>
+  <label class="pill car" id="cPill"><select id="carSel" aria-label="Vehicle for today"></select></label>
   <button class="me" id="meBtn">0 pts</button>
 </header>
 <div class="main">
@@ -205,6 +232,9 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
   <section class="pane" id="report"></section>
   <section class="pane" id="mePane"></section>
   <section class="pane" id="signPane"></section>
+  <section class="pane" id="garage"></section>
+  <section class="pane" id="carEdit"></section>
+  <section class="pane" id="fillPane"></section>
 </div>
 </div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
@@ -311,7 +341,7 @@ const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenz
 const APP_NAME='TankFul';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const peso=v=>'₱'+v.toFixed(2);
+const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ago=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'};
 const fresh=p=>p.est?['est','DOE estimate, Dec 1']:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
 const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
@@ -362,7 +392,7 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   drawPins()}
 $('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}
   try{m.locate({setView:false,timeout:8000,enableHighAccuracy:true})}catch(e){setting=true;wrap.classList.add('setting')}};
-function list(){const A=area(),L=VEHS.find(x=>x.id===veh).l,f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
+function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
   $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' in NCR':(brand?brand+' ':'')+f.n+' in NCR';
@@ -398,7 +428,7 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   <button class="tog" id="alertTog" aria-pressed="${!!saved.alert}"><span>Monday alert</span><i></i></button>
   <span class="sample">Sample numbers for this prototype.</span>`;
   $('alertTog').onclick=()=>needSign(()=>{saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Done. We will alert you Monday night.':'Tuesday alerts off.')},'Sign in to get Tuesday price alerts.');
-  const L=VEHS.find(x=>x.id===veh).l,A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
+  const L=fillL(),A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   if(!all.length){$('tiles').innerHTML='<p class="meta">No stations match these filters.</p>';$('peek').innerHTML='No stations match these filters.';return}
   const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
   const closest=[...all].sort((a,b)=>a.d-b.d)[0],cheapest=[...all].sort((a,b)=>a.p.v-b.p.v)[0];
@@ -406,15 +436,16 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   $('tiles').innerHTML=tile('Cheapest near you',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest in NCR',cheapest,'saves '+peso((A.avg-cheapest.p.v)*L)+' / '+L+' L');
   $('peek').innerHTML=`<b>Cheapest near you</b> ${peso(near.p.v)} · ${esc(near.s.b+' '+near.s.n)}<small>${near.d.toFixed(1)} km away · swipe up for more</small>`}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
-function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=VEHS.find(x=>x.id===veh).l,p=best(s,fuel),diff=(A.avg-p.v)*L;
+function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
   const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
   $('detail').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button>${brandMark(s)}<div><h2>${esc(s.b+' '+s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div></div>
-  <div class="pb"><div class="acts3"><button class="btn" data-rep>Report</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Confirm</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Go</a></div><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div>
+  <div class="pb"><div class="acts3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn" data-rep>Report</button><button class="btn alt" data-fill>Fill up</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Confirm</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Go</a></div><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div>
   <div class="save ${diff<0?'bad':''}">${diff>=0?`${peso(diff)} less than the NCR average on a ${L} L fill`:`${peso(-diff)} more than the NCR average on a ${L} L fill`}</div>
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
 $('detail').onclick=e=>{if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
+  else if(e.target.closest('[data-fill]'))logFill(sel);
   else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
   else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
 function report(id){const s=ST.find(x=>x.id===id);
@@ -441,11 +472,14 @@ let tt;function toast(m,u){$('tMsg').textContent=m;$('tUndo').style.display=u?''
 $('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('on')};
 $('meBtn').onclick=()=>{if(!saved.user){needSign(()=>$('meBtn').click(),'Sign in to save your points and reports.');return}const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
   $('mePane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>${esc(saved.user.name)}</h2></div><div class="pb"><p class="meta" style="margin:0">Signed in with ${esc(saved.user.via)}</p>
+  ${totalHTML()}
+  <h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}"><i aria-hidden="true">${b.ic}</i><span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span></div>`).join('')}</div>
+  <h2 class="sec">Helping other drivers</h2>
   <div class="stats"><div><b>${saved.pts}</b><span>points</span></div><div><b>${n}</b><span>reports</span></div><div><b>${st}</b><span>stations</span></div></div>
-  <div><label for="myVeh"><span class="sec">My vehicle</span><select id="myVeh" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px">${VEHS.map(v=>`<option value="${v.id}" ${v.id===veh?'selected':''}>${v.n} (${v.l} L fill)</option>`).join('')}</select></label><h2 class="sec" style="margin-bottom:6px">How points work</h2><p class="meta" style="margin:0">10 pts for a price report, 5 more with a photo of the board, 2 for confirming a price. In the full app, points could unlock perks from partner stations and fleets.</p></div>
+  <button class="btn" data-garage>My garage</button>
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
-  <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Reset</button></div>`;$('mePane').classList.add('on');$('myVeh').onchange=e=>{veh=e.target.value;saved.veh=veh;persist();renderAll()}};
-$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
+  <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Reset</button></div>`;$('mePane').classList.add('on')};
+$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Drive safe!')}};
 let afterSign=null;
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
   $('signPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
@@ -464,9 +498,75 @@ function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
     done({name:$('sName').value.trim()||'Driver',via:'mobile number ending '+ph.slice(-4)})};
   function done(u){saved.user=u;persist();$('signPane').classList.remove('on');renderAll();toast('Welcome, '+u.name+'!');const f=afterSign;afterSign=null;if(f)f()}}
 $('signPane').onclick=e=>{if(e.target.closest('[data-close]'))$('signPane').classList.remove('on')};
-function renderAll(){list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
-addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
-$('appName').textContent=APP_NAME;setSheet('peek');initMap();renderAll();
+/* garage: vehicles, today's pick, savings dashboard */
+const TYPES={moto:['Motorcycle',5],car:['Car',40],suv:['SUV / pickup',60],van:['Van / truck',70]};
+const daysAgo=d=>Date.now()-d*864e5;
+if(!saved.cars){saved.cars=[
+  {id:'c1',name:'My motorcycle',type:'moto',tank:5,brand:'',grade:'g91',prod:'',budget:1500,fills:[{t:daysAgo(1),l:4.2,v:58.90,avg:60.40,st:'Seaoil Quezon Ave'},{t:daysAgo(4),l:4.5,v:59.20,avg:60.40,st:'Cleanfuel Tondo'},{t:daysAgo(7),l:4.0,v:61.10,avg:60.80,st:'Petron EDSA Cubao'}],sample:1},
+  {id:'c2',name:'Family car',type:'car',tank:40,brand:'Petron',grade:'g95',prod:'XCS',budget:8000,fills:[{t:daysAgo(3),l:32,v:63.10,avg:64.60,st:'Petron EDSA Cubao'},{t:daysAgo(6),l:28,v:63.40,avg:64.80,st:'Petron Ortigas Ave'}],sample:1}];
+  saved.car='c1';persist()}
+const curCar=()=>saved.cars.find(c=>c.id===saved.car)||null;
+function fillL(){const c=curCar();return c?c.tank:VEHS.find(x=>x.id===veh).l}
+function carOpts(){$('carSel').innerHTML=saved.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+'<option value="">No vehicle</option><option value="+add">Add vehicle</option><option value="+garage">My garage</option>';$('carSel').value=saved.car||''}
+function applyCar(c){if(!c)return;brand=c.brand||'';prod=c.prod||'';fuel=c.prod&&c.brand?PR[c.brand].find(x=>x[0]===c.prod)[1]:c.grade;$('bSel').value=brand;$('bPill').classList.toggle('set',!!brand)}
+$('carSel').onchange=e=>{const v=e.target.value;if(v==='+add'){carOpts();editCar(null);return}if(v==='+garage'){carOpts();garage();return}saved.car=v;persist();if(v)applyCar(curCar());renderAll();const c=curCar();if(c)toast('Gassing up '+c.name+' today.')};
+const monthFills=c=>{const n=new Date();return c.fills.filter(f=>{const d=new Date(f.t);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()})};
+function garage(){const c=curCar();
+  $('garage').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>My garage</h2></div><div class="pb">
+  <h2 class="sec">Vehicles</h2>${saved.cars.map(x=>`<button class="gcard ${x.id===saved.car?'on':''}" data-pick="${esc(x.id)}"><span><div class="nm">${esc(x.name)}</div><div class="meta">${esc(TYPES[x.type][0])} · ${x.tank} L · ${esc(x.brand||'Any station')} ${esc(x.prod||FUELS.find(f=>f.id===x.grade).n)}</div></span><span class="meta">${x.id===saved.car?'Today':''}</span></button>`).join('')}
+  <button class="btn alt" data-add>Add vehicle</button>
+  ${c?dashHTML(c):'<p class="meta">Pick a vehicle to see its savings.</p>'}
+  ${saved.cars.some(x=>x.sample)?'<span class="sample">Sample vehicles and fill-ups for this prototype.</span>':''}</div>`;$('garage').classList.add('on')}
+function dashHTML(c){const mf=monthFills(c),spent=mf.reduce((a,f)=>a+f.l*f.v,0),lit=mf.reduce((a,f)=>a+f.l,0),sv=mf.reduce((a,f)=>a+(f.avg-f.v)*f.l,0),avgp=lit?spent/lit:0,pct=c.budget?Math.min(100,spent/c.budget*100):0,mon=new Date().toLocaleDateString('en-PH',{month:'long'});
+  return`<h2 class="sec">${esc(c.name)} · ${esc(mon)}</h2>
+  <div class="dash"><div><b>${peso(spent)}</b><span>Spent</span></div><div><b>${peso(sv)}</b><span>${sv>=0?'Saved vs NCR average':'Over NCR average'}</span></div><div><b>${lit.toFixed(1)} L</b><span>${mf.length} fill-up${mf.length===1?'':'s'}</span></div></div>
+  <div class="fld"><span class="sec">Monthly budget</span><div class="bud ${spent>c.budget?'over':''}"><i style="width:${pct}%"></i></div><span class="meta">${c.budget?`${peso(spent)} of ${peso(c.budget)} · ${spent>c.budget?peso(spent-c.budget)+' over':peso(c.budget-spent)+' left'}`:'No budget set'}${lit?` · you paid ${peso(avgp)}/L on average`:''}</span></div>
+  <div class="hist"><h2 class="sec" style="margin-bottom:6px">Fill-ups</h2><ul>${c.fills.slice().sort((a,b)=>b.t-a.t).slice(0,8).map(f=>`<li><span>${esc(f.st)} · ${f.l} L</span><span>${peso(f.v*f.l)} · ${ago(f.t)}</span></li>`).join('')||'<li><span>No fill-ups yet. Open a station and tap Fill up.</span></li>'}</ul></div>
+  <div class="row2"><button class="btn alt" data-edit="${esc(c.id)}">Edit</button><button class="btn alt" data-del="${esc(c.id)}">Remove</button></div>`}
+$('garage').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('garage').classList.remove('on');return}
+  const pk=t.closest('[data-pick]');if(pk){saved.car=pk.dataset.pick;persist();applyCar(curCar());renderAll();garage();return}
+  if(t.closest('[data-add]')){editCar(null);return}const ed=t.closest('[data-edit]');if(ed){editCar(saved.cars.find(x=>x.id===ed.dataset.edit));return}
+  const dl=t.closest('[data-del]');if(dl){const before=JSON.stringify(saved.cars),bc=saved.car;saved.cars=saved.cars.filter(x=>x.id!==dl.dataset.del);if(saved.car===dl.dataset.del)saved.car=saved.cars[0]?.id||'';persist();renderAll();garage();undo=()=>{saved.cars=JSON.parse(before);saved.car=bc;persist();renderAll();garage()};toast('Vehicle removed.',true)}};
+function editCar(c){const x=c||{name:'',type:'car',tank:40,brand:'',grade:'g91',prod:'',budget:5000};
+  const prodOpts=b=>b?PR[b].map(([pn,g])=>`<option value="p:${esc(pn)}">${esc(pn)} (${FUELS.find(f=>f.id===g).n})</option>`).join(''):FUELS.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
+  $('carEdit').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>${c?'Edit vehicle':'Add vehicle'}</h2></div><form class="pb" id="cf" novalidate>
+  <label class="fld" for="cName"><span class="sec">Name</span><input id="cName" value="${esc(x.name)}" placeholder="e.g. Work van"></label>
+  <div class="row2"><label class="fld" for="cType"><span class="sec">Type</span><select id="cType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===x.type?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+  <label class="fld" for="cTank"><span class="sec">Tank (L)</span><input id="cTank" type="number" inputmode="decimal" min="1" max="200" value="${x.tank}"></label></div>
+  <label class="fld" for="cBrand"><span class="sec">Preferred station</span><select id="cBrand"><option value="">Any station</option>${Object.keys(BR).map(b=>`<option ${b===x.brand?'selected':''}>${esc(b)}</option>`).join('')}</select></label>
+  <label class="fld" for="cGas"><span class="sec">Gas</span><select id="cGas">${prodOpts(x.brand)}</select></label>
+  <label class="fld" for="cBud"><span class="sec">Monthly budget (₱)</span><input id="cBud" type="number" inputmode="numeric" min="0" value="${x.budget||''}"></label>
+  <div class="err" id="cErr"></div><button class="btn" type="submit">Save</button></form>`;
+  $('carEdit').classList.add('on');$('cGas').value=x.brand&&x.prod?'p:'+x.prod:x.grade;
+  $('cType').onchange=e=>{$('cTank').value=TYPES[e.target.value][1]};
+  $('cBrand').onchange=e=>{$('cGas').innerHTML=prodOpts(e.target.value)};
+  $('cf').onsubmit=e=>{e.preventDefault();const name=$('cName').value.trim(),tank=parseFloat($('cTank').value),g=$('cGas').value,b=$('cBrand').value;
+    if(!name){$('cErr').textContent='Give your vehicle a name.';return}if(!(tank>0&&tank<=200)){$('cErr').textContent='Enter the tank size in liters.';return}
+    const o=c||{id:'c'+Date.now(),fills:[]};Object.assign(o,{name,type:$('cType').value,tank,brand:b,prod:g.startsWith('p:')?g.slice(2):'',grade:g.startsWith('p:')?PR[b].find(z=>z[0]===g.slice(2))[1]:g,budget:parseFloat($('cBud').value)||0});
+    if(!c)saved.cars.push(o);saved.car=o.id;persist();applyCar(o);$('carEdit').classList.remove('on');renderAll();garage();toast(c?'Vehicle updated.':'Vehicle added.')}}
+$('carEdit').onclick=e=>{if(e.target.closest('[data-close]'))$('carEdit').classList.remove('on')};
+function logFill(id){const c=curCar();if(!c){toast('Add a vehicle first.');editCar(null);return}const s=ST.find(x=>x.id===id),p=best(s,fuel);
+  $('fillPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><div><h2>Fill up</h2><div class="meta">${esc(c.name)} at ${esc(s.b+' '+s.n)}</div></div></div><form class="pb" id="ff" novalidate>
+  <div class="row2"><label class="fld" for="fL"><span class="sec">Liters</span><input id="fL" type="number" inputmode="decimal" step="0.1" value="${c.tank}"></label>
+  <label class="fld" for="fV"><span class="sec">Price per liter</span><input id="fV" type="number" inputmode="decimal" step="0.01" value="${p.v.toFixed(2)}"></label></div>
+  <p class="meta" style="margin:0" id="fTot"></p><div class="err" id="fErr"></div><button class="btn" type="submit">Save</button></form>`;
+  $('fillPane').classList.add('on');const tot=()=>{const l=parseFloat($('fL').value)||0,v=parseFloat($('fV').value)||0;const d=(area().avg-v)*l;$('fTot').textContent=`Total ${peso(l*v)} · ${d>=0?'you save '+peso(d):peso(-d)+' more than'} vs NCR average`};tot();$('fL').oninput=tot;$('fV').oninput=tot;
+  $('ff').onsubmit=e=>{e.preventDefault();const l=parseFloat($('fL').value),v=parseFloat($('fV').value);if(!(l>0&&l<=200&&v>30&&v<150)){$('fErr').textContent='Check the liters and price.';return}
+    c.fills.push({t:Date.now(),l,v,avg:Math.round(area().avg*100)/100,st:s.b+' '+s.n});persist();$('fillPane').classList.remove('on');const sv=(area().avg-v)*l;toast(sv>=0?`Saved ${peso(sv)} on this fill-up.`:`Logged. ${peso(-sv)} above the NCR average.`)}}
+$('fillPane').onclick=e=>{if(e.target.closest('[data-close]'))$('fillPane').classList.remove('on')};
+function totalHTML(){let ms=0,mspent=0,al=0,cnt=0;const rows=saved.cars.map(c=>{const mf=monthFills(c),sv=mf.reduce((a,f)=>a+(f.avg-f.v)*f.l,0);ms+=sv;mspent+=mf.reduce((a,f)=>a+f.l*f.v,0);const all=c.fills.reduce((a,f)=>a+(f.avg-f.v)*f.l,0);al+=all;cnt+=c.fills.length;return{c,sv}});const mx=Math.max(1,...rows.map(r=>Math.abs(r.sv)));
+  return`<h2 class="sec">Total savings</h2><div class="dash"><div><b>${peso(ms)}</b><span>Saved this month</span></div><div><b>${peso(al)}</b><span>Saved all time</span></div><div><b>${peso(mspent)}</b><span>Spent this month</span></div></div>
+  ${rows.length?`<div class="vbars">${rows.map(r=>`<div class="vb"><span>${esc(r.c.name)}</span><div class="bud"><i style="width:${Math.max(0,r.sv)/mx*100}%"></i></div><span class="meta">${peso(r.sv)}</span></div>`).join('')}</div>`:''}
+  <span class="meta">Savings compare each fill-up with the NCR average that day. ${cnt} fill-up${cnt===1?'':'s'} logged.</span>`}
+function badges(){const L=saved.log,photo=Object.values(saved.r).some(o=>Object.values(o).some(x=>x.photo)),byCity={};L.forEach(r=>{const s=ST.find(x=>x.id===r.s);if(s)byCity[s.c]=(byCity[s.c]||0)+1});const top=Object.entries(byCity).sort((a,b)=>b[1]-a[1])[0],al=saved.cars.reduce((a,c)=>a+c.fills.reduce((x,f)=>x+(f.avg-f.v)*f.l,0),0);
+  return[{ic:'★',n:'First report',ok:L.length>=1,d:'You helped the first driver.',prog:'Report one price'},
+  {ic:'◉',n:'Photo proof',ok:photo,d:'Reported with a price board photo.',prog:'Add a photo to a report'},
+  {ic:'10',n:'Trusted reporter',ok:L.length>=10,d:'10 prices reported.',prog:`${Math.min(L.length,10)} of 10 reports`},
+  {ic:'⌂',n:'Local hero',ok:!!top&&top[1]>=5,d:top?'Top reporter in '+top[0]+'.':'',prog:`${top?top[1]:0} of 5 reports in one city`},
+  {ic:'₱',n:'Smart saver',ok:al>=500,d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`}]}
+function renderAll(){carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['fillPane','carEdit','garage','signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
+$('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');initMap();renderAll();
 }
 </script>
 </body>
