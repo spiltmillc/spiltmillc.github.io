@@ -130,6 +130,14 @@ header .logo span{white-space:nowrap}
 .tipic{width:72px;height:72px;border-radius:20px;background:#1B355A;color:#fff;display:grid;place-items:center;font-size:32px}
 .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#d5deeb}.dots i.on{background:#1B355A;width:22px;border-radius:999px}
 .link{background:none;border:0;color:#1B355A;font-size:16px;min-height:44px;text-decoration:underline}
+.fav{margin-left:auto;border:1px solid var(--line)!important;background:#fff;border-radius:50%!important;width:44px;height:44px;font-size:22px!important;color:#1B355A;flex-shrink:0}
+.fav.on{background:#e8edf5;border-color:#1B355A!important}
+.favs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.favc{flex:0 0 150px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px;display:grid;gap:2px;text-align:left;justify-items:start}
+.favc .fn{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.favc .fp{font:500 22px/1.1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#0F1B2D}
+.favc .meta{font-size:12px}
+.favc .mark{width:28px;height:28px;font-size:11px;border-radius:8px}
 .gcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#fff;text-align:left;width:100%}
 .gcard.on{border:2px solid #1B355A;background:#e8edf5}
 .gcard .nm{font-size:17px}
@@ -224,6 +232,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
     <button class="peek" id="peek"></button>
     <div class="sbody" id="sbody">
       <div class="ins">
+        <div id="favBox"></div>
         <div class="card" id="tueCard"></div>
         <div style="display:grid;gap:8px"><h2 class="sec">Best picks</h2><div class="tiles" id="tiles"></div></div>
       </div>
@@ -447,12 +456,12 @@ $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
   const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
-  $('detail').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button>${brandMark(s)}<div><h2>${esc(s.b+' '+s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div></div>
+  $('detail').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button>${brandMark(s)}<div><h2>${esc(s.b+' '+s.n)}</h2><div class="meta">${esc(s.c)} · ${km(you,s).toFixed(1)} km from your spot</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${favs().includes(s.id)?'★':'☆'}</button></div>
   <div class="pb"><div class="acts3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn" data-rep>Report</button><button class="btn alt" data-fill>Fill up</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Confirm</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Go</a></div><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div>
   <div class="save ${diff<0?'bad':''}">${diff>=0?`${peso(diff)} less than the NCR average on a ${L} L fill`:`${peso(-diff)} more than the NCR average on a ${L} L fill`}</div>
   <div class="hist"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
-$('detail').onclick=e=>{if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
+$('detail').onclick=e=>{if(e.target.closest('[data-fav]')){const id=sel;needSign(()=>toggleFav(id),'Sign in to save your favorite stations.');return}if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
   else if(e.target.closest('[data-fill]')){const id=sel;needSign(()=>logFill(id),'Sign in to track fill-ups and savings for your vehicles.')}
   else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
   else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
@@ -594,7 +603,12 @@ $('onb').onclick=e=>{const t=e.target;
   if(t.closest('[data-oskip]')){onboard(1);return}
   const n=t.closest('[data-onext]');if(n){const k=+n.dataset.onext;k>=TIPS.length?onbDone():onboard(k+1);return}
   if(t.closest('[data-odone]'))onbDone()};
-function renderAll(){carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
+const favs=()=>saved.user?(saved.favs||[]):[];
+function toggleFav(id){saved.favs=saved.favs||[];const on=saved.favs.includes(id);saved.favs=on?saved.favs.filter(x=>x!==id):[...saved.favs,id];persist();renderAll();open(id);toast(on?'Removed from favorites.':'Saved to favorites.')}
+function favBox(){const b=$('favBox');if(!saved.user){b.innerHTML='';return}const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filter(Boolean);
+  b.innerHTML=`<div style="display:grid;gap:8px"><h2 class="sec">Favorite stations</h2>${f.length?`<div class="favs">${f.map(s=>{const p=best(s,fuel),d=p.v-A.avg;return`<button class="favc" data-open="${s.id}">${brandMark(s)}<span class="fn">${esc(s.b+' '+s.n)}</span><span class="fp">${p.est?'~':''}${p.v.toFixed(2)}</span><span class="meta">${d<=0?'▼ '+Math.abs(d).toFixed(2)+' below avg':'▲ '+d.toFixed(2)+' above avg'}</span></button>`}).join('')}</div>`:'<p class="meta" style="margin:0">Tap ☆ on any station to keep it here.</p>'}</div>`}
+$('favBox').onclick=e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)};
+function renderAll(){favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['fillPane','carEdit','garage','signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
 $('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');initMap();renderAll();
 }
