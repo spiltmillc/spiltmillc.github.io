@@ -307,6 +307,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .pkp{background:#1B355A;color:#fff;border-radius:999px;padding:8px 14px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sheet:not([data-s=peek]) .peek{border-bottom:1px solid var(--line);box-shadow:0 6px 12px -6px rgba(15,27,45,.18)}
 .sheet:not([data-s=peek]) .sbody{padding-top:12px}}
+.addst{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;width:100%}
 /* uniform controls */
 .ph{flex-wrap:nowrap}.ph>div{flex:1;min-width:0}.ph h2{overflow:hidden;text-overflow:ellipsis}
 .me.icon{width:44px;height:44px;padding:0;border-radius:50%}
@@ -336,7 +337,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
       <label class="pill" id="fPill"><span class="pv" id="fPv"></span><select id="fSel" aria-label="Gas type"></select></label>
       <label class="pill city" id="cityPill"><svg class="pin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="pv" id="cPv"></span><select id="citySel" aria-label="City"></select></label>
     </div>
-    <div class="hint">Tap the map where you are</div>
+    <div class="hint" id="hint">Tap the map where you are</div>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
   <section class="sheet" id="sheet" data-s="peek">
@@ -553,7 +554,7 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   pinLayer=L.layerGroup().addTo(m);
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();
-  m.on('click',e=>{if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
+  m.on('click',e=>{if(adding){adding=false;wrap.classList.remove('setting');$('hint').textContent='Tap the map where you are';addForm(e.latlng.lat,e.latlng.lng);return}if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
   m.on('locationfound',e=>{locating=false;you={la:e.latlng.lat,ln:e.latlng.lng};city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
   m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
   if(!/claude|frame/.test(location.hostname)){quietLoc=true;findMe()}
@@ -568,10 +569,11 @@ function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visi
   $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' '+ANin():(brand?brand+' ':'')+f.n+' '+ANin();
   $('sumS').textContent=top?`Average ${peso(A.avg)} · `+(A.avg>=top.p.v?`cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:`all ${peso(top.p.v-A.avg)}/L or more above average`):'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.n)}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(s.c)} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span></button>`}).join('')
+   +`<button class="btn alt addst" data-addst>${ico('plus',20)} Add a missing station</button><p class="meta" style="text-align:center;margin:6px 0 0">${ST.some(x=>x.osm)?'Stations from OpenStreetMap.':'Sample stations. The test site loads real ones from OpenStreetMap.'}</p>`
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
    :`<div class="empty"><p>No ${esc(brand||'')} stations ${city==='near'?'near you':'in '+esc(AN())} in our sample yet.</p><p class="meta">This prototype has ${ST.length} sample stations. The real app will list every station.</p>${brand?`<button class="btn alt" data-clr="brand">Show all brands ${city==='near'?'near me':'in '+esc(AN())}</button>`:''}${city!=='all'?`<button class="btn alt" data-clr="city">Show ${esc(brand||'all stations')} in all of NCR</button>`:''}</div>`;
   $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
-$('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id);const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='brand'){brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set')}else{city='all';saved.city='all';persist()}renderAll()}};
+$('list').onclick=e=>{if(e.target.closest('[data-addst]')){startAdd();return}const b=e.target.closest('.item');if(b)open(b.dataset.id);const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='brand'){brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set')}else{city='all';saved.city='all';persist()}renderAll()}};
 $('q').oninput=e=>{q=e.target.value;list();drawPins()};
 $('sCheap').onclick=()=>{sort='cheap';list()};$('sNear').onclick=()=>{sort='near';list()};
 /* bottom sheet: peek, half, full */
@@ -808,6 +810,23 @@ function renderAll(){cityOpts();setTimeout(pillLabels,0);favBox();carOpts();list
 addEventListener('keydown',e=>{if(e.key==='Escape')if(e.key==='Escape'&&$('menu').classList.contains('on')){closeMenu();return}
 if(e.key==='Escape')for(const id of['setPane','fillPane','carEdit','garage','signPane','report','mePane','detail','favPane'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
 
+
+/* Add a missing station: tap the map, pick the brand, save (kept on this device; the real app sends it for review) */
+let adding=false;
+function startAdd(){adding=true;setting=false;setSheet('peek');$('hint').textContent='Tap the map where the station is';wrap.classList.add('setting');toast('Tap the map where the station is.')}
+function nearCity(la,ln){return[...PLACE].sort((a,z)=>km({la,ln},{la:a[1],ln:a[2]})-km({la,ln},{la:z[1],ln:z[2]}))[0][0]}
+function mkStation(a){const f0=osmToST([{type:'user',id:a.id,lat:a.la,lon:a.ln,tags:{brand:a.b,name:a.b+' '+a.n,'addr:city':a.c}}])[0];if(!f0)return null;f0.id=a.id;f0.user=1;f0.osm=1;return f0}
+function addSaved(){for(const a of(saved.added||[]))if(!ST.find(x=>x.id===a.id)){const st=mkStation(a);if(st)ST.push(st)}if(!CLIST.length||ST.some(x=>!CLIST.includes(x.c))){CLIST.length=0;CLIST.push(...new Set(ST.map(x=>x.c)));CLIST.sort()}}
+function addForm(la,ln){const c=nearCity(la,ln);$('setPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Add a station</h2></div><div class="pb gpb">
+  <section class="gsec"><h2 class="sec">Station</h2>
+  <label class="fld" for="aBrand"><span class="meta">Brand</span><select id="aBrand">${Object.keys(BR).map(b=>`<option>${esc(b)}</option>`).join('')}</select></label>
+  <label class="fld" for="aName"><span class="meta">Street or landmark</span><input id="aName" placeholder="e.g. Lopez Ave, BF Homes" autocomplete="off"></label>
+  <p class="meta">City: ${esc(c)}. Gas stations only, no LPG or Gasul shops.</p></section>
+  <button class="btn" data-asave>Add station</button><button class="btn alt" data-close>Cancel</button></div>`;
+  $('setPane').classList.add('on');setTimeout(()=>$('aName').focus(),50);
+  $('setPane').onclick=e=>{if(e.target.closest('[data-close]')){$('setPane').classList.remove('on');return}if(!e.target.closest('[data-asave]'))return;
+    const n=$('aName').value.trim();if(!n){$('aName').focus();toast('Add the street or a landmark.');return}
+    const a={id:'u'+Date.now(),b:$('aBrand').value,n,la,ln,c};saved.added=(saved.added||[]).concat(a);persist();addSaved();$('setPane').classList.remove('on');renderAll();open(a.id);toast('Added. Thanks for helping other drivers.')}}
 /* Real stations: in the hosted app, load every NCR fuel station from OpenStreetMap (amenity=fuel), cars only, no LPG/Gasul shops */
 const OSMK='tankful.osm.v1',BMAP=[['flying v','Flying V'],['flyingv','Flying V'],['sea oil','Seaoil'],['seaoil','Seaoil'],['petron','Petron'],['shell','Shell'],['caltex','Caltex'],['phoenix','Phoenix'],['cleanfuel','Cleanfuel'],['clean fuel','Cleanfuel'],['unioil','Unioil'],['jetti','Jetti']];
 const PLACE=CITIES.filter(c=>!/Bay/.test(c[0]));
@@ -820,13 +839,13 @@ function osmToST(els){const out=[];for(const e of els){const t=e.tags||{},la=e.l
   let h=0;for(const ch of String(e.id))h=(h*31+ch.charCodeAt(0))%2147483647;let sd=h||1;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   const off=BR[b][2]+r()*1.6-.8,p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;p[pn]={v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1)}}
   out.push({id:'o'+e.type[0]+e.id,b,n,la,ln,c:c[0],p,h:[],osm:1})}return out}
-function useOSM(list){if(!list||list.length<20)return;ST.length=0;ST.push(...list);CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
+function useOSM(list){if(!list||list.length<20)return;ST.length=0;ST.push(...list);addSaved();CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
 async function loadOSM(){if(/claude|frame/.test(location.hostname))return;
   try{const c=JSON.parse(localStorage.getItem(OSMK)||'null');if(c&&Date.now()-c.t<7*864e5&&c.s.length){useOSM(c.s);return}}catch(e){}
   const q='[out:json][timeout:60];nwr["amenity"="fuel"](14.34,120.89,14.79,121.14);out center tags;';
   for(const u of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const res=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!res.ok)continue;const j=await res.json();const list=osmToST(j.elements||[]);if(list.length<20)continue;
     try{localStorage.setItem(OSMK,JSON.stringify({t:Date.now(),s:list}))}catch(e){}useOSM(list);toast('Loaded '+list.length+' real stations from OpenStreetMap.');return}catch(e){}}}
-$('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');initMap();renderAll();loadOSM();
+$('appName').textContent=APP_NAME;applyCar(curCar());setSheet('peek');addSaved();initMap();renderAll();loadOSM();
 }
 </script>
 </body>
