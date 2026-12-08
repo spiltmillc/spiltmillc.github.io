@@ -299,6 +299,14 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .stats span{font-size:13px;color:var(--mute)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:999}
 
+/* sheet header: its own layer, separated from the cards */
+@media(max-width:759px){.grab,.peek{background:#fff;position:relative;z-index:2}
+.peek{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:4px 16px 14px}
+.peek .mark{width:40px;height:40px}
+.pk{display:grid;min-width:0}.pk small{font-size:13px;color:var(--mute)}.pk b{font-size:16px;font-weight:500;color:#0F1B2D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkp{background:#1B355A;color:#fff;border-radius:999px;padding:8px 14px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet:not([data-s=peek]) .peek{border-bottom:1px solid var(--line);box-shadow:0 6px 12px -6px rgba(15,27,45,.18)}
+.sheet:not([data-s=peek]) .sbody{padding-top:12px}}
 /* uniform controls */
 .ph{flex-wrap:nowrap}.ph>div{flex:1;min-width:0}.ph h2{overflow:hidden;text-overflow:ellipsis}
 .me.icon{width:44px;height:44px;padding:0;border-radius:50%}
@@ -596,7 +604,7 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   const closest=[...all].sort((a,b)=>a.d-b.d)[0],cheapest=[...all].sort((a,b)=>a.p.v-b.p.v)[0];
   const tile=(k,x,w)=>`<button class="tile" data-id="${x.s.id}"><span class="k">${k}</span><span class="v">${x.p.v.toFixed(2)}</span><span class="w">${esc(x.s.b+' '+x.s.n)}</span><span class="w">${esc(w)}</span></button>`;
   $('tiles').innerHTML=tile('Cheapest close by',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest '+ANin(),cheapest,(A.avg>=cheapest.p.v?'saves '+peso((A.avg-cheapest.p.v)*L):peso((cheapest.p.v-A.avg)*L)+' over avg')+' / '+L+' L');
-  $('peek').innerHTML=`<b>Cheapest close by</b> ${peso(near.p.v)} · ${esc(near.s.b+' '+near.s.n)}<small>${near.d.toFixed(1)} km away · swipe up for more</small>`}
+  $('peek').innerHTML=`${brandMark(near.s)}<span class="pk"><small>Cheapest close by · ${near.d.toFixed(1)} km</small><b>${esc(near.s.b+' '+near.s.n)}</b></span><span class="pkp">${peso(near.p.v)}</span>`}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
