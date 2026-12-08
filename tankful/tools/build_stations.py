@@ -52,11 +52,11 @@ time.sleep(10)
 roads = q('nwr["amenity"="fuel"](area.ph)->.s;way(around.s:60)["highway"]["name"];out tags center qt;')
 print("roads", len(roads))
 time.sleep(10)
-places = q('node["place"~"^(city|town|suburb|quarter|neighbourhood|village)$"]["name"](area.ph);out tags qt;')
+places = q('node["place"~"^(city|town|suburb|quarter|neighbourhood|village)$"]["name"](area.ph);out body qt;')
 print("places", len(places))
 
 rg = Grid([{"la": pt(e)[0], "ln": pt(e)[1], "n": e["tags"]["name"]} for e in roads if pt(e)[0] is not None], 0.01)
-pg = Grid([{"la": e["lat"], "ln": e["lon"], "n": e["tags"]["name"], "k": e["tags"]["place"]} for e in places], 0.1)
+pg = Grid([{"la": e["lat"], "ln": e["lon"], "n": e["tags"]["name"], "k": e["tags"]["place"]} for e in places if "lat" in e], 0.1)
 
 out = []
 for e in fuel:
