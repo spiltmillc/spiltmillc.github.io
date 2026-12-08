@@ -546,12 +546,14 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();
   m.on('click',e=>{if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
-  m.on('locationfound',e=>{you={la:e.latlng.lat,ln:e.latlng.lng};sort='near';renderAll();m.setView(e.latlng,15);toast('Found you. Nearest stations first.')});
-  m.on('locationerror',()=>{setting=true;wrap.classList.add('setting');toast('Location is off in this preview. Tap the map where you are.')});
+  m.on('locationfound',e=>{locating=false;you={la:e.latlng.lat,ln:e.latlng.lng};city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
+  m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
+  if(!/claude|frame/.test(location.hostname)){quietLoc=true;findMe()}
   new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
   drawPins()}
-$('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}
-  try{m.locate({setView:false,timeout:8000,enableHighAccuracy:true})}catch(e){setting=true;wrap.classList.add('setting')}};
+let locating=false,quietLoc=false;
+function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');try{m.locate({setView:false,timeout:15000,maximumAge:60000,enableHighAccuracy:false})}catch(e){locating=false;setting=true;wrap.classList.add('setting')}}
+$('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
@@ -792,7 +794,7 @@ function openFavs(){const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filte
 $('favPane').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('favPane').classList.remove('on');return}const o=t.closest('[data-open]');if(o){open(o.dataset.open);return}
   const u=t.closest('[data-unfav]');if(u){const id=u.dataset.unfav,before=(saved.favs||[]).slice();saved.favs=before.filter(x=>x!==id);persist();renderAll();openFavs();undo=()=>{saved.favs=before;persist();renderAll();openFavs()};toast('Removed from favorites.',true)}};
 function cityOpts(){$('citySel').innerHTML=`<option value="near">Near me</option>`+CLIST.map(c=>`<option ${c===city?'selected':''}>${esc(c)}</option>`).join('')+'<option value="all">All of NCR</option>';$('citySel').value=city;$('cityPill').classList.toggle('set',city!=='near')}
-$('citySel').onchange=e=>{city=e.target.value;saved.city=city;persist();renderAll();if(typeof m!=='undefined'&&m){const pts=ST.filter(inA).map(s=>[s.la,s.ln]).concat(city==='near'?[[you.la,you.ln]]:[]);if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:14})}toast(city==='near'?'Showing stations near you.':city==='all'?'Showing all of Metro Manila.':'Showing '+city+'.')};
+$('citySel').onchange=e=>{city=e.target.value;if(city==='near'){quietLoc=false;findMe()}saved.city=city;persist();renderAll();if(typeof m!=='undefined'&&m){const pts=ST.filter(inA).map(s=>[s.la,s.ln]).concat(city==='near'?[[you.la,you.ln]]:[]);if(pts.length)m.fitBounds(pts,{padding:[40,40],maxZoom:14})}toast(city==='near'?'Showing stations near you.':city==='all'?'Showing all of Metro Manila.':'Showing '+city+'.')};
 function pillLabels(){const g={d:'Diesel',g91:'Unleaded 91',g95:'Unleaded 95',g97:'Unleaded 97+'};$('bPv').textContent=brand||'All brands';$('fPv').textContent=prod||g[fuel]||'Gas';$('cPv').textContent=city==='near'?'Near me':city==='all'?'All of NCR':city}
 function renderAll(){cityOpts();setTimeout(pillLabels,0);favBox();carOpts();list();insights();drawPins();fillFuel();$('vSel').value=veh;$('fPill').classList.toggle('set',!!prod);$('meBtn').classList.toggle('icon',!!saved.user);$('meBtn').innerHTML=saved.user?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>':'Sign in';$('meBtn').setAttribute('aria-label',saved.user?'Open menu':'Sign in');if(sel&&$('detail').classList.contains('on'))open(sel)}
 addEventListener('keydown',e=>{if(e.key==='Escape')if(e.key==='Escape'&&$('menu').classList.contains('on')){closeMenu();return}
