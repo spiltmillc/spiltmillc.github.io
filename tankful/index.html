@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TankFul NCR prototype</title>
-<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price markers with up and down arrows, sort stations by cheapest or nearest, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
+<meta name="claude:search" content="A clickable mobile-first prototype of a fuel price map for Metro Manila. People filter by gas type or gas station brand, pinch and drag a map of price markers with up and down arrows, sort stations by cheapest or nearest, sign in to earn points, open a station to see each brand's own fuel products, and report or confirm a pump price. It resembles a crowd-sourced gas price finder app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
@@ -167,6 +167,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
   <section class="pane" id="detail"></section>
   <section class="pane" id="report"></section>
   <section class="pane" id="mePane"></section>
+  <section class="pane" id="signPane"></section>
 </div>
 </div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
@@ -344,8 +345,8 @@ function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area
   <div class="hist"><h3>Recent reports</h3><ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Ikaw na ang mauna! Earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
 $('detail').onclick=e=>{if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
-  else if(e.target.closest('[data-rep]'))report(sel);
-  else if(e.target.closest('[data-ok]')){const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)}};
+  else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
+  else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
 function report(id){const s=ST.find(x=>x.id===id);
   $('report').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><div><h2>Report a price</h2><div class="meta">${esc(s.b+' '+s.n)}</div></div></div>
   <form class="pb" id="rf" novalidate><label for="rFuel">Product<select id="rFuel">${PR[s.b].map(([pn,g])=>`<option value="${esc(pn)}" ${pn===best(s,fuel).k?'selected':''}>${esc(pn)} (${FUELS.find(z=>z.id===g).n})</option>`).join('')}</select></label>
@@ -368,15 +369,33 @@ function commit(s,f,val,msg,pts,photo){const before=JSON.stringify(saved),prevP=
   undo=()=>{saved=JSON.parse(before);s.p[f]=prevP;persist();renderAll();if(sel)open(sel)};renderAll();open(s.id);toast(msg,true)}
 let tt;function toast(m,u){$('tMsg').textContent=m;$('tUndo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
 $('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('on')};
-$('meBtn').onclick=()=>{const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
-  $('mePane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Your reports</h2></div><div class="pb">
+$('meBtn').onclick=()=>{if(!saved.user){needSign(()=>$('meBtn').click(),'Sign in to save your points and reports.');return}const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
+  $('mePane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>${esc(saved.user.name)}</h2></div><div class="pb"><p class="meta" style="margin:0">Signed in with ${esc(saved.user.via)}</p>
   <div class="stats"><div><b>${saved.pts}</b><span>points</span></div><div><b>${n}</b><span>reports</span></div><div><b>${st}</b><span>stations</span></div></div>
   <div><h3>How points work</h3><p class="meta" style="margin:0">10 pts for a price report, 5 more with a photo of the board, 2 for confirming a price. In the full app, points could unlock perks from partner stations and fleets.</p></div>
   <div class="hist"><h3>History</h3><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(s.b+' '+s.n)} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report a price.</span></li>'}</ul></div>
-  <button class="btn alt" data-reset>Clear my sample reports</button></div>`;$('mePane').classList.add('on')};
-$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[]};persist();location.reload()}};
-function renderAll(){list();drawPins();$('fSel').value=fuel;$('vSel').value=veh;$('fPill').classList.toggle('set',false);$('meBtn').textContent=saved.pts+' pts';if(sel&&$('detail').classList.contains('on'))open(sel)}
-addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
+  <button class="btn alt" data-out>Sign out</button><button class="btn alt" data-reset>Clear my sample reports</button></div>`;$('mePane').classList.add('on')};
+$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-reset]')){saved={r:{},pts:0,log:[],user:saved.user};persist();location.reload()}if(e.target.closest('[data-out]')){delete saved.user;persist();$('mePane').classList.remove('on');renderAll();toast('Signed out. Ingat sa biyahe!')}};
+let afterSign=null;
+function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
+  $('signPane').innerHTML=`<div class="ph"><button data-close aria-label="Back">‹</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
+  <p style="margin:0">${esc(why)} Your points follow you on any phone.</p>
+  <label for="sName">Your name or nickname<input id="sName" type="text" autocomplete="nickname" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px" placeholder="e.g. Kuya Ben"></label>
+  <label for="sPhone">Mobile number<input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0917 123 4567" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px"></label>
+  <div id="codeRow" hidden><label for="sCode">6-digit code we texted you<input id="sCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:20px;letter-spacing:.2em"></label></div>
+  <div class="err" id="sErr"></div><button class="btn" type="submit" id="sBtn">Send code</button>
+  <button class="btn alt" type="button" data-google>Continue with Google</button>
+  <p class="meta" style="margin:0">Prototype only: no text message is sent and nothing leaves this phone. Any 6 digits work as the code.</p></form>`;
+  $('signPane').classList.add('on');
+  $('sf').querySelector('[data-google]').onclick=()=>done({name:$('sName').value.trim()||'Driver',via:'Google'});
+  $('sf').onsubmit=e=>{e.preventDefault();const ph=$('sPhone').value.replace(/\D/g,'');
+    if($('codeRow').hidden){if(!/^(09\d{9}|639\d{9})$/.test(ph)){$('sErr').textContent='Enter a PH mobile number, like 0917 123 4567.';return}$('sErr').textContent='';$('codeRow').hidden=false;$('sBtn').textContent='Sign in';$('sCode').focus();return}
+    if(!/^\d{6}$/.test($('sCode').value)){$('sErr').textContent='Enter the 6-digit code.';return}
+    done({name:$('sName').value.trim()||'Driver',via:'mobile number ending '+ph.slice(-4)})};
+  function done(u){saved.user=u;persist();$('signPane').classList.remove('on');renderAll();toast('Welcome, '+u.name+'!');const f=afterSign;afterSign=null;if(f)f()}}
+$('signPane').onclick=e=>{if(e.target.closest('[data-close]'))$('signPane').classList.remove('on')};
+function renderAll(){list();drawPins();$('fSel').value=fuel;$('vSel').value=veh;$('fPill').classList.toggle('set',false);$('meBtn').textContent=saved.user?saved.pts+' pts':'Sign in';if(sel&&$('detail').classList.contains('on'))open(sel)}
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['signPane','report','mePane','detail'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='detail'){sel=null;drawPins()}break}});
 $('appName').textContent=APP_NAME;{const d=new Date();const n=(9-d.getDay())%7||7;const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);$('tue').textContent=(d.getDay()===2?'New pump prices took effect today. ':'Pump prices change every Tuesday. ')+'Next change: Tue, '+t.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+'.'}initMap();renderAll();
 }
 </script>
