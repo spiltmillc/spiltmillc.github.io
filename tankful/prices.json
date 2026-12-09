@@ -1,0 +1,11 @@
+{
+ "t": 1796680800,
+ "week": "2026-12-08",
+ "src": "https://www.fuelprice.ph/fuel-price/ncr (DOE NCR ranges, seeded by hand Dec 9)",
+ "fuels": {
+  "g91": {"lo": 64.55, "hi": 71.5},
+  "g95": {"lo": 67.4, "hi": 78.05},
+  "g97": {"lo": 67.83, "hi": 82.2},
+  "d": {"lo": 81.53, "hi": 85.27}
+ }
+}
