@@ -498,7 +498,7 @@ const ST=S.split('\n').map((l,i)=>{const[b,n,la,ln,c]=l.split('|');const off=BR[
   const p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;const v=Math.round(Math.min(f.hi+x,Math.max(f.lo,mid+rnd()*2-1))*20)/20;
     p[pn]=age==null?{v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1)}:{v,t:NOW-age-rnd()*H,by:NAMES[Math.floor(rnd()*NAMES.length)],n:1+Math.floor(rnd()*5)}}
   return{id:'s'+i,b,n,la:+la,ln:+ln,c,p,h:[]}});
-const KEY='tankful.proto.v2';let saved={r:{},pts:0,log:[]},cloudR={};
+const KEY='tankful.proto.v2';let saved={r:{},pts:0,log:[]},cloudR={},stT=0;
 const FBCFG=null;let fb=null,cloudT=null,cloudReady=false;
 try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}cloudSave()};
@@ -524,7 +524,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 9, 9:15 AM';
+const APP_NAME='TankFul',BUILD='Dec 9, 3:15 PM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -593,7 +593,7 @@ function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visi
   $('sumS').textContent=top?`Average ${peso(A.avg)} · `+(A.avg>=top.p.v?`cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:`all ${peso(top.p.v-A.avg)}/L or more above average`):'';
   $('list').innerHTML=a.length?a.map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<button class="item" data-id="${s.id}">${brandMark(s)}<span><div class="nm">${esc(s.n)}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(LOC(s))} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span><span class="lstar ${favs().includes(s.id)?'on':''}" role="button" tabindex="0" data-lfav="${s.id}" aria-label="${favs().includes(s.id)?'Remove from favorites':'Add to favorites'}">${ico(favs().includes(s.id)?'starOn':'star',22)}</span></button>`}).join('')
    +`<button class="btn alt addst" data-addst>${ico('plus',20)} Add a missing station</button><p class="meta" style="text-align:center;margin:6px 0 0">${ST.some(x=>x.osm&&!x.user)?'Stations from OpenStreetMap.':(typeof osmFail!=='undefined'&&osmFail)?'Sample stations. OpenStreetMap did not respond, so reload to try again.':/claude|frame/.test(location.hostname)?'Sample stations. The test site loads real ones from OpenStreetMap.':'Sample stations. Loading real stations…'}</p>`
-   +`<p class="meta" style="text-align:center;margin:4px 0 0;font-size:12px">Version ${BUILD}</p>`
+   +`<p class="meta" style="text-align:center;margin:4px 0 0;font-size:12px">${stT?'Stations updated '+new Date(stT*1000).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'Asia/Manila'})+' · ':''}Version ${BUILD}</p>`
    +'<p class="note">Navy pins with a down arrow are below the NCR average, orange pins with an up arrow are above it. Dashed pins are DOE estimates. Sample stations and reports for this prototype. Estimates follow the DOE Metro Manila price ranges for the Dec 1, 2026 adjustment (diesel ₱75.10 to ₱85.50, gasoline ₱55.60 to ₱73.60). Prices shown are each station&#39;s cheapest product in the chosen grade; brand product names come from the brands&#39; own sites, except Jetti and Flying V, which still use generic names.</p>'
    :(!ST.length&&!/claude|frame/.test(location.hostname)&&!osmFail)?`<div class="empty"><p>Finding gas stations near you…</p><p class="meta">This can take a few seconds.</p></div>`:(!ST.length&&osmFail)?`<div class="empty"><p>Couldn't load stations right now.</p><button class="btn alt" data-retry>Try again</button></div>`:`<div class="empty"><p>No ${esc(brand||'')} stations ${city==='near'?'near you':'in '+esc(AN())} in our sample yet.</p><p class="meta">This prototype has ${ST.length} sample stations. The real app will list every station.</p>${brand?`<button class="btn alt" data-clr="brand">Show all brands ${city==='near'?'near me':'in '+esc(AN())}</button>`:''}${city!=='all'?`<button class="btn alt" data-clr="city">Show ${esc(brand||'all stations')} in all areas</button>`:''}</div>`;
   $('sCheap').setAttribute('aria-pressed',sort==='cheap');$('sNear').setAttribute('aria-pressed',sort==='near')}
@@ -907,7 +907,7 @@ function useOSM(list){if(!list||!list.length)return;if(!osmGot){for(let i=ST.len
   const have=new Set(ST.map(x=>x.id));for(const x of list)if(!have.has(x.id))ST.push(x);addSaved();CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
 const cellOf=(la,ln)=>Math.round(la*5)/5+','+Math.round(ln*5)/5;const osmDone=new Set();
 let staticOK=null;
-async function loadStatic(){if(staticOK!==null)return staticOK;try{const res=await fetch('stations.json',{cache:'no-cache'});if(!res.ok)throw 0;const j=await res.json();
+async function loadStatic(){if(staticOK!==null)return staticOK;try{const res=await fetch('stations.json',{cache:'no-cache'});if(!res.ok)throw 0;const j=await res.json();stT=j.t||0;
   const els=j.s.map(([id,la,ln,brand,name,op,street,brgy,cty])=>({type:{n:'node',w:'way',r:'relation'}[id[0]]||'node',id:id.slice(1),lat:la,lon:ln,tags:{amenity:'fuel',brand,name,operator:op,...(cty?{'addr:city':cty}:{})},_road:street,_areas:[...(cty?[[6,cty]]:[]),...(brgy?[[10,brgy]]:[])]}));
   const list=osmToST(els);if(!list.length)throw 0;useOSM(list);staticOK=true}catch(e){staticOK=false}return staticOK}
 let osmNext=null;async function loadOSM(la=you.la,ln=you.ln,quiet){if(/claude|frame/.test(location.hostname))return;if(staticOK===null){osmBusy=true;const ok=await loadStatic();osmBusy=false;if(ok){osmNext=null;return}}if(staticOK)return;if(osmBusy){osmNext=[la,ln,quiet];return}const cell=cellOf(la,ln);if(osmDone.has(cell))return;

@@ -2,7 +2,7 @@ name: TankFul stations
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 18 * * 0"   # Mondays 2 AM Manila
+    - cron: "0 23 * * 1"   # Tuesdays 7 AM Manila, after the 6 AM price change
 permissions:
   contents: write
 jobs:
