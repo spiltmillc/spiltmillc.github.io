@@ -491,7 +491,7 @@ header{touch-action:pan-x}
 </style>
 </head>
 <body>
-<noscript><h1>TankFul: gas prices today near you</h1><p>Compare diesel and gasoline prices at gas stations near you in the Philippines, shared by drivers. TankFul needs JavaScript to show the map. <a href="about.html">Learn how TankFul works</a>.</p></noscript>
+<noscript><h1>TankFul: Gas Prices Today Near You</h1><p>Compare diesel and gasoline prices at gas stations near you in the Philippines, shared by drivers. TankFul needs JavaScript to show the map. <a href="about.html">Learn how TankFul works</a>.</p></noscript>
 <div class="app">
 <header>
   <div class="logo" id="homeBtn" role="button" tabindex="0" aria-label="TankFul home" style="cursor:pointer"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#1B355A" stroke-width="4"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#1B355A" stroke="#1B355A" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 10.5 L53.5 19.5" stroke="#1B355A" stroke-width="4.5" stroke-linecap="round"/><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#1B355A"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#F28A30"/></svg><span id="appName">TankFul</span></div>
@@ -519,10 +519,10 @@ header{touch-action:pan-x}
       <div class="ins">
         <div id="favBox"></div>
         <div class="card" id="tueCard"></div>
-        <div style="display:grid;gap:8px"><h2 class="sec">Best picks</h2><div class="tiles" id="tiles"></div></div>
+        <div style="display:grid;gap:8px"><h2 class="sec">Best Picks</h2><div class="tiles" id="tiles"></div></div>
       </div>
       <div class="shead">
-        <div class="sheadrow"><h2 class="sec">All stations</h2><span class="meta" id="cnt"></span></div>
+        <div class="sheadrow"><h2 class="sec">All Stations</h2><span class="meta" id="cnt"></span></div>
         <div class="sum"><h1 id="sumT">Stations</h1><span id="sumS"></span></div>
         <div hidden><input id="q" type="search"><button id="sCheap"></button><button id="sNear"></button><select id="vSel"></select></div>
       </div>
@@ -681,7 +681,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 10, 7:35 AM';
+const APP_NAME='TankFul',BUILD='Dec 10, 7:45 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -750,7 +750,7 @@ $('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.r
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
-  $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=prod?brand+' '+prod+' '+ANin():(brand?brand+' ':'')+f.n+' '+ANin();
+  $('cnt').textContent=a.length+' found · '+(sort==='cheap'?'cheapest first':'nearest first');$('sumT').textContent=TC(prod?brand+' '+prod+' '+ANin():(brand?brand+' ':'')+f.n+' '+ANin());
   $('sumS').textContent=top?`Average ${peso(A.avg)} · `+(A.avg>=top.p.v?`cheapest saves ${peso((A.avg-top.p.v)*L)} on ${L} L`:`all ${peso(top.p.v-A.avg)}/L or more above average`):'';
   const more=a.length-listN;$('list').innerHTML=a.length?a.slice(0,listN).map(({s,p,d})=>{const[fc,ft]=fresh(p);return`<div class="item" data-id="${s.id}"><button class="ibtn" data-id="${s.id}" aria-label="${esc(SN(s))}, ${p.est?'about ':''}${p.v.toFixed(2)} pesos per liter, ${d.toFixed(1)} km"></button>${brandMark(s)}<span><div class="nm">${esc(SN(s))}</div><div class="meta"><b>${esc(p.k)}</b></div><div class="meta">${esc(LOC(s))} · ${d.toFixed(1)} km</div><div class="fr ${fc}">${esc(ft)}</div></span><span class="pr ${p.v<A.avg?'dn':'up'} ${p.v<=A.cut?'cheap':''}"><span>${p.est?'~':''}${p.v.toFixed(2)}</span><small>${peso(p.v*L)} for ${L} L</small></span><button class="lstar ${favs().includes(s.id)?'on':''}" data-lfav="${s.id}" aria-label="${favs().includes(s.id)?'Remove from favorites':'Add to favorites'}">${ico(favs().includes(s.id)?'starOn':'star',22)}</button></div>`}).join('')+(more>0?`<button class="btn alt" data-more style="margin:8px 16px">Show ${Math.min(more,30)} more</button>`:'')
    +`<button class="btn alt addst" data-addst>${ico('plus',20)} Add a missing station</button><p class="meta" style="text-align:center;margin:6px 0 0">${ST.some(x=>x.osm&&!x.user)?'Stations from OpenStreetMap.':(typeof osmFail!=='undefined'&&osmFail)?'Sample stations. OpenStreetMap did not respond, so reload to try again.':/claude|frame/.test(location.hostname)?'Sample stations. The test site loads real ones from OpenStreetMap.':'Sample stations. Loading real stations…'}</p>`
@@ -787,7 +787,7 @@ function bestDay(){const grp=fuel==='d'?'d':'g',gname=grp==='d'?'diesel':'gasoli
   else{v='No estimate yet';sub=`Next week's estimate for ${td} isn't out yet. It usually comes out Thursday or Friday, and the change starts Tuesday 6 AM.`}
   const H=(PJ.hist||[]).filter(h=>typeof h[grp]==='number').slice(-8),mx=Math.max(1,...H.map(h=>Math.abs(h[grp])));
   const bars=H.map(h=>{const x=h[grp],pc=Math.max(4,Math.round(Math.abs(x)/mx*100));return`<div class="bd"><span class="bv">${x>0?'+':'−'}${Math.abs(x).toFixed(2)}</span><span class="bt"><i class="${x>0?'u':'d'}" style="height:${pc}%"></i></span><span class="bw">${esc(wkLbl(h.w))}</span></div>`}).join('');
-  return `<h2 class="sec">Best day to fill up</h2><h3 class="bdv">${esc(v)}</h3><p style="color:#fff!important;margin:6px 0 0">${esc(sub)}</p>
+  return `<h2 class="sec">Best Day to Fill Up</h2><h3 class="bdv">${esc(v)}</h3><p style="color:#fff!important;margin:6px 0 0">${esc(sub)}</p>
   ${H.length>1?`<div class="bdh" role="img" aria-label="Weekly ${gname} price changes, last ${H.length} Tuesdays: ${H.map(h=>wkLbl(h.w)+' '+(h[grp]>0?'up ':'down ')+Math.abs(h[grp]).toFixed(2)).join(', ')}"><div class="bdl">Weekly ${gname} change, ₱ per liter</div><div class="bdr">${bars}</div></div>`:''}
   <p class="bds">Ranges from DOE's weekly Metro Manila report. Next-week estimate from <a href="https://www.fuelprice.ph/fuel-price-next-week" target="_blank" rel="noopener">fuelprice.ph</a>.</p>`}
 function insights(){
@@ -806,7 +806,7 @@ function open(id){if(sel!==id)calcL=null;sel=id;const s=ST.find(x=>x.id===id);if
   $('detail').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button>${brandMark(s)}<div><h2>${esc(SN(s))}</h2><div class="meta">${esc(LOC(s))} · ${km(you,s).toFixed(1)} km away</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${ico(favs().includes(s.id)?'starOn':'star',24)}</button></div>
   <div class="pb"><div class="acts4"><button class="btn" data-rep>${ico('camera')}Update price</button><a class="btn alt" href="${goURL(s)}" target="_blank" rel="noopener">${ico('nav')}Directions</a>${p.est?'':`<button class="btn alt" data-ok>${ico('check')}Price is right</button>`}<button class="btn alt ${p.est?'wide':''}" data-fill>${ico('fuel')}I filled up here</button></div><div class="hero2 ${diff<0?'warnc':''}"><div class="htop"><span class="hv">${esc(p.k)} · ${L} L fill</span><span class="hv">${p.est?'~':''}${peso(p.v)}/L</span></div><div><span class="hk">${diff>=0?'You save':'You pay more'}</span><b class="hb">${peso(Math.abs(diff))}</b><span class="hk">${diff>=0?'compared with the '+esc(AVN())+' average':'than the '+esc(AVN())+' average'} (${peso(A.avg)}/L)</span></div></div><section class="gsec"><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div><div class="flagrow"><button class="lnk" data-rep>Price wrong? Report the right one</button><button class="lnk" data-flag>Not a gas station?</button></div></section>
   ${calcBox(p,L)}
-  <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2>${ex.length&&/claude|frame/.test(location.hostname)?'<span class="sample">Sample reports for this prototype.</span>':''}<ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
+  <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">Recent Reports</h2>${ex.length&&/claude|frame/.test(location.hostname)?'<span class="sample">Sample reports for this prototype.</span>':''}<ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
 $('detail').onclick=e=>{const cb=e.target.closest('[data-cl]');if(cb){const s=ST.find(x=>x.id===sel),p=best(s,fuel);calcL=Math.max(1,Math.min(200,(calcL||fillL())+(+cb.dataset.cl)));$('cLit').textContent=calcL;$('cTot').textContent=peso(calcL*p.v);return}if(e.target.closest('[data-flag]')){const id=sel;flagStation(id);return}if(e.target.closest('[data-fav]')){const id=sel;needSign(()=>toggleFav(id),'Sign in to save your favorite stations.');return}if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
   else if(e.target.closest('[data-fill]')){const id=sel;needSign(()=>logFill(id),'Sign in to track fill-ups and savings for your vehicles.')}
@@ -814,7 +814,7 @@ $('detail').onclick=e=>{const cb=e.target.closest('[data-cl]');if(cb){const s=ST
   else if(e.target.closest('[data-ok]'))(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)})()};
 let calcL=null;
 function calcBox(p,L){const l=calcL||L,amts=[100,200,500,1000];
-  return `<section class="gsec calc"><h2 class="sec">Cost calculator</h2><p class="meta" style="margin:0 0 8px">${p.est?'Estimated ':''}${esc(p.k)} at ${peso(p.v)} per liter</p>
+  return `<section class="gsec calc"><h2 class="sec">Cost Calculator</h2><p class="meta" style="margin:0 0 8px">${p.est?'Estimated ':''}${esc(p.k)} at ${peso(p.v)} per liter</p>
   <div class="crow"><span>Liters</span><span class="rstep"><button type="button" data-cl="-1" aria-label="Fewer liters">−</button><b id="cLit">${l}</b><button type="button" data-cl="1" aria-label="More liters">+</button></span><span class="ctot" id="cTot">${peso(l*p.v)}</span></div>
   <div class="camts">${amts.map(a=>`<div class="camt"><span>₱${a.toLocaleString('en-US')}</span><small>${(a/p.v).toFixed(2)} L</small></div>`).join('')}</div></section>`}
 function report(id){const s=ST.find(x=>x.id===id);
@@ -871,20 +871,20 @@ function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)
   $('mePane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>${esc(saved.user.name)}</h2></div><div class="pb gpb">
   ${totalHTML()}
   <section class="gsec"><h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}"><i aria-hidden="true">${ico(b.ic,22)}</i><span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span></div>`).join('')}</div></section>
-  <h2 class="sec">Helping other drivers</h2>
+  <h2 class="sec">Helping Other Drivers</h2>
   <div class="kpis"><div><span class="kk">Points</span><b>${saved.pts}</b></div><div><span class="kk">Reports</span><b>${n}</b></div><div><span class="kk">Stations</span><b>${st}</b></div></div>
   <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(SN(s))} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
   </div>`;$('mePane').classList.add('on')}
 $('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}{const rb=e.target.closest('[data-reset]');if(rb)clearData(rb)}if(e.target.closest('[data-out]'))signOut()};
 let listN=30,afterSign=null,signDone=u=>{saved.user=u;persist();applyCar(curCar());$('signPane').classList.remove('on');renderAll();const f=afterSign;afterSign=null;if(!saved.onb)onboard(0,f);else{toast('Welcome back, '+u.name+'!');if(f)f()}};
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
-  if(!fb&&FBCFG&&!/claude|frame/.test(location.hostname)){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign in</h2></div><div class="pb"><p style="margin:0">Getting sign in ready…</p></div>`;$('signPane').classList.add('on');(cloudP||Promise.resolve()).then(()=>{if(!$('signPane').classList.contains('on'))return;if(fb)needSign(fn,why);else $('signPane').querySelector('.pb').innerHTML='<p style="margin:0">Sign in isn\'t available right now. Check your connection and try again.</p>'});return}
-  if(fb){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign in</h2></div><div class="pb">
+  if(!fb&&FBCFG&&!/claude|frame/.test(location.hostname)){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><div class="pb"><p style="margin:0">Getting sign in ready…</p></div>`;$('signPane').classList.add('on');(cloudP||Promise.resolve()).then(()=>{if(!$('signPane').classList.contains('on'))return;if(fb)needSign(fn,why);else $('signPane').querySelector('.pb').innerHTML='<p style="margin:0">Sign in isn\'t available right now. Check your connection and try again.</p>'});return}
+  if(fb){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><div class="pb">
   <p style="margin:0">${esc(why)} Your points, vehicles and favorites follow you on any phone.</p>
   <div class="err" id="sErr"></div><button class="btn" type="button" data-google>Continue with Google</button>
   <p class="meta" style="margin:0">Sign in with a mobile number is coming soon.</p></div>`;
   $('signPane').classList.add('on');$('signPane').querySelector('[data-google]').onclick=googleIn;return}
-  $('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign in</h2></div><form class="pb" id="sf" novalidate>
+  $('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><form class="pb" id="sf" novalidate>
   <p style="margin:0">${esc(why)} Your points follow you on any phone.</p>
   <label for="sName">Your name or nickname<input id="sName" type="text" autocomplete="nickname" style="min-height:48px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 12px;background:var(--bg);font-size:16px" placeholder="e.g. Ben"></label>
   <label for="sPhone">Mobile number<input id="sPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0917 123 4567" style="min-height:48px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 12px;background:var(--bg);font-size:16px"></label>
@@ -918,7 +918,7 @@ const VIC={moto:'<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r
 const vico=(t,sz=26)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${VIC[t]||VIC.car}</svg>`;
 const gasName=c=>c.prod||FUELS.find(f=>f.id===c.grade).n;
 function garage(){const c=curCar();
-  $('garage').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>My vehicles</h2></div><div class="pb gpb">
+  $('garage').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>My Vehicles</h2></div><div class="pb gpb">
   <div class="vrail">${saved.cars.map(x=>`<button class="vcard ${x.id===saved.car?'on':''}" data-pick="${esc(x.id)}" aria-pressed="${x.id===saved.car}"><span class="vi">${vico(x.type)}</span><span class="vn">${esc(x.name)}</span><span class="vg">${esc((x.brand?x.brand+' ':'')+gasName(x))}</span>${x.id===saved.car?'<span class="vt">Today</span>':''}</button>`).join('')}<button class="vcard add" data-add><span class="vi">+</span><span class="vn">Add vehicle</span></button></div>
   ${c?dashHTML(c):`<div class="empty"><p>Add a vehicle to track what you spend and save.</p></div>`}
   ${saved.cars.some(x=>x.sample)?'<span class="sample">Sample vehicles and fill-ups for this prototype.</span>':''}</div>`;$('garage').classList.add('on')}
@@ -931,7 +931,7 @@ function dashHTML(c){const A=area(),mf=monthFills(c),spent=mf.reduce((a,f)=>a+f.
    <div class="ring" role="img" aria-label="${c.budget?Math.round(pct*100)+' percent of monthly budget used':'No budget set'}"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${over?'#F28A30':'#fff'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></svg><span>${c.budget?Math.round(pct*100)+'%':'–'}<i>budget</i></span></div></div>
    <div class="hfoot">${c.budget?`${peso(spent)} of ${peso(c.budget)} · <span class="${over?'warn':''}">${over?peso(spent-c.budget)+' over':peso(c.budget-spent)+' left'}</span>`:`${peso(spent)} spent · <button class="lnk" data-edit="${esc(c.id)}">Set a budget</button>`}</div></div>
   <div class="kpis"><div><span class="kk">You paid</span><b>${peso(avgp)}</b><span class="kk">per liter</span></div><div><span class="kk">NCR average</span><b>${peso(avgN)}</b><span class="kk">per liter</span></div><div><span class="kk">This month</span><b>${lit.toFixed(1)} L</b><span class="kk">${mf.length} fill-up${mf.length===1?'':'s'}</span></div></div>
-  <section class="gsec"><h2 class="sec">Spending, last 6 weeks</h2><div class="bars">${wk.map((v,i)=>`<div class="bar"><span class="bv">${v?'₱'+Math.round(v).toLocaleString('en-US'):''}</span><i style="height:${Math.max(4,v/mx*100)}%" class="${i===5?'now':''}"></i><span class="bl">${i===5?'This wk':(5-i)+'w ago'}</span></div>`).join('')}</div></section>
+  <section class="gsec"><h2 class="sec">Spending, Last 6 Weeks</h2><div class="bars">${wk.map((v,i)=>`<div class="bar"><span class="bv">${v?'₱'+Math.round(v).toLocaleString('en-US'):''}</span><i style="height:${Math.max(4,v/mx*100)}%" class="${i===5?'now':''}"></i><span class="bl">${i===5?'This wk':(5-i)+'w ago'}</span></div>`).join('')}</div></section>
   <section class="gsec"><div class="srow"><h2 class="sec">Fill-ups</h2><span class="meta">${esc((c.brand?c.brand+' ':'')+gasName(c))} · ${c.tank} L tank</span></div>
   ${fl.length?`<ul class="fills">${fl.map(f=>{const st=ST.find(x=>x.b+' '+x.n===f.st),d=(f.avg-f.v)*f.l;return`<li>${st?brandMark(st):`<span class="mark" style="background:#4A5563;color:#fff">${ico('fuel',18)}</span>`}<span class="fi"><span class="fs">${esc(st?st.n:f.st)}</span><span class="meta">${ago(f.t)} · ${f.l} L at ${peso(f.v)}</span></span><span class="frt"><b>${peso(f.l*f.v)}</b><span class="sv ${d>=0?'g':'b'}">${d>=0?'▼ saved '+peso(d):'▲ '+peso(-d)+' more'}</span></span></li>`}).join('')}</ul>`:'<p class="meta">No fill-ups yet. Open a station and tap Fill up.</p>'}</section>
   <button class="rm" data-del="${esc(c.id)}">Remove this vehicle</button>`}
@@ -941,7 +941,7 @@ $('garage').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('garage
   const dl=t.closest('[data-del]');if(dl){const before=JSON.stringify(saved.cars),bc=saved.car;saved.cars=saved.cars.filter(x=>x.id!==dl.dataset.del);if(saved.car===dl.dataset.del)saved.car=saved.cars[0]?.id||'';persist();renderAll();garage();undo=()=>{saved.cars=JSON.parse(before);saved.car=bc;persist();renderAll();garage()};toast('Vehicle removed.',true)}};
 function editCar(c){const x=c||{name:'',type:'car',tank:40,brand:'',grade:'g91',prod:'',budget:5000};
   const prodOpts=b=>b?PR[b].map(([pn,g])=>`<option value="p:${esc(pn)}">${esc(pn)} (${FUELS.find(f=>f.id===g).n})</option>`).join(''):FUELS.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
-  $('carEdit').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>${c?'Edit vehicle':'Add vehicle'}</h2></div><form class="pb" id="cf" novalidate>
+  $('carEdit').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>${c?'Edit Vehicle':'Add Vehicle'}</h2></div><form class="pb" id="cf" novalidate>
   <label class="fld" for="cName"><span class="sec">Name</span><input id="cName" value="${esc(x.name)}" placeholder="e.g. Work van"></label>
   <div class="row2"><label class="fld" for="cType"><span class="sec">Type</span><select id="cType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===x.type?'selected':''}>${v[0]}</option>`).join('')}</select></label>
   <label class="fld" for="cTank"><span class="sec">Tank (L)</span><input id="cTank" type="number" inputmode="decimal" min="1" max="200" value="${x.tank}"></label></div>
@@ -958,7 +958,7 @@ function editCar(c){const x=c||{name:'',type:'car',tank:40,brand:'',grade:'g91',
     if(!c)saved.cars.push(o);saved.car=o.id;persist();applyCar(o);$('carEdit').classList.remove('on');renderAll();toast(c?'Vehicle updated.':'Vehicle added.');if(onbNext){const f=onbNext;onbNext=null;f()}else garage()}}
 $('carEdit').onclick=e=>{if(e.target.closest('[data-close]')){$('carEdit').classList.remove('on');if(onbNext){const f=onbNext;onbNext=null;f()}}};
 function logFill(id){const c=curCar();if(!c){toast('Add a vehicle first.');editCar(null);return}const s=ST.find(x=>x.id===id),p=best(s,fuel);
-  $('fillPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div><h2>Fill up</h2><div class="meta">${esc(c.name)} at ${esc(SN(s))}</div></div></div><form class="pb gpb" id="ff" novalidate>
+  $('fillPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div><h2>Fill Up</h2><div class="meta">${esc(c.name)} at ${esc(SN(s))}</div></div></div><form class="pb gpb" id="ff" novalidate>
   <div class="row2"><label class="fld" for="fL"><span class="sec">Liters</span><input id="fL" type="number" inputmode="decimal" step="0.1" value="${c.tank}"></label>
   <label class="fld" for="fV"><span class="sec">Price per liter</span><input id="fV" type="number" inputmode="decimal" step="0.01" value="${p.v.toFixed(2)}"></label></div>
   <div class="hero2"><div><span class="hk">Total</span><b class="hb" id="fBig"></b><span class="hk" id="fTot"></span></div></div><div class="err" id="fErr"></div><button class="btn" type="submit">Save</button></form>`;
@@ -968,14 +968,15 @@ function logFill(id){const c=curCar();if(!c){toast('Add a vehicle first.');editC
 $('fillPane').onclick=e=>{if(e.target.closest('[data-close]'))$('fillPane').classList.remove('on')};
 function totalHTML(){let ms=0,mspent=0,al=0,cnt=0;const rows=saved.cars.map(c=>{const mf=monthFills(c),sv=mf.reduce((a,f)=>a+(f.avg-f.v)*f.l,0);ms+=sv;mspent+=mf.reduce((a,f)=>a+f.l*f.v,0);const all=c.fills.reduce((a,f)=>a+(f.avg-f.v)*f.l,0);al+=all;cnt+=c.fills.length;return{c,sv}});const mx=Math.max(1,...rows.map(r=>Math.abs(r.sv)));
   return`<div class="hero2"><div class="htop"><span class="hv">Total savings · all vehicles</span></div><div><span class="hk">Saved this month</span><b class="hb">${peso(ms)}</b><span class="hk">compared with the local average price</span></div><div class="hfoot">${peso(al)} saved all time · ${peso(mspent)} spent this month</div></div>
-  ${rows.length?`<section class="gsec"><h2 class="sec">By vehicle</h2><div class="vbars">${rows.map(r=>`<div class="vb"><span>${esc(r.c.name)}</span><div class="bud"><i style="width:${Math.max(0,r.sv)/mx*100}%"></i></div><span class="meta">${peso(r.sv)}</span></div>`).join('')}</div><span class="meta">${cnt} fill-up${cnt===1?'':'s'} logged.</span></section>`:''}`}
+  ${rows.length?`<section class="gsec"><h2 class="sec">By Vehicle</h2><div class="vbars">${rows.map(r=>`<div class="vb"><span>${esc(r.c.name)}</span><div class="bud"><i style="width:${Math.max(0,r.sv)/mx*100}%"></i></div><span class="meta">${peso(r.sv)}</span></div>`).join('')}</div><span class="meta">${cnt} fill-up${cnt===1?'':'s'} logged.</span></section>`:''}`}
 function badges(){const L=saved.log,photo=Object.values(saved.r).some(o=>Object.values(o).some(x=>x.photo)),byCity={};L.forEach(r=>{const s=ST.find(x=>x.id===r.s);if(s)byCity[s.c]=(byCity[s.c]||0)+1});const top=Object.entries(byCity).sort((a,b)=>b[1]-a[1])[0],al=saved.cars.reduce((a,c)=>a+c.fills.reduce((x,f)=>x+(f.avg-f.v)*f.l,0),0);
-  return[{ic:'star',n:'First report',ok:L.length>=1,d:'You helped the first driver.',prog:'Report one price'},
-  {ic:'camera',n:'Photo proof',ok:photo,d:'Reported with a price board photo.',prog:'Add a photo to a report'},
-  {ic:'award',n:'Trusted reporter',ok:L.length>=10,d:'10 prices reported.',prog:`${Math.min(L.length,10)} of 10 reports`},
-  {ic:'home',n:'Local hero',ok:!!top&&top[1]>=5,d:top?'Top reporter in '+top[0]+'.':'',prog:`${top?top[1]:0} of 5 reports in one city`},
-  {ic:'peso',n:'Smart saver',ok:al>=500,d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`}]}
+  return[{ic:'star',n:'First Report',ok:L.length>=1,d:'You helped the first driver.',prog:'Report one price'},
+  {ic:'camera',n:'Photo Proof',ok:photo,d:'Reported with a price board photo.',prog:'Add a photo to a report'},
+  {ic:'award',n:'Trusted Reporter',ok:L.length>=10,d:'10 prices reported.',prog:`${Math.min(L.length,10)} of 10 reports`},
+  {ic:'home',n:'Local Hero',ok:!!top&&top[1]>=5,d:top?'Top reporter in '+top[0]+'.':'',prog:`${top?top[1]:0} of 5 reports in one city`},
+  {ic:'peso',n:'Smart Saver',ok:al>=500,d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`}]}
 let onbNext=null,onbAfter=null;
+function TC(t){const TC_S=new Set(['a','an','the','and','but','or','for','nor','on','at','to','by','in','of','per','vs','via']);const w=String(t).split(' ');return w.map((x,i)=>{const l=x.toLowerCase();if(i&&i<w.length-1&&TC_S.has(l))return l;return /^[a-z]/.test(x)?x.split('-').map(y=>y.charAt(0).toUpperCase()+y.slice(1)).join('-'):x}).join(' ')}
 const TIPS=[['<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>','Pick today\'s vehicle','Tap your vehicle at the top. We set its station and gas for you.'],
  ['▼','Find the best price','Navy pins are below the NCR average. Orange pins are above it. Swipe up for the cheapest picks near you.'],
  ['₱','Fill up and save','After you gas up, open the station and tap Fill up. Enter the liters (the price is filled in for you). We compare it with the NCR average to show what you saved.'],
@@ -986,7 +987,7 @@ function onboard(step,after){if(after!==undefined)onbAfter=after;const o=$('onb'
   <p style="margin:0">Add the vehicle you drive. We'll show the right gas and track your savings.</p>
   <button class="btn" data-oadd>Add my vehicle</button><button class="btn alt" data-osample>Try sample vehicles</button><button class="link" data-oskip>Skip for now</button></div>`}
   else{const t=TIPS[step-1],last=step===TIPS.length;o.innerHTML=`<div class="pb onb"><div class="dots">${TIPS.map((_,i)=>`<i class="${i===step-1?'on':''}"></i>`).join('')}</div>
-  <div class="hero"><div class="tipic" aria-hidden="true">${t[0]==='STAR'?ico('star',36):t[0]}</div><span class="meta">How it works · ${step} of ${TIPS.length}</span><h2>${esc(t[1])}</h2><p>${esc(t[2])}</p></div>
+  <div class="hero"><div class="tipic" aria-hidden="true">${t[0]==='STAR'?ico('star',36):t[0]}</div><span class="meta">How it works · ${step} of ${TIPS.length}</span><h2>${esc(TC(t[1]))}</h2><p>${esc(t[2])}</p></div>
   <button class="btn" data-onext="${step}">${last?'Start saving':'Next'}</button>${last?'':'<button class="link" data-odone>Skip</button>'}</div>`}
   o.classList.add('on')}
 function onbDone(){$('onb').classList.remove('on');saved.onb=1;persist();renderAll();toast('You\'re all set. Drive safe!');const f=onbAfter;onbAfter=null;if(f)f()}
@@ -999,7 +1000,7 @@ $('onb').onclick=e=>{const t=e.target;
 const favs=()=>saved.user?(saved.favs||[]):[];
 function toggleFav(id,stay){saved.favs=saved.favs||[];const on=saved.favs.includes(id);saved.favs=on?saved.favs.filter(x=>x!==id):[...saved.favs,id];persist();renderAll();if(!stay)open(id);toast(on?'Removed from favorites.':'Saved to favorites.')}
 function favBox(){const b=$('favBox');if(!saved.user){b.innerHTML='';return}const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filter(Boolean);
-  b.innerHTML=`<div style="display:grid;gap:8px"><h2 class="sec">Favorite stations</h2>${f.length?`<div class="favs">${f.map(s=>{const p=best(s,fuel),d=p.v-A.avg;return`<button class="favc" data-open="${s.id}">${brandMark(s)}<span class="fn">${esc(SN(s))}</span><span class="fp">${p.est?'~':''}${p.v.toFixed(2)}</span><span class="meta">${d<=0?ARR.dn+' '+Math.abs(d).toFixed(2)+' below avg':ARR.up+' '+d.toFixed(2)+' above avg'}</span></button>`}).join('')}</div>`:'<p class="meta" style="margin:0">Tap the star on any station to keep it here.</p>'}</div>`}
+  b.innerHTML=`<div style="display:grid;gap:8px"><h2 class="sec">Favorite Stations</h2>${f.length?`<div class="favs">${f.map(s=>{const p=best(s,fuel),d=p.v-A.avg;return`<button class="favc" data-open="${s.id}">${brandMark(s)}<span class="fn">${esc(SN(s))}</span><span class="fp">${p.est?'~':''}${p.v.toFixed(2)}</span><span class="meta">${d<=0?ARR.dn+' '+Math.abs(d).toFixed(2)+' below avg':ARR.up+' '+d.toFixed(2)+' above avg'}</span></button>`}).join('')}</div>`:'<p class="meta" style="margin:0">Tap the star on any station to keep it here.</p>'}</div>`}
 $('favBox').onclick=e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)};
 const isDark=()=>document.documentElement.dataset.mode==='dark';
 function setMode(d){if(d)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;try{localStorage.setItem('tankful.mode',d?'dark':'light')}catch(e){}const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#0B1220':'#1B355A';document.querySelectorAll('.tgl[data-go=dark]').forEach(b=>b.setAttribute('aria-checked',d))}
@@ -1032,7 +1033,7 @@ $('setPane').onclick=e=>{if(e.target.closest('[data-close]'))$('setPane').classL
   new MutationObserver(()=>setTimeout(sync,0)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
   addEventListener('popstate',()=>{if(skip){skip=false;return}pushed=false;const t=top();if(!t)return;if(t==='menu')closeMenu();else{$(t).querySelector('[data-close]')?.click()||$(t).classList.remove('on')}setTimeout(sync,0)})})();
 function openFavs(){const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filter(Boolean).map(s=>({s,p:best(s,fuel),k:km(you,s)})).sort((a,b)=>a.p.v-b.p.v);const gname=prod||FUELS.find(x=>x.id===fuel).n;
-  $('favPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Favorite stations</h2></div><div class="pb gpb">
+  $('favPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Favorite Stations</h2></div><div class="pb gpb">
   ${f.length?`<div class="meta">${esc(gname)} prices, cheapest first. ${esc(AVN().replace(/^./,c=>c.toUpperCase()))} average ${peso(A.avg)}.</div><ul class="flist">${f.map(({s,p,k},i)=>{const d=p.v-A.avg;return`<li><button class="fopen" data-open="${s.id}">${brandMark(s)}<span class="fi"><span class="fs">${esc(SN(s))}</span><span class="meta">${esc(s.c)} · ${k.toFixed(1)} km${i===0&&f.length>1?' · cheapest of your favorites':''}</span></span><span class="frt"><b class="fpv">${p.est?'~':''}${p.v.toFixed(2)}</b><span class="sv ${d<=0?'g':'b'}">${d<=0?'▼ '+Math.abs(d).toFixed(2)+' below':'▲ '+d.toFixed(2)+' above'}</span></span></button>
   <div class="facts"><a class="btn alt" href="${goURL(s)}" target="_blank" rel="noopener">Directions</a><button class="btn alt" data-unfav="${s.id}">Remove</button></div></li>`}).join('')}</ul>`:
   `<div class="empty"><div class="tipic" style="margin:0 auto">${ico('star',36)}</div><p>No favorites yet.</p><p class="meta">Tap the star on any station, in the list or on its page. Your favorites show here with today's prices.</p><button class="btn" data-close>Browse the map</button></div>`}</div>`;$('favPane').classList.add('on')}
@@ -1052,7 +1053,7 @@ function startAdd(){adding=true;setting=false;setSheet('peek');$('hint').textCon
 function nearCity(la,ln){return[...PLACE].sort((a,z)=>km({la,ln},{la:a[1],ln:a[2]})-km({la,ln},{la:z[1],ln:z[2]}))[0][0]}
 function mkStation(a){const f0=osmToST([{type:'user',id:a.id,lat:a.la,lon:a.ln,tags:{amenity:'fuel',brand:a.b,name:a.b+' '+a.n,'addr:city':a.c}}])[0];if(!f0)return null;f0.id=a.id;f0.user=1;f0.osm=1;return f0}
 function addSaved(){for(const a of(saved.added||[]))if(!ST.find(x=>x.id===a.id)){const st=mkStation(a);if(st)ST.push(st)}if(!CLIST.length||ST.some(x=>!CLIST.includes(x.c))){CLIST.length=0;CLIST.push(...new Set(ST.map(x=>x.c)));CLIST.sort()}}
-function addForm(la,ln){const c=nearCity(la,ln);$('setPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Add a station</h2></div><div class="pb gpb">
+function addForm(la,ln){const c=nearCity(la,ln);$('setPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Add a Station</h2></div><div class="pb gpb">
   <section class="gsec"><h2 class="sec">Station</h2>
   <label class="fld" for="aBrand"><span class="meta">Brand</span><select id="aBrand">${Object.keys(BR).map(b=>`<option>${esc(b)}</option>`).join('')}</select></label>
   <label class="fld" for="aName"><span class="meta">Street or landmark</span><input id="aName" placeholder="e.g. Lopez Ave, BF Homes" autocomplete="off"></label>
@@ -1141,7 +1142,7 @@ $('locAsk').onclick=e=>{const b=$('locAsk');if(e.target.closest('[data-locno]'))
  dk.onclick=e=>{if(!e.target.closest('[data-dk]'))return;const t=dk.querySelector('.dtip');if(t)t.remove();try{localStorage.setItem('tankful.dtip',9)}catch(_){}quickReport()};
  setTimeout(()=>{if(m){m.on('movestart',()=>dk.classList.add('moving'));m.on('moveend',()=>dk.classList.remove('moving'))}},0)}
 function quickReport(){const near=visible().map(s=>({s,d:km(you,s)})).sort((a,b)=>a.d-b.d);if(near.length&&near[0].d<.15){open(near[0].s.id);report(near[0].s.id);return}
-  const P=$('signPane');P.innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Which station?</h2></div><div class="pb"><p class="meta" style="margin:0">Pick the station whose price board you see.</p><div class="pickl">${near.slice(0,8).map(x=>`<button class="pick" data-pick="${x.s.id}">${brandMark(x.s)}<span>${esc(SN(x.s))}<small>${esc(LOC(x.s))}</small></span><span class="meta">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1)+' km'}</span></button>`).join('')||'<p>No stations found here yet.</p>'}</div></div>`;
+  const P=$('signPane');P.innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Which Station?</h2></div><div class="pb"><p class="meta" style="margin:0">Pick the station whose price board you see.</p><div class="pickl">${near.slice(0,8).map(x=>`<button class="pick" data-pick="${x.s.id}">${brandMark(x.s)}<span>${esc(SN(x.s))}<small>${esc(LOC(x.s))}</small></span><span class="meta">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1)+' km'}</span></button>`).join('')||'<p>No stations found here yet.</p>'}</div></div>`;
   P.classList.add('on');P.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{P.classList.remove('on');open(b.dataset.pick);report(b.dataset.pick)})}$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};applyCar(curCar());let firstLoad=setTimeout(()=>{firstLoad=null;loadOSM()},5000);setSheet('peek');if(!/claude|frame/.test(location.hostname)){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);CLIST.length=0}addSaved();initMap();renderAll();deepLink();cloudInit();
 }
 
