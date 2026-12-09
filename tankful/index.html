@@ -477,6 +477,17 @@ html[data-mode=dark] .toast{background:#F3F5F7;color:#0F1B2D}
 .ptr svg{transition:transform .1s}.ptr.ready{color:#fff;background:var(--act)}.ptr.go svg{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 header{touch-action:pan-x}
+
+/* Dec 10: icon-only Snap button, smaller zoom, more breathing room above the sheet */
+.dh{width:64px;height:64px;padding:0!important;border-radius:50%;justify-content:center;gap:0;border:3px solid #fff}
+.dock{bottom:calc(var(--sh,96px) + 20px)!important}
+.leaflet-bottom.leaflet-left{bottom:min(calc(var(--sh,96px) + 8px),calc(100% - 170px))!important}
+.leaflet-control-zoom{border:0!important;border-radius:14px!important;overflow:hidden;box-shadow:0 2px 8px rgba(15,27,45,.18)!important;margin-left:12px!important}
+.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;font-size:18px!important;background:var(--panel)!important;color:var(--nt)!important;border-color:var(--card-bd)!important}
+#locBtn{bottom:min(calc(var(--sh,96px) + 28px),calc(100% - 128px))!important;width:44px;height:44px}
+.dtip{margin-bottom:10px}
+.grab{padding:14px 0 8px!important}
+.dtip{background:#0F1B2D!important;color:#fff!important}html[data-mode=dark] .dtip{background:#F3F5F7!important;color:#0F1B2D!important}
 </style>
 </head>
 <body>
@@ -670,7 +681,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 10, 7:25 AM';
+const APP_NAME='TankFul',BUILD='Dec 10, 7:35 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1125,7 +1136,7 @@ function goHome(){closeMenu();document.querySelectorAll('.pane.on').forEach(x=>x
 $('homeBtn').onclick=goHome;$('navBtn').onclick=openMenu;
 $('locAsk').onclick=e=>{const b=$('locAsk');if(e.target.closest('[data-locno]')){b.classList.remove('on');b.dataset.done=1}else if(e.target.closest('[data-locyes]')){b.classList.remove('on');b.dataset.done=1;quietLoc=false;findMe()}};
 {const dk=$('dock');let tipN=0;try{tipN=+localStorage.getItem('tankful.dtip')||0}catch(e){}
- dk.innerHTML=`${tipN<3?'<div class="dtip">Snap the price board, we read it for you</div>':''}<button class="dh" data-dk="rep">${ico('camera',20,2.2)}<span>Snap a price</span></button>`;
+ dk.innerHTML=`${tipN<3?'<div class="dtip">Snap the price board, we read it for you</div>':''}<button class="dh" data-dk="rep" aria-label="Snap a price" title="Snap a price">${ico('camera',28,2.2)}</button>`;
  if(tipN<3){try{localStorage.setItem('tankful.dtip',tipN+1)}catch(e){}setTimeout(()=>{const t=dk.querySelector('.dtip');if(t)t.remove()},6000)}
  dk.onclick=e=>{if(!e.target.closest('[data-dk]'))return;const t=dk.querySelector('.dtip');if(t)t.remove();try{localStorage.setItem('tankful.dtip',9)}catch(_){}quickReport()};
  setTimeout(()=>{if(m){m.on('movestart',()=>dk.classList.add('moving'));m.on('moveend',()=>dk.classList.remove('moving'))}},0)}
