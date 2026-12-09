@@ -384,7 +384,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .rrow.on .rchk{background:#1B355A;border-color:#1B355A}
 .rn{display:grid;min-width:0}.rn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rn small{color:var(--mute);font-size:13px}
 .rstep{display:flex;align-items:center;gap:6px}.rstep b{font-weight:500;font-size:20px;font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
-.rstep button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#e8edf5;color:#1B355A;font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.rstep button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#e8edf5;color:#1B355A;font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
 #rSend:disabled{opacity:.5}
 .atst{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 124px);z-index:2500;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:0 8px 24px rgba(15,27,45,.22);padding:12px;display:none;grid-template-columns:40px 1fr auto 36px;gap:10px;align-items:center}
 .atst.on{display:grid}.flagrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-top:8px}.lnk{background:none;border:0;color:#1B355A;text-decoration:underline;font:inherit;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important}@media(min-width:760px){.atst{right:auto;width:440px}}@media(max-width:360px){.atst{grid-template-columns:1fr auto 36px}.atst>.mark{display:none}}.atst b{font-weight:500;display:block;line-height:1.25}.atst small{color:var(--mute);font-size:13px}.atst .btn{min-height:44px;height:44px;padding:0 16px}
@@ -594,7 +594,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 10, 1:20 AM';
+const APP_NAME='TankFul',BUILD='Dec 10, 1:30 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1055,6 +1055,15 @@ function quickReport(){const near=visible().map(s=>({s,d:km(you,s)})).sort((a,b)
   const P=$('signPane');P.innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Which station?</h2></div><div class="pb"><p class="meta" style="margin:0">Pick the station whose price board you see.</p><div class="pickl">${near.slice(0,8).map(x=>`<button class="pick" data-pick="${x.s.id}">${brandMark(x.s)}<span>${esc(SN(x.s))}<small>${esc(LOC(x.s))}</small></span><span class="meta">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1)+' km'}</span></button>`).join('')||'<p>No stations found here yet.</p>'}</div></div>`;
   P.classList.add('on');P.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{P.classList.remove('on');open(b.dataset.pick);report(b.dataset.pick)})}$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};applyCar(curCar());let firstLoad=setTimeout(()=>{firstLoad=null;loadOSM()},5000);setSheet('peek');if(!/claude|frame/.test(location.hostname)){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);CLIST.length=0}addSaved();initMap();renderAll();deepLink();cloudInit();
 }
+
+/* hold to repeat on every -/+ stepper */
+(()=>{let t=null,n=0;const stop=()=>{clearTimeout(t);t=null};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.rstep button');if(!b||b.disabled)return;stop();n=0;
+  const pane=b.closest('.pane')||document,sel='.rstep button'+[...b.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  const tick=()=>{const x=pane.querySelector(sel);if(!x||x.disabled){stop();return}x.click();n++;t=setTimeout(tick,n<8?140:n<25?70:35)};
+  t=setTimeout(tick,420)});
+['pointerup','pointercancel','pointerleave'].forEach(v=>addEventListener(v,stop,true));addEventListener('blur',e=>{if(e.target===window)stop()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.rstep button'))e.preventDefault()})})();
 </script>
 </body>
 </html>
