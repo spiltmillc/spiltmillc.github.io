@@ -1005,7 +1005,7 @@ function runNext(){const n=osmNext;osmNext=null;if(n)loadOSM(n[0],n[1],n[2])}
 /* cloud: Firebase sign-in + sync (on when FBCFG is filled in and the page is hosted) */
 let cloudP=null;function cloudInit(){return cloudP=cloudP||cloudInit0()}async function cloudInit0(){if(!FBCFG||/claude|frame/.test(location.hostname))return;try{const B='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
   const[A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(B+m+'.js')));const app=A.initializeApp(FBCFG);
-  if(location.hostname==="spiltmillc.github.io"){try{const AC=await import(B+'app-check.js');AC.initializeAppCheck(app,{provider:new AC.ReCaptchaV3Provider('6LeTlUMuAAAAAHFVaqYrWtCBNCj63nA3XZe9Cm4l'),isTokenAutoRefreshEnabled:true})}catch(e){console.warn(e)}}
+  if(location.hostname==="spiltmillc.github.io"){try{const AC=await import(B+'app-check.js');AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider('6LeTlUMuAAAAAHFVaqYrWtCBNCj63nA3XZe9Cm4l'),isTokenAutoRefreshEnabled:true})}catch(e){console.warn(e)}}
   fb={U,F,auth:U.getAuth(app),db:F.getFirestore(app)};U.onAuthStateChanged(fb.auth,onUser);U.getRedirectResult(fb.auth).catch(e=>{console.warn(e);toast('Sign in didn\'t work. Please try again.')});pullReports();renderAll()}catch(e){fb=null;console.warn('cloud off',e)}}
 async function googleIn(){const er=$('sErr'),bt=$('signPane').querySelector('[data-google]');if(er)er.textContent='';if(bt){bt.disabled=true;bt.textContent='Opening Google…'}
   const p=new fb.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
