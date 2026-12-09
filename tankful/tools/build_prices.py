@@ -57,6 +57,8 @@ def doe_update(data):
     for day in tuesdays():
         if data.get("week", "") >= day.isoformat():
             print("DOE: already have week", data.get("week"))
+            if os.environ.get("CHECK_FALLBACK"):
+                print("fallback check:", parse_fallback_url())
             return False
         for u in URLS:
             url = u.format(d=day.strftime("%m%d%Y"))
@@ -80,7 +82,69 @@ def doe_update(data):
             print("DOE: week", day, fuels)
             return True
     print("DOE: no newer report found")
-    return False
+    return fallback_update(data)
+
+
+FALLBACK_URL = "https://www.fuelprice.ph/fuel-price/ncr"
+MONTHS = "January February March April May June July August September October November December".split()
+
+
+def page_text(html):
+    html = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)
+    html = re.sub(r"(?i)</(tr|p|div|li|h\d|a)>|<br\s*/?>", "\n", html)
+    html = re.sub(r"(?i)</t[dh]>", " | ", html)
+    t = re.sub(r"<[^>]+>", " ", html)
+    for a, b in (("&#8369;", "₱"), ("&ndash;", "–"), ("&#8211;", "–"), ("&nbsp;", " "), ("&amp;", "&")):
+        t = t.replace(a, b)
+    return t
+
+
+def parse_fallback(html):
+    """NCR ranges from fuelprice.ph (built from DOE reports). Uses the brand table:
+    columns RON 91, RON 95, RON 97, RON 100, Diesel, Diesel Plus, Kerosene."""
+    t = page_text(html)
+    m = re.search(r"as of (" + "|".join(MONTHS) + r") (\d{1,2}), (20\d\d)", t)
+    if not m:
+        return None, None
+    day = dt.date(int(m.group(3)), MONTHS.index(m.group(1)) + 1, int(m.group(2)))
+    cols = {"g91": 0, "g95": 1, "g97": 2, "d": 4}
+    vals = {k: [] for k in cols}
+    cell = r"(\d{2,3}\.\d{2}|No data)"
+    for line in t.splitlines():
+        cells = re.findall(cell, line)
+        if len(cells) == 7:
+            for k, i in cols.items():
+                if cells[i] != "No data" and 30 < float(cells[i]) < 250:
+                    vals[k].append(float(cells[i]))
+    if not all(len(v) >= 3 for v in vals.values()):
+        return day, None
+    return day, {k: {"lo": min(v), "hi": max(v), "rows": len(v)} for k, v in vals.items()}
+
+
+def parse_fallback_url():
+    req = urllib.request.Request(FALLBACK_URL, headers={"User-Agent": "Mozilla/5.0 (TankFul price job)"})
+    return parse_fallback(urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace"))
+
+
+def fallback_update(data):
+    try:
+        req = urllib.request.Request(FALLBACK_URL, headers={"User-Agent": "Mozilla/5.0 (TankFul price job)"})
+        html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    except Exception as e:
+        print("fallback: fetch failed", e)
+        return False
+    day, fuels = parse_fallback(html)
+    print("fallback:", day, fuels)
+    if not day or not fuels:
+        return False
+    tue = day - dt.timedelta(days=(day.weekday() - 1) % 7)
+    if data.get("week", "") >= tue.isoformat():
+        print("fallback: nothing newer than", data.get("week"))
+        return False
+    start = dt.datetime.combine(tue, dt.time(6), MANILA)
+    data.update({"t": int(start.timestamp()), "week": tue.isoformat(), "src": FALLBACK_URL + " (DOE NCR ranges)", "fuels": fuels})
+    print("fallback: week", tue)
+    return True
 
 
 def next_tuesday(today):
@@ -161,7 +225,9 @@ def main():
             data = {}
     a = doe_update(data)
     b = forecast_update(data)
-    if a or b:
+    if "--check" in sys.argv:
+        print("check only, nothing written")
+    elif a or b:
         json.dump(data, open(OUT, "w"), indent=1)
         print("Wrote", OUT)
 
