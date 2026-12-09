@@ -42,7 +42,7 @@
    COLOUR white ground, Night Navy for cheaper and actions, Sunset fill for pricier, Ink text
    TYPE Nunito 400 and 500, 800 only for the TankFul wordmark
    LAYOUT phone: slim header, map with two filter pills, pull-up list; wide: map left, list right */
-:root{--r-s:12px;--r-m:16px;--r-l:20px;color-scheme:light;--bg:#ffffff;--ink:#0F1B2D;--mute:#4A5563;--line:#e3e7ee;--panel:#ffffff;--blue:#1B355A;--navy:#1B355A;--blue2:#e8edf5;--yel:#F28A30;--coral:#F28A30;--land:#f3f1ec;--water:#c4d6ea;--road:#ffffff;--road2:#f6c79b;--grey:#7d8893;--nt:#1B355A;--bg2:#f6f8fb;--onS:#0F1B2D;--navy2:#24497a;--lagoon:#0B7A70;--sun:#FFC845}
+:root{--r-s:12px;--r-m:16px;--r-l:20px;color-scheme:light;--bg:#ffffff;--ink:#0F1B2D;--mute:#4A5563;--line:#e3e7ee;--panel:#ffffff;--blue:#1B355A;--navy:#1B355A;--blue2:#e8edf5;--yel:#F28A30;--coral:#F28A30;--land:#f3f1ec;--water:#c4d6ea;--road:#ffffff;--road2:#f6c79b;--grey:#7d8893;--nt:#1B355A;--bg2:#f6f8fb;--onS:#0F1B2D;--navy2:#24497a;--lagoon:#0B7A70;--sun:#FFC845;--act:#0B7A70;--act2:#0A5F58;--card-sh:0 1px 2px rgba(15,27,45,.06),0 6px 16px rgba(15,27,45,.07);--card-bd:#E6EAF0}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -402,8 +402,8 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .tipic svg{display:block}
 .favc .meta svg{width:10px;height:10px;display:inline-block;vertical-align:baseline}
 
-html[data-mode=dark]{color-scheme:dark;--bg:#070C15;--panel:#18253B;--bg2:#0D1626;--ink:#F2F5FA;--mute:#B9C5D6;--line:#3A4B68;--blue2:#253652;--nt:#DCE8FB;--navy:#3568AD;--navy2:#2A5592;--blue:#3568AD;--land:#1A2230;--water:#1E3550;--road:#3A4457;--road2:#6B4A2C}
-html[data-mode=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+html[data-mode=dark]{color-scheme:dark;--bg:#0F1216;--panel:#1B2028;--bg2:#0F1216;--ink:#F3F5F7;--mute:#B3BCC8;--line:#343C48;--blue2:#262D38;--nt:#7FDCCF;--navy:#2C4F80;--navy2:#23406A;--blue:#2C4F80;--land:#2A2F36;--water:#22384F;--road:#4A515C;--road2:#7A5A3A;--act:#0E8A7E;--act2:#0B6F66;--card-sh:none;--card-bd:#343C48}
+html[data-mode=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.2) contrast(.8) saturate(.5)}
 html[data-mode=dark] .leaflet-container{background:#1A2230}
 html[data-mode=dark] .pp.up{color:var(--onS)}
 html[data-mode=dark] .pp,html[data-mode=dark] .pp::after{border-color:#0B1220}
@@ -418,6 +418,51 @@ html[data-mode=dark] .leaflet-control-attribution a{color:var(--nt)}
 html[data-mode=dark] #homeBtn svg [stroke="#1B355A"]{stroke:#F28A30}html[data-mode=dark] #homeBtn svg [fill="#1B355A"]{fill:#F28A30}html[data-mode=dark] #homeBtn svg [fill="#F28A30"]{fill:#fff}
 .gnav[hidden]{display:none!important}
 html[data-mode=dark] .btn.alt{border-color:var(--nt)}html[data-mode=dark] .sheet,html[data-mode=dark] .pane{background:var(--bg2)}html[data-mode=dark] .filters,html[data-mode=dark] header{background:var(--panel)}
+
+/* ===== design v2 (Dec 10): Lagoon actions, Sunshine highlights, card refresh ===== */
+.btn{background:var(--act);border-color:var(--act);color:#fff}
+.btn.alt{background:transparent;border:1.5px solid var(--card-bd);color:var(--nt)}
+html[data-mode=dark] .btn.alt{border-color:#4A5462;color:var(--ink)}
+.btn[disabled]{opacity:.45}
+.me:not(.icon){background:var(--act)}
+.me.icon,.gnav{background:var(--blue2);color:var(--nt)}
+.pill.set select{background:var(--act);border-color:var(--act);color:#fff}
+.tog[aria-pressed=true] i,.tgl[aria-checked=true] .sw{background:var(--act)!important}
+.dh{background:var(--act)}
+.card,.gsec,.favc,.pick,.tile,.item,.vcard{border:1px solid var(--card-bd)!important;box-shadow:var(--card-sh);border-radius:var(--r-m)}
+.list .item{border-radius:var(--r-m);margin:0 0 10px}
+.nm,.card h3,.favc .fn,.pick b,.pick .pn,#detail .ph h2,.peek b{font-weight:700!important}
+.favc .fn{font-size:15px}
+.favc{position:relative}
+.favc::after{content:"";position:absolute;top:10px;right:10px;width:16px;height:16px;background:var(--sun);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z'/%3E%3C/svg%3E") center/contain no-repeat}
+#tueCard{background:linear-gradient(135deg,var(--act) 0%,var(--act2) 100%)!important;box-shadow:0 8px 20px rgba(11,122,112,.28)!important}
+#tueCard p,#tueCard .sample{color:#E3F5F2!important}
+#tueCard a{color:var(--sun)}
+.bt i.u{background:var(--sun)!important}
+.tile:nth-child(3){border:1.5px solid var(--sun)!important}
+.tile:nth-child(3) .k{color:var(--ink)}
+.fav.on svg,.fav.on{color:#E0A800}
+html[data-mode=dark] .fav.on,html[data-mode=dark] .fav.on svg{color:var(--sun)}
+.sec{color:var(--nt);letter-spacing:.06em}
+html[data-mode=dark] .hero2{box-shadow:none}
+html[data-mode=dark] .tile:first-child{box-shadow:none}
+html[data-mode=dark] .filters,html[data-mode=dark] header,html[data-mode=dark] .top{background:#161A20!important;border-color:var(--line)!important}
+html[data-mode=dark] .pill select{background:#232933;border-color:#3E4754;color:var(--ink);box-shadow:none}
+html[data-mode=dark] .pill::after{border-color:var(--ink)}
+html[data-mode=dark] .legend{background:rgba(27,32,40,.92);color:var(--ink)}
+html[data-mode=dark] .leaflet-bar a{background:#232933;color:var(--ink);border-color:#3E4754}
+html[data-mode=dark] .pp.dn{background:#1B2028;color:#F3F5F7;border-color:#9FB4D6}
+html[data-mode=dark] .pp.dn::after{border-color:#9FB4D6}
+html[data-mode=dark] .pp.dn.cheap{background:#2C4F80;color:#fff;border-color:#fff}
+html[data-mode=dark] .pp.dn.cheap::after{border-color:#fff}
+html[data-mode=dark] .board{border-color:#4A5462}
+html[data-mode=dark] .sheet{background:#161A20}
+html[data-mode=dark] .peek{background:#161A20}
+html[data-mode=dark] .sbody{background:var(--bg)}
+html[data-mode=dark] .meta{color:var(--mute)}
+.snap{border-color:var(--act)!important}.snapi{background:var(--act)!important}
+#tueCard a{color:#fff!important;text-decoration:underline}
+.mx:focus,.back:focus{outline:none}.mx:focus-visible,.back:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -611,7 +656,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 10, 7:00 AM';
+const APP_NAME='TankFul',BUILD='Dec 10, 7:30 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
