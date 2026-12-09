@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /__/
+Disallow: /tankful/tools/
+
+Sitemap: https://spiltmillc.github.io/tankful/sitemap.xml
