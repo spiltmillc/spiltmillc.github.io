@@ -238,10 +238,12 @@ header .logo span{white-space:nowrap}
 .pane{background:#f6f8fb}.ph{background:#fff}
 .sbody{background:#f6f8fb}.ins{border-bottom:0}
 /* best day card */
+.locask{position:absolute;left:12px;right:12px;top:calc(var(--fbh,58px) + 44px);z-index:1004;display:none;grid-template-columns:1fr auto 36px;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:0 8px 24px rgba(15,27,45,.2);padding:12px}
+.locask.on{display:grid}.locask b{display:block;font-weight:700;color:var(--navy)}.locask small{color:var(--mute);font-size:13px}.locask .btn{min-height:44px;padding:0 16px;font-size:15px}.locask .atx{display:grid;place-items:center;width:36px;height:36px;border:0;background:#eef2f7;border-radius:50%;font-size:20px;color:var(--navy);cursor:pointer}
+@media(min-width:760px){.locask{right:auto;width:460px}}
 .dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sh,96px) + 10px);z-index:1003;display:flex;flex-direction:column;align-items:center}
-.dh{display:flex;align-items:center;justify-content:center;gap:8px;min-width:96px;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(15,27,45,.14);color:var(--navy);cursor:pointer;touch-action:none;transition:opacity .2s}
-.dh i{display:block;width:34px;height:4px;border-radius:4px;background:var(--navy);opacity:.55}
-.dh svg{opacity:.8}
+.dh{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;box-shadow:0 3px 12px rgba(15,27,45,.18);color:var(--navy);font:500 14px/1 Nunito,system-ui,sans-serif;cursor:pointer;touch-action:none;transition:opacity .2s}
+.dh .chev{opacity:.6}
 .dock.moving .dh{opacity:.35}
 .db{display:none;align-items:center;gap:4px;padding:5px 6px;border-radius:999px;background:rgba(255,255,255,.97);box-shadow:0 8px 24px rgba(15,27,45,.22);border:1px solid var(--line)}
 .dock.open .dh{display:none}.dock.open .db{display:flex;animation:dkin .18s ease-out}
@@ -419,6 +421,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
     </div>
     <div class="legend" aria-hidden="true"><span class="ld"><svg viewBox="0 0 12 12"><path d="M6 10 1.5 4.5h9z" fill="currentColor"/></svg>Cheaper</span><span class="lu"><svg viewBox="0 0 12 12"><path d="M6 2 1.5 7.5h9z" fill="currentColor"/></svg>Pricier</span><span>~ Estimate</span></div>
     <nav class="dock" id="dock" aria-label="Quick actions"></nav>
+    <div class="locask" id="locAsk" role="dialog" aria-label="Use your location"><div><b>Show stations near you</b><small></small></div><button class="btn" data-locyes>Use my location</button><button class="atx" data-locno aria-label="Not now"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="hint" id="hint">Tap the map where you are</div>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
@@ -591,7 +594,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 9, 9:50 PM';
+const APP_NAME='TankFul',BUILD='Dec 10, 1:10 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -604,7 +607,7 @@ const LOGO={};/* brand logo files go in logos/<slug>.png; initials show until a 
 Object.keys(BR).filter(b=>b!=='Other').forEach(b=>{const u='logos/'+b.toLowerCase().replace(/\s+/g,'-')+'.png',im=new Image();im.onload=()=>{LOGO[b]=u;renderAll()};im.src=u});
 const goURL=s=>{if(!s.osm)return'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.b+' gas station '+s.n+', '+s.c+', Metro Manila');const ll=s.la.toFixed(6)+','+s.ln.toFixed(6);return /Android/i.test(navigator.userAgent)?'geo:'+ll+'?q='+ll+'('+encodeURIComponent(SN(s))+')':'https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=driving'};const LOC=s=>{const r=s.addr?(s.addr.startsWith(s.n)?s.addr.slice(s.n.length).replace(/^,\s*/,''):s.addr):'';return[r,s.c].filter(Boolean).join(', ')};const SN=s=>s.b==='Other'?s.n:s.b+' '+s.n;const brandMark=s=>s.b==='Other'?`<span class="mark" style="background:#4A5563;color:#fff">${ico('fuel',18)}</span>`:LOGO[s.b]?`<span class="mark logo"><img src="${LOGO[s.b]}" alt="${esc(s.b)}"></span>`:`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
 let brand='',prod='';
-let city=saved.city||'near';const RAD=15,CLIST=[...new Set(ST.map(s=>s.c))].sort();const AN=()=>city==='near'?'your area':city==='all'?'all areas':city;const AVN=()=>city==='near'?'local':AN();const ANin=()=>city==='near'?'near you':'in '+AN();const inA=s=>city==='near'?km(you,s)<=RAD:city==='all'||s.c===city;
+let city=saved.city||'near';const RAD=6,CLIST=[...new Set(ST.map(s=>s.c))].sort();const AN=()=>city==='near'?'your area':city==='all'?'all areas':city;const AVN=()=>city==='near'?'local':AN();const ANin=()=>city==='near'?'near you':'in '+AN();const inA=s=>city==='near'?km(you,s)<=RAD:city==='all'||s.c===city;
 const area=()=>{const ps=ST.filter(inA).map(s=>best(s,fuel)).filter(Boolean).map(p=>p.v).sort((a,b)=>a-b);return{avg:ps.reduce((a,b)=>a+b,0)/ps.length,cut:ps[Math.floor(ps.length*.2)]}};
 const visible=()=>{const t=q.trim().toLowerCase();return ST.filter(s=>best(s,fuel)&&!(saved.hide&&saved.hide[s.id])&&(!brand||s.b===brand)&&inA(s)&&(!t||(s.b+' '+s.n+' '+s.c+' '+PR[s.b].map(x=>x[0]).join(' ')).toLowerCase().includes(t)))};
 /* filters */
@@ -646,13 +649,16 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();let mvT=0,pinT=0;m.on('moveend',()=>{clearTimeout(pinT);pinT=setTimeout(drawPins,150);clearTimeout(mvT);mvT=setTimeout(()=>{if(m.getZoom()>=11){const c=m.getCenter();loadOSM(c.lat,c.lng,true)}},700)});
   m.on('click',e=>{if(adding){adding=false;wrap.classList.remove('setting');$('hint').textContent='Tap the map where you are';addForm(e.latlng.lat,e.latlng.lng);return}if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
-  m.on('locationfound',e=>{locating=false;if(firstLoad){clearTimeout(firstLoad);firstLoad=null}setTimeout(()=>{watchMe();atStation()},500);you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
-  m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
-  if(!/claude|frame/.test(location.hostname)){quietLoc=true;findMe()}
+  m.on('locationfound',e=>{locating=false;if(firstLoad){clearTimeout(firstLoad);firstLoad=null}setTimeout(()=>{watchMe();atStation()},500);$('locAsk').classList.remove('on');you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
+  m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;locAsk(e&&e.code===1);return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
+  if(!/claude|frame/.test(location.hostname)){quietLoc=true;findMe();locAsk(false)}
   new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
   drawPins()}
 let locating=false,quietLoc=false;
-function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');try{m.locate({setView:false,timeout:15000,maximumAge:60000,enableHighAccuracy:false})}catch(e){locating=false;setting=true;wrap.classList.add('setting')}}
+function locAsk(denied){const b=$('locAsk');if(!b)return;const show=d=>{b.querySelector('small').textContent=d?'Location is off for this site. Allow it in your browser settings, then tap below.':'See prices at the stations around you.';b.classList.add('on')};
+  if(denied){show(true);return}setTimeout(()=>{if(!gpsOn&&you&&!locating&&!b.dataset.done)show(false)},9000);
+  try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='denied')show(true);r.onchange=()=>{if(r.state==='granted'){b.classList.remove('on');quietLoc=true;findMe()}}}).catch(()=>{})}catch(e){}}
+function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');try{m.locate({setView:false,timeout:12000,maximumAge:60000,enableHighAccuracy:true})}catch(e){locating=false;setting=true;wrap.classList.add('setting')}}
 $('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
@@ -1037,9 +1043,10 @@ $('appName').textContent=APP_NAME;
 new MutationObserver(()=>{if($('atst').classList.contains('on')&&document.querySelector('.pane.on'))$('atst').classList.remove('on')}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 function goHome(){closeMenu();document.querySelectorAll('.pane.on').forEach(x=>x.classList.remove('on'));sel=null;setSheet('peek');drawPins();const l=$('list');if(l&&l.parentElement)l.parentElement.scrollTop=0;if(m&&you)m.setView([you.la,you.ln],Math.max(m.getZoom(),13))}
 $('homeBtn').onclick=goHome;
+$('locAsk').onclick=e=>{const b=$('locAsk');if(e.target.closest('[data-locno]')){b.classList.remove('on');b.dataset.done=1}else if(e.target.closest('[data-locyes]')){b.classList.remove('on');b.dataset.done=1;quietLoc=false;findMe()}};
 {const dk=$('dock');let dt=null;let tipN=0;try{tipN=+localStorage.getItem('tankful.dtip')||0}catch(e){}
  const close=()=>{dk.classList.remove('open');clearTimeout(dt)},openD=()=>{dk.classList.add('open');clearTimeout(dt);dt=setTimeout(close,5000);const t=dk.querySelector('.dtip');if(t)t.remove();try{localStorage.setItem('tankful.dtip',9)}catch(e){}};
- dk.innerHTML=`${tipN<3?'<div class="dtip">Tap here to report a price</div>':''}<button class="dh" data-dk="open" aria-label="Show quick actions: report, map, list" aria-expanded="false"><i></i>${ico('camera',16)}</button>
+ dk.innerHTML=`${tipN<3?'<div class="dtip">Tap here to report a price</div>':''}<button class="dh" data-dk="open" aria-label="Show quick actions: report, map, list" aria-expanded="false"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>${ico('camera',16)}<span>Report</span></button>
  <div class="db"><button class="dk" data-dk="home">${ico('map',20)}<span>Map</span></button><button class="dk rep" data-dk="rep">${ico('camera',18)}<span>Report</span></button><button class="dk" data-dk="list">${ico('fuel',20)}<span>List</span></button></div>`;
  if(tipN<3){try{localStorage.setItem('tankful.dtip',tipN+1)}catch(e){}setTimeout(()=>{const t=dk.querySelector('.dtip');if(t)t.remove()},6000)}
  const h=dk.querySelector('.dh');let y0=null;h.addEventListener('pointerdown',e=>{y0=e.clientY;try{h.setPointerCapture(e.pointerId)}catch(_){}});h.addEventListener('pointermove',e=>{if(y0!==null&&y0-e.clientY>16){y0=null;openD()}});h.addEventListener('pointerup',()=>{y0=null});
