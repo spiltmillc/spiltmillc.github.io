@@ -1,0 +1,34 @@
+name: Copy Firebase sign-in helper
+# Self-hosts Firebase's sign-in helper on spiltmillc.github.io so Google sign-in
+# works on phones that block third-party storage (Chrome, Safari).
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/firebase-auth-helper.yml"]
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download helper files
+        run: |
+          set -e
+          B=https://tankful-a705d.firebaseapp.com
+          mkdir -p __/auth __/firebase
+          curl -fsSL $B/__/auth/handler -o __/auth/handler.html
+          curl -fsSL $B/__/auth/handler.js -o __/auth/handler.js
+          curl -fsSL $B/__/auth/experiments.js -o __/auth/experiments.js
+          curl -fsSL $B/__/auth/iframe -o __/auth/iframe.html
+          curl -fsSL $B/__/auth/iframe.js -o __/auth/iframe.js
+          curl -fsSL $B/__/firebase/init.json -o __/firebase/init.json
+          touch .nojekyll
+          ls -la __/auth __/firebase
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A __ .nojekyll
+          git diff --cached --quiet || git commit -m "Update Firebase sign-in helper"
+          git pull --rebase && git push
