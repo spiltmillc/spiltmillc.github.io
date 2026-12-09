@@ -1,7 +1,7 @@
 {
   "name": "TankFul",
   "short_name": "TankFul",
-  "description": "Save on gas. Spend it on what matters. Live gas prices near you, shared by drivers.",
+  "description": "Cheaper gas, for moments that last. Cheapest gas near you, and the best day to fill up.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
