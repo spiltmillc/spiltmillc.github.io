@@ -499,7 +499,7 @@ const ST=S.split('\n').map((l,i)=>{const[b,n,la,ln,c]=l.split('|');const off=BR[
     p[pn]=age==null?{v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1)}:{v,t:NOW-age-rnd()*H,by:NAMES[Math.floor(rnd()*NAMES.length)],n:1+Math.floor(rnd()*5)}}
   return{id:'s'+i,b,n,la:+la,ln:+ln,c,p,h:[]}});
 const KEY='tankful.proto.v2';let saved={r:{},pts:0,log:[]},cloudR={},stT=0;
-const FBCFG=null;let fb=null,cloudT=null,cloudReady=false;
+const FBCFG={apiKey:"AIzaSyD04T24DKcowUBaOWrvyzsqWGIxKLfEfqg",authDomain:"tankful-a705d.firebaseapp.com",projectId:"tankful-a705d",storageBucket:"tankful-a705d.firebasestorage.app",messagingSenderId:"207933503975",appId:"1:207933503975:web:7d95c9bd3448036258e542"};let fb=null,cloudT=null,cloudReady=false;
 try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}cloudSave()};
 const applySaved=()=>{for(const id in cloudR){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in cloudR[id]){const c=cloudR[id][f],o=s.p[f];if(!o||o.est||(c.t||0)>(o.t||0))s.p[f]=Object.assign({},c,{by:saved.user&&c.uid===saved.user.uid?'You':c.by})}}for(const id in saved.r){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in saved.r[id])s.p[f]=Object.assign({},saved.r[id][f])}};
@@ -524,7 +524,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 9, 3:15 PM';
+const APP_NAME='TankFul',BUILD='Dec 9, 3:35 PM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
