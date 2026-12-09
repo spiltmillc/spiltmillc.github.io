@@ -123,7 +123,11 @@ def parse_fallback(html):
 
 def parse_fallback_url():
     req = urllib.request.Request(FALLBACK_URL, headers={"User-Agent": "Mozilla/5.0 (TankFul price job)"})
-    return parse_fallback(urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace"))
+    html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    i = html.find("Seaoil") if "Seaoil" in html else html.find("Petron")
+    print("RAW>>", repr(html[i - 300:i + 1500]))
+    print("TXT>>", [l for l in page_text(html).splitlines() if re.search(r"\d\.\d\d", l)][:25])
+    return parse_fallback(html)
 
 
 def fallback_update(data):
