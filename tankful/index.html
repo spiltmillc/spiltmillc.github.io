@@ -235,6 +235,17 @@ header .logo span{white-space:nowrap}
 /* unified card style */
 .pane{background:#f6f8fb}.ph{background:#fff}
 .sbody{background:#f6f8fb}.ins{border-bottom:0}
+/* best day card */
+.calc .crow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.calc .crow>span:first-child{color:var(--mute)}.calc .ctot{margin-left:auto;font-size:22px;font-weight:500;color:var(--navy);white-space:nowrap}
+.camts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.camt{background:#f6f8fb;border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column}.camt span{font-weight:500;color:var(--navy)}.camt small{color:var(--mute);font-size:13px;white-space:nowrap}
+.bdv{font-size:22px!important;margin-top:4px!important}
+.bdh{margin-top:14px}.bdl{font-size:13px;color:#d5deeb;margin-bottom:6px}
+.bdr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end}
+.bd{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.bt{display:flex;align-items:flex-end;justify-content:center;height:56px;width:100%}
+.bt i{display:block;width:70%;max-width:26px;border-radius:5px 5px 2px 2px}.bt i.u{background:#F28A30}.bt i.d{background:#fff}
+.bv{font-size:11px;color:#fff;white-space:nowrap}.bw{font-size:11px;color:#d5deeb;white-space:nowrap}
+.bds{font-size:12px;color:#c9d6ea!important;margin:12px 0 0}.bds a{color:#FFB547}
 #tueCard{background:linear-gradient(135deg,#1B355A 0%,#24497a 100%);border:0;border-radius:var(--r-l);padding:16px;box-shadow:0 8px 20px rgba(27,53,90,.25)}
 .tile{border-radius:var(--r-m);background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(15,27,45,.06)}
 .tile:first-child{background:linear-gradient(135deg,#1B355A 0%,#24497a 100%);border:0;box-shadow:0 6px 14px rgba(27,53,90,.22)}
@@ -426,7 +437,8 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 const FUELS=[{id:'d',n:'Diesel',lo:81.53,hi:85.27},{id:'g91',n:'Unleaded',lo:64.55,hi:71.50},{id:'g95',n:'Premium',lo:67.40,hi:78.05},{id:'g97',n:'Super premium',lo:67.83,hi:82.20}];
 /* Metro Manila price ranges for estimates. prices.json (updated by a GitHub Actions job from DOE's weekly NCR report) overrides these */
 let EST={t:Date.UTC(2026,11,7,22),lbl:'Dec 8'};
-async function loadPrices(){try{const r=await fetch('prices.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();const t=j.t*1000;if(!(t>=EST.t)||!j.fuels)return;for(const f of FUELS){const x=j.fuels[f.id];if(x&&x.lo>30&&x.hi>x.lo){f.lo=x.lo;f.hi=x.hi}}EST={t,lbl:new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'Asia/Manila'})}}catch(e){}}
+let PJ={"week": "2026-12-08", "hist": [{"w": "2026-10-27", "g": -0.28}, {"w": "2026-11-03", "g": 3.2}, {"w": "2026-11-10", "g": -14.91}, {"w": "2026-11-17", "g": -2.56}, {"w": "2026-11-24", "g": -2.37, "d": -2.6}, {"w": "2026-12-01", "g": -2.83, "d": -2.35}, {"w": "2026-12-08", "g": 2.9, "d": 1.3}], "next": {"w": "2026-12-15", "g": null, "d": null, "src": "https://www.fuelprice.ph/fuel-price-next-week"}};
+async function loadPrices(){try{const r=await fetch('prices.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();const t=j.t*1000;if(!(t>=EST.t)||!j.fuels)return;for(const f of FUELS){const x=j.fuels[f.id];if(x&&x.lo>30&&x.hi>x.lo){f.lo=x.lo;f.hi=x.hi}}PJ=Object.assign(PJ,{week:j.week||PJ.week,hist:j.hist||PJ.hist,next:j.next||PJ.next});EST={t,lbl:new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'Asia/Manila'})}}catch(e){}}
 const VEHS=[{id:'moto',n:'Motorcycle',l:5},{id:'car',n:'Car',l:40},{id:'van',n:'Van / truck',l:60}];
 const BR={Petron:['#1b3f9a','PT',1.4],Shell:['#e8b400','SH',1.8],Caltex:['#d8202b','CX',1.5],Seaoil:['#e05a1c','SO',.2],Phoenix:['#f08a00','PX',.4],Cleanfuel:['#2a8a3e','CF',-.6],Unioil:['#0a6fb8','UO',-.2],Jetti:['#3a3a3a','JT',-.8],'Flying V':['#a3121a','FV',-.4],'TotalEnergies':['#d4002a','TE',0],'PTT':['#1d4fa0','PT',0],'Petro Gazz':['#0b7a3b','PG',0],'Centrum Fuel':['#c8102e','CF',0],'Rephil':['#e2231a','RP',0],'Uno Fuel':['#0060a8','UF',0],'Filoil':['#e30613','FO',0],'EcoOil':['#23702f','EO',0],'Star Oil':['#d71920','SO',0],'Fusion':['#e4022d','FU',0],'GT Oil':['#1c3f94','GT',0],'MyGas':['#0070a0','MG',0],'Metro Oil':['#e31b23','MO',0],'Gasso':['#8a5200','GS',0],'Aramco':['#006b32','AR',0],Other:['#4A5563','',.2]};
 const PR={Other:[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'TotalEnergies':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'PTT':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Petro Gazz':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Centrum Fuel':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Rephil':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Uno Fuel':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Filoil':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'EcoOil':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Star Oil':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Fusion':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'GT Oil':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'MyGas':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Metro Oil':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Gasso':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],'Aramco':[['Diesel','d',0],['Unleaded','g91',0],['Premium','g95',0]],Petron:[['Diesel Max','d',0],['Turbo Diesel','d',3.5],['Xtra Advance','g91',0],['XCS','g95',0],['Blaze 100 Euro 6','g97',3.5]],
@@ -555,7 +567,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 9, 8:15 PM';
+const APP_NAME='TankFul',BUILD='Dec 9, 8:50 PM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -646,12 +658,23 @@ $('peek').onclick=()=>setSheet('half');
 addEventListener('resize',()=>setSheet(sheet.dataset.s));
 /* insights: Tuesday watch and best picks */
 const nextTue=()=>{const d=new Date();const n=(9-d.getDay())%7||7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
-const MOVES=[['Diesel','u','up ₱0.80 to ₱1.10'],['Gasoline','d','down ₱0.30 to ₱0.60'],['Kerosene','u','up ₱0.50 to ₱0.70']];
-function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'}),today=new Date().getDay()===2;
-  const g=fuel==='d'?MOVES[0]:MOVES[1];
-  $('tueCard').innerHTML=`<h2 class="sec">Tuesday price watch</h2><h3>Next change: ${esc(td)}</h3>
-  <p style="color:#fff!important">${today?'New prices took effect at 6 AM today. ':''}Prices change every Tuesday at 6 AM. Next week's estimate shows here once the oil companies announce it, usually on Monday.</p>`;
-  if($('alertTog'))$('alertTog').onclick=()=>needSign(()=>{saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Done. We will alert you Monday night.':'Tuesday alerts off.')},'Sign in to get Tuesday price alerts.');
+const mnl=()=>{const d=new Date(Date.now()+8*3600e3);return{dow:d.getUTCDay(),h:d.getUTCHours(),iso:d.toISOString().slice(0,10)}};
+const wkLbl=w=>new Date(w+'T00:00:00+08:00').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'Asia/Manila'});
+function bestDay(){const grp=fuel==='d'?'d':'g',gname=grp==='d'?'diesel':'gasoline',L=fillL(),M=mnl(),nx=PJ.next||{};
+  const upcoming=nx.w&&(nx.w>M.iso||(nx.w===M.iso&&M.h<6));const n=upcoming&&typeof nx[grp]==='number'?nx[grp]:null;
+  const td=upcoming?'Tue, '+wkLbl(nx.w):'next Tuesday';let v,sub;
+  if(n!==null&&n>0.05){v='Fill up before Tuesday';sub=`${gname[0].toUpperCase()+gname.slice(1)} is expected to go up about ₱${n.toFixed(2)} per liter on ${td}, 6 AM. A ${L} L fill would cost about ${peso(n*L)} more after.`}
+  else if(n!==null&&n<-0.05){v='Wait for Tuesday if you can';sub=`${gname[0].toUpperCase()+gname.slice(1)} is expected to drop about ₱${(-n).toFixed(2)} per liter on ${td}, 6 AM. A ${L} L fill would cost about ${peso(-n*L)} less.`}
+  else if(n!==null){v='Any day this week';sub=`Little or no change expected for ${gname} on ${td}. Pick the cheapest station instead.`}
+  else if(M.dow===2||M.dow===3||(M.dow===4&&M.h<15)){v='Any day this week';sub=`Prices stay the same until ${td}. The station you pick matters more than the day. Next week's estimate usually comes out Thursday or Friday.`}
+  else{v='No estimate yet';sub=`Next week's estimate for ${td} isn't out yet. It usually comes out Thursday or Friday, and the change starts Tuesday 6 AM.`}
+  const H=(PJ.hist||[]).filter(h=>typeof h[grp]==='number').slice(-8),mx=Math.max(1,...H.map(h=>Math.abs(h[grp])));
+  const bars=H.map(h=>{const x=h[grp],pc=Math.max(4,Math.round(Math.abs(x)/mx*100));return`<div class="bd"><span class="bv">${x>0?'+':'−'}${Math.abs(x).toFixed(2)}</span><span class="bt"><i class="${x>0?'u':'d'}" style="height:${pc}%"></i></span><span class="bw">${esc(wkLbl(h.w))}</span></div>`}).join('');
+  return `<h2 class="sec">Best day to fill up</h2><h3 class="bdv">${esc(v)}</h3><p style="color:#fff!important;margin:6px 0 0">${esc(sub)}</p>
+  ${H.length>1?`<div class="bdh" role="img" aria-label="Weekly ${gname} price changes, last ${H.length} Tuesdays: ${H.map(h=>wkLbl(h.w)+' '+(h[grp]>0?'up ':'down ')+Math.abs(h[grp]).toFixed(2)).join(', ')}"><div class="bdl">Weekly ${gname} change, ₱ per liter</div><div class="bdr">${bars}</div></div>`:''}
+  <p class="bds">Ranges from DOE's weekly Metro Manila report. Next-week estimate from <a href="https://www.fuelprice.ph/fuel-price-next-week" target="_blank" rel="noopener">fuelprice.ph</a>.</p>`}
+function insights(){
+  $('tueCard').innerHTML=bestDay();
   const L=fillL(),A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   if(!all.length){const ld=!ST.length&&!/claude|frame/.test(location.hostname)&&!osmFail;$('tiles').innerHTML=`<p class="meta">${ld?'Finding gas stations near you…':'No stations match these filters.'}</p>`;$('peek').innerHTML=ld?'Finding gas stations near you…':'No stations match these filters.';return}
   const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
@@ -660,17 +683,23 @@ function insights(){const t=nextTue(),td=t.toLocaleDateString('en-PH',{weekday:'
   $('tiles').innerHTML=tile('Cheapest close by',near,near.d.toFixed(1)+' km')+tile('Closest',closest,closest.d.toFixed(1)+' km')+tile('Cheapest '+ANin(),cheapest,(A.avg>=cheapest.p.v?'saves '+peso((A.avg-cheapest.p.v)*L):peso((cheapest.p.v-A.avg)*L)+' over avg')+' / '+L+' L');
   $('peek').innerHTML=`${brandMark(near.s)}<span class="pk"><small>Cheapest close by · ${near.d.toFixed(1)} km</small><b>${esc(SN(near.s))}</b></span><span class="pkp">${peso(near.p.v)}</span>`}
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
-function open(id){sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
+function open(id){if(sel!==id)calcL=null;sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
   const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
   $('detail').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button>${brandMark(s)}<div><h2>${esc(SN(s))}</h2><div class="meta">${esc(LOC(s))} · ${km(you,s).toFixed(1)} km away</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${ico(favs().includes(s.id)?'starOn':'star',24)}</button></div>
   <div class="pb"><div class="acts3" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="btn" data-rep>Report</button><button class="btn alt" data-fill>Fill up</button><button class="btn alt" data-ok ${p.est?'disabled title="Nothing reported yet"':''}>Confirm</button><a class="btn alt" href="${goURL(s)}" target="_blank" rel="noopener">Go</a></div><div class="hero2 ${diff<0?'warnc':''}"><div class="htop"><span class="hv">${esc(p.k)} · ${L} L fill</span><span class="hv">${p.est?'~':''}${peso(p.v)}/L</span></div><div><span class="hk">${diff>=0?'You save':'You pay more'}</span><b class="hb">${peso(Math.abs(diff))}</b><span class="hk">${diff>=0?'compared with the '+esc(AVN())+' average':'than the '+esc(AVN())+' average'} (${peso(A.avg)}/L)</span></div></div><section class="gsec"><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div><div class="flagrow"><button class="lnk" data-rep>Price wrong? Report the right one</button><button class="lnk" data-flag>Not a gas station?</button></div></section>
+  ${calcBox(p,L)}
   <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">Recent reports</h2>${ex.length&&/claude|frame/.test(location.hostname)?'<span class="sample">Sample reports for this prototype.</span>':''}<ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
-$('detail').onclick=e=>{if(e.target.closest('[data-flag]')){const id=sel;needSign(()=>flagStation(id),'Sign in to flag a station.');return}if(e.target.closest('[data-fav]')){const id=sel;needSign(()=>toggleFav(id),'Sign in to save your favorite stations.');return}if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
+$('detail').onclick=e=>{const cb=e.target.closest('[data-cl]');if(cb){const s=ST.find(x=>x.id===sel),p=best(s,fuel);calcL=Math.max(1,Math.min(200,(calcL||fillL())+(+cb.dataset.cl)));$('cLit').textContent=calcL;$('cTot').textContent=peso(calcL*p.v);return}if(e.target.closest('[data-flag]')){const id=sel;flagStation(id);return}if(e.target.closest('[data-fav]')){const id=sel;needSign(()=>toggleFav(id),'Sign in to save your favorite stations.');return}if(e.target.closest('[data-close]')){$('detail').classList.remove('on');sel=null;drawPins()}
   else if(e.target.closest('[data-fill]')){const id=sel;needSign(()=>logFill(id),'Sign in to track fill-ups and savings for your vehicles.')}
-  else if(e.target.closest('[data-rep]'))needSign(()=>report(sel),'Sign in to report prices and earn points.');
-  else if(e.target.closest('[data-ok]'))needSign(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)},'Sign in to confirm prices and earn points.')};
+  else if(e.target.closest('[data-rep]'))report(sel);
+  else if(e.target.closest('[data-ok]'))(()=>{const s=ST.find(x=>x.id===sel),p=best(s,fuel);commit(s,p.k,p.v,'Confirmed '+p.k+'. +2 pts',2)})()};
+let calcL=null;
+function calcBox(p,L){const l=calcL||L,amts=[100,200,500,1000];
+  return `<section class="gsec calc"><h2 class="sec">Cost calculator</h2><p class="meta" style="margin:0 0 8px">${p.est?'Estimated ':''}${esc(p.k)} at ${peso(p.v)} per liter</p>
+  <div class="crow"><span>Liters</span><span class="rstep"><button type="button" data-cl="-1" aria-label="Fewer liters">−</button><b id="cLit">${l}</b><button type="button" data-cl="1" aria-label="More liters">+</button></span><span class="ctot" id="cTot">${peso(l*p.v)}</span></div>
+  <div class="camts">${amts.map(a=>`<div class="camt"><span>₱${a.toLocaleString('en-US')}</span><small>${(a/p.v).toFixed(2)} L</small></div>`).join('')}</div></section>`}
 function report(id){const s=ST.find(x=>x.id===id);
   const rows=PR[s.b].map(([pn,g])=>({pn,g,v:s.p[pn].v,on:false,src:''}));let photo=null;
   const R=()=>{$('rRows').innerHTML=rows.map((r,i)=>`<div class="rrow ${r.on?'on':''}"><button type="button" class="rchk" data-rt="${i}" aria-pressed="${r.on}" aria-label="Include ${esc(r.pn)}">${r.on?ico('check',18,3):''}</button><span class="rn"><span>${esc(r.pn)}</span><small>${esc(FUELS.find(z=>z.id===r.g).n)}${r.src?' · '+r.src:''}</small></span><span class="rstep"><button type="button" data-rm="${i}" aria-label="Lower ${esc(r.pn)}">−</button><b>${r.v.toFixed(2)}</b><button type="button" data-rp="${i}" aria-label="Raise ${esc(r.pn)}">+</button></span></div>`).join('');
@@ -701,9 +730,9 @@ function atStation(){if(!gpsOn)return;let bs=null,bd=.12;for(const s of ST){cons
   const k='tankful.atst',seen=JSON.parse(localStorage.getItem(k)||'{}');if(!bs||seen[bs.id]&&Date.now()-seen[bs.id]<12*H||$('report').classList.contains('on'))return;
   seen[bs.id]=Date.now();try{localStorage.setItem(k,JSON.stringify(seen))}catch(e){}
   $('atst').innerHTML=`${brandMark(bs)}<div><b>You're at ${esc(SN(bs))}</b><small>Report today's prices? Just snap the board.</small></div><button class="btn" data-atr="${bs.id}">Report</button><button class="atx" data-atx aria-label="Not now">${ico('close',20)}</button>`;$('atst').classList.add('on')}
-$('atst').onclick=e=>{const r=e.target.closest('[data-atr]');if(r){const id=r.dataset.atr;$('atst').classList.remove('on');open(id);needSign(()=>report(id),'Sign in to report prices and earn points.')}else if(e.target.closest('[data-atx]'))$('atst').classList.remove('on')};
+$('atst').onclick=e=>{const r=e.target.closest('[data-atr]');if(r){const id=r.dataset.atr;$('atst').classList.remove('on');open(id);report(id)}else if(e.target.closest('[data-atx]'))$('atst').classList.remove('on')};
 function watchMe(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;navigator.geolocation.watchPosition(p=>{you={la:p.coords.latitude,ln:p.coords.longitude};if(youMk)youMk.setLatLng([you.la,you.ln]);atStation()},()=>{},{enableHighAccuracy:true,maximumAge:30000})}
-function deepLink(){const q=new URLSearchParams(location.search).get('report');if(!q)return;const go=()=>{if(ST.find(x=>x.id===q)){open(q);needSign(()=>report(q),'Sign in to report prices and earn points.');return true}};if(!go()){let n=0;const iv=setInterval(()=>{if(go()||++n>20)clearInterval(iv)},1000)}}
+function deepLink(){const P=new URLSearchParams(location.search),cq=P.get('city');if(cq){let n=0;const iv=setInterval(()=>{if(ST.some(x=>x.c===cq&&x.osm!==false)){clearInterval(iv);city=cq;cityOpts();$('citySel').value=cq;$('citySel').dispatchEvent(new Event('change'))}else if(++n>30)clearInterval(iv)},700)}const q=P.get('report');if(!q)return;const go=()=>{if(ST.find(x=>x.id===q)){open(q);report(q);return true}};if(!go()){let n=0;const iv=setInterval(()=>{if(go()||++n>20)clearInterval(iv)},1000)}}
 /* Read prices from a board photo. Hosted app: on-device OCR (Tesseract). Real app: a vision model on the server. */
 let TESS=null;
 function loadTess(){if(TESS)return TESS;TESS=new Promise((ok,no)=>{if(/claude|frame/.test(location.hostname))return no();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=no;document.head.appendChild(sc)});return TESS}
@@ -711,16 +740,16 @@ async function readBoard(file){try{const T=await Promise.race([loadTess(),new Pr
 function parsePrices(txt){const out=[];for(const m of String(txt).matchAll(/(\d{2,3})\s?[.,·]\s?(\d{2})/g)){const v=+(m[1]+'.'+m[2]);if(v>=40&&v<=130&&!out.includes(v))out.push(v)}return out.slice(0,8)}
 function commitMany(s,list,msg,pts,photo){const before=JSON.stringify(saved),prev={};for(const[f,val]of list){prev[f]=Object.assign({},s.p[f]);const same=!s.p[f].est&&Math.abs(s.p[f].v-val)<.005;const np={v:val,t:Date.now(),by:'You',n:same?(s.p[f].n||1)+1:1,photo:!!photo};
   s.p[f]=np;saved.r[s.id]=saved.r[s.id]||{};saved.r[s.id][f]=np;saved.log.push({s:s.id,f,v:val,t:np.t})}saved.pts+=pts;persist();cloudReport(s.id);
-  undo=()=>{saved=JSON.parse(before);for(const f in prev)s.p[f]=prev[f];persist();renderAll();if(sel)open(sel)};renderAll();open(s.id);toast(msg,true)}
+  undo=()=>{saved=JSON.parse(before);for(const f in prev)s.p[f]=prev[f];persist();renderAll();if(sel)open(sel)};renderAll();open(s.id);toast(msg+(saved.user?'':(/[.!]$/.test(msg)?'':'.')+' Sign in to keep your points.'),true)}
 $('report').onclick=e=>{if(e.target.closest('[data-close]'))$('report').classList.remove('on')};
 let undo=null;
 function commit(s,f,val,msg,pts,photo){const before=JSON.stringify(saved),prevP=Object.assign({},s.p[f]);
   const same=!s.p[f].est&&Math.abs(s.p[f].v-val)<.005;const np={v:val,t:Date.now(),by:'You',n:same?(s.p[f].n||1)+1:1,photo:!!photo};
   s.p[f]=np;saved.r[s.id]=saved.r[s.id]||{};saved.r[s.id][f]=np;saved.pts+=pts;saved.log.push({s:s.id,f,v:val,t:np.t});persist();cloudReport(s.id);
-  undo=()=>{saved=JSON.parse(before);s.p[f]=prevP;persist();renderAll();if(sel)open(sel)};renderAll();open(s.id);toast(msg,true)}
+  undo=()=>{saved=JSON.parse(before);s.p[f]=prevP;persist();renderAll();if(sel)open(sel)};renderAll();open(s.id);toast(msg+(saved.user?'':(/[.!]$/.test(msg)?'':'.')+' Sign in to keep your points.'),true)}
 let tt;function toast(m,u){$('tMsg').textContent=m;$('tUndo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
 $('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('on')};
-$('meBtn').onclick=()=>{if(!saved.user){needSign(()=>{},'Sign in to save your points and reports.');return}openMenu()};
+$('meBtn').onclick=()=>{if(!saved.user){needSign(()=>{},(saved.pts?'You have '+saved.pts+' points on this phone. ':'')+'Sign in to keep your points and badges.');return}openMenu()};
 function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
   $('mePane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>${esc(saved.user.name)}</h2></div><div class="pb gpb">
   ${totalHTML()}
@@ -958,23 +987,24 @@ async function googleIn(){const er=$('sErr'),bt=$('signPane').querySelector('[da
   const fail=e=>{console.warn(e);if(bt){bt.disabled=false;bt.textContent='Continue with Google'}if(er&&!/popup-closed|cancelled-popup/.test(e&&e.code||''))er.textContent='Sign in didn\'t work ('+((e&&(e.code||e.message))||'unknown')+'). Please try again.'};
   try{if(mob){await fb.U.signInWithRedirect(fb.auth,p);return}await fb.U.signInWithPopup(fb.auth,p)}catch(e){
     try{if(mob)await fb.U.signInWithPopup(fb.auth,p);else if(/popup-blocked|operation-not-supported/.test(e.code||''))await fb.U.signInWithRedirect(fb.auth,p);else return fail(e)}catch(e2){return fail(e2)}}}
-async function onUser(u){if(!u){cloudReady=false;if(saved.user&&saved.user.uid){delete saved.user;persist();renderAll()}return}
+async function onUser(u){if(u&&u.isAnonymous)return;if(!u){cloudReady=false;if(saved.user&&saved.user.uid){delete saved.user;persist();renderAll()}return}
   const me={name:(u.displayName||'Driver').split(' ')[0],uid:u.uid,via:'Google'};cloudReady=false;
   try{const d=await fb.F.getDoc(fb.F.doc(fb.db,'users',u.uid));if(d.exists()&&d.data().s){const c=JSON.parse(d.data().s);const keep=saved.user&&saved.user.uid===u.uid?null:saved;
-      saved=Object.assign({r:{},pts:0,log:[]},c);if(keep&&!c.cars?.length&&keep.cars?.length){saved.cars=keep.cars;saved.car=keep.car}applySaved()}}catch(e){console.warn(e)}
+      saved=Object.assign({r:{},pts:0,log:[]},c);if(keep&&!c.cars?.length&&keep.cars?.length){saved.cars=keep.cars;saved.car=keep.car}if(keep&&!keep.user){saved.pts=(saved.pts||0)+(keep.pts||0);saved.log=(saved.log||[]).concat(keep.log||[]);saved.r=Object.assign({},keep.r||{},saved.r||{});if(keep.hide)saved.hide=Object.assign({},keep.hide,saved.hide||{})}applySaved()}}catch(e){console.warn(e)}
   cloudReady=true;const was=saved.user&&saved.user.uid===u.uid;if(was){saved.user=me;persist();renderAll();return}
   $('signPane').classList.contains('on')||!saved.onb?signDone(me):(saved.user=me,persist(),applyCar(curCar()),renderAll())}
 function flagStation(id){const s=ST.find(x=>x.id===id);saved.hide=saved.hide||{};saved.hide[id]=1;persist();
-  if(fb&&saved.user&&saved.user.uid)fb.F.setDoc(fb.F.doc(fb.db,'flags',id+'_'+saved.user.uid),{sid:id,kind:'notfuel',uid:saved.user.uid,t:Date.now(),name:s?SN(s):''}).catch(e=>console.warn(e));
+  if(fb)(async()=>{const uid=saved.user&&saved.user.uid||await guestUid();if(uid)fb.F.setDoc(fb.F.doc(fb.db,'flags',id+'_'+uid),{sid:id,kind:'notfuel',uid,t:Date.now(),name:s?SN(s):''}).catch(e=>console.warn(e))})();
   $('detail').classList.remove('on');sel=null;renderAll();toast('Thanks. We hid this station and will check it.')}
 function clearData(b){if(!b.dataset.arm){b.dataset.arm=1;const t=b.textContent;b.textContent='Tap again to clear everything';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},4000);return}
   saved={r:{},pts:0,log:[],user:saved.user,onb:saved.onb};try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}cloudFlush().then(()=>location.reload())}
 function cloudFlush(){if(!fb||!cloudReady||!saved.user||!saved.user.uid)return Promise.resolve();clearTimeout(cloudT);const o=Object.assign({},saved);delete o.user;return fb.F.setDoc(fb.F.doc(fb.db,'users',saved.user.uid),{s:JSON.stringify(o),t:Date.now()}).catch(e=>console.warn(e))}
 function cloudSave(){if(!fb||!cloudReady||!saved.user||!saved.user.uid)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{const o=Object.assign({},saved);delete o.user;
   fb.F.setDoc(fb.F.doc(fb.db,'users',saved.user.uid),{s:JSON.stringify(o),t:Date.now()}).catch(e=>console.warn(e))},1500)}
-function cloudReport(sid){if(!fb||!saved.user||!saved.user.uid)return;const t0=Date.now()-1000;setTimeout(()=>{const r=saved.r[sid];if(!r)return;const p={};
-  for(const f in r)if(r[f].t>=t0)p[f]={v:r[f].v,t:r[f].t,photo:!!r[f].photo,by:saved.user.name,uid:saved.user.uid};if(!Object.keys(p).length)return;
+function cloudReport(sid){if(!fb)return;const t0=Date.now()-1000;setTimeout(async()=>{const r=saved.r[sid];if(!r)return;const uid=saved.user&&saved.user.uid||await guestUid();if(!uid)return;const by=saved.user?saved.user.name:'Guest';const p={};
+  for(const f in r)if(r[f].t>=t0)p[f]={v:r[f].v,t:r[f].t,photo:!!r[f].photo,by,uid};if(!Object.keys(p).length)return;
   const s=ST.find(x=>x.id===sid);fb.F.setDoc(fb.F.doc(fb.db,'reports',sid),{t:Date.now(),la:s?s.la:null,ln:s?s.ln:null,p},{merge:true}).catch(e=>console.warn(e))},6500)}
+async function guestUid(){if(!fb)return null;const c=fb.auth.currentUser;if(c)return c.uid;try{const r=await fb.U.signInAnonymously(fb.auth);return r.user.uid}catch(e){console.warn('guest cloud off',e);return null}}
 async function pullReports(){try{const F=fb.F,q=F.query(F.collection(fb.db,'reports'),F.where('t','>',Date.now()-14*864e5));const r=await F.getDocs(q);
   r.forEach(d=>{cloudR[d.id]=d.data().p||{}});applySaved();renderAll();if(sel)open(sel)}catch(e){console.warn(e)}}
 $('appName').textContent=APP_NAME;
