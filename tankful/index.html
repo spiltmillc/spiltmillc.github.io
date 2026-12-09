@@ -504,7 +504,7 @@ try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}cloudSave()};
 const applySaved=()=>{for(const id in cloudR){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in cloudR[id]){const c=cloudR[id][f],o=s.p[f];if(!o||o.est||(c.t||0)>(o.t||0))s.p[f]=Object.assign({},c,{by:saved.user&&c.uid===saved.user.uid?'You':c.by})}}for(const id in saved.r){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in saved.r[id])s.p[f]=Object.assign({},saved.r[id][f])}};
 applySaved();
-let fuel=saved.defFuel||'d',veh=saved.veh||'moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
+let fuel=saved.defFuel||'g91',veh=saved.veh||'moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
 const best=(s,g)=>{if(prod&&s.b===brand&&s.p[prod])return Object.assign({k:prod},s.p[prod]);let b=null;for(const[pn,pg]of PR[s.b])if(pg===g){const p=s.p[pn];if(!b||p.v<b.v)b=Object.assign({k:pn},p)}return b};
 const gradeOf=(s,pn)=>(PR[s.b].find(x=>x[0]===pn)||[])[1];
 const COAST=[[14.80,120.925],[14.70,120.927],[14.665,120.937],[14.64,120.945],[14.61,120.955],[14.595,120.957],[14.585,120.97],[14.56,120.981],[14.535,120.983],[14.51,120.987],[14.49,120.986],[14.47,120.976],[14.45,120.966],[14.43,120.95],[14.40,120.93],[14.33,120.905]];
@@ -524,7 +524,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 9, 3:35 PM';
+const APP_NAME='TankFul',BUILD='Dec 9, 4:20 PM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -556,7 +556,7 @@ const wrap=$('wrap');let m=null,pinLayer=null,youMk=null;
 const ARR={dn:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10 1.5 4.5h9z" fill="currentColor"/></svg>',up:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 5.5h-9z" fill="currentColor"/></svg>'};
 function drawPins(){if(!m)return;pinLayer.clearLayers();const A=area();
   for(const s of visible()){const p=best(s,fuel);const dir=p.v<A.avg?'dn':'up';const fv=favs().includes(s.id);const cls=['pp',dir,p.v<=A.cut?'cheap':'',p.est?'est':'',fv?'ppfav':'',s.id===sel?'sel':''].join(' ');
-    const html=`<div class="${cls}">${fv?ico('starOn',14):ARR[dir]}<span class="bn">${esc(s.b)}</span>${p.est?'~':''}${p.v.toFixed(2)}</div>`;
+    const html=`<div class="${cls}">${fv?ico('starOn',14):ARR[dir]}<span class="bn">${esc(s.b==="Other"?s.nn?"Station":(s.n.length>12?s.n.slice(0,11)+"…":s.n):s.b)}</span>${p.est?'~':''}${p.v.toFixed(2)}</div>`;
     const mk=L.marker([s.la,s.ln],{icon:L.divIcon({className:'',html,iconSize:[0,0],iconAnchor:[0,0]}),title:SN(s),keyboard:true,zIndexOffset:s.id===sel?1000:favs().includes(s.id)?800:p.v<=A.cut?500:0});
     mk.on('click',()=>open(s.id));pinLayer.addLayer(mk)}
   if(youMk)youMk.setLatLng([you.la,you.ln])}
@@ -840,7 +840,7 @@ $('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}c
 function signOut(){if(fb)fb.U.signOut(fb.auth).catch(()=>{});delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();closePanes();renderAll();toast('Signed out. Drive safe!')}
 function openSettings(){$('setPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Settings</h2></div><div class="pb gpb">
   <section class="gsec"><h2 class="sec">Alerts</h2><button class="tog" id="setAlert" aria-pressed="${!!saved.alert}"><span>Tuesday price alerts (Monday night)</span><i></i></button></section>
-  <section class="gsec"><h2 class="sec">Map</h2><label class="fld" for="setFuel"><span class="meta">Gas to show when no vehicle is picked</span><select id="setFuel">${FUELS.map(f=>`<option value="${f.id}" ${f.id===(saved.defFuel||'d')?'selected':''}>${f.n}</option>`).join('')}</select></label>
+  <section class="gsec"><h2 class="sec">Map</h2><label class="fld" for="setFuel"><span class="meta">Gas to show when no vehicle is picked</span><select id="setFuel">${FUELS.map(f=>`<option value="${f.id}" ${f.id===(saved.defFuel||'g91')?'selected':''}>${f.n}</option>`).join('')}</select></label>
   <div class="meta">Area: Metro Manila. More areas coming soon.</div></section>
   <section class="gsec"><h2 class="sec">Account</h2><div class="meta">Signed in as ${esc(saved.user.name)} with ${esc(saved.user.via)}.</div>
   <button class="btn alt" data-sreset>Clear my data</button><button class="btn alt" data-sout>Sign out</button></section></div>`;$('setPane').classList.add('on');
@@ -892,7 +892,7 @@ function osmToST(els){const pt=e=>({la:e.lat??(e.center&&e.center.lat),ln:e.lon?
   const near=(arr,o,max,f)=>{let b=null,bd=max;for(const x of arr){if(f&&!f(x))continue;const d=km(o,x);if(d<bd){bd=d;b=x}}return b};
   for(const e of els){if(!(e.tags&&e.tags.amenity==='fuel'))continue;const o=pt(e);const rd=near(roads,o,.15);if(rd)e._road=rd.n;if(e._areas)continue;const bg=near(places,o,2.5,x=>/suburb|quarter|neighbourhood|village/.test(x.k));const ct=near(places,o,25,x=>/city|town/.test(x.k));e._areas=[...(ct?[[6,ct.n]]:[]),...(bg?[[10,bg.n]]:[])]}
   const out=[];for(const e of els){if(!(e.tags&&e.tags.amenity==='fuel'))continue;const t=e.tags||{},la=e.lat??(e.center&&e.center.lat),ln=e.lon??(e.center&&e.center.lon);if(la==null)continue;
-  const txt=[t.brand,t.name,t.operator].filter(Boolean).join(' ').toLowerCase();if(/lpg|gasul|autogas|\bgas refill|cooking gas/.test(txt)||t.shop==='gas'||t.fuel==='lpg')continue;
+  const txt=[t.brand,t.name,t.operator].filter(Boolean).join(' ').toLowerCase();if(/lpg|gasul|solane|prycegas|pryce gas|regasco|totalgaz|autogas|\bgas refill|cooking gas/.test(txt)||t.shop==='gas'||t.fuel==='lpg')continue;if(/7-?\s?eleven|ministop|family\s?mart|alfa\s?mart|lawson|uncle john|mercury drug|jollibee|mcdonald|car\s?wash|auto\s?supply|parking|charging|\bev\b|tesla|meralco|hardware|bakery|sari-?sari/.test(txt))continue;
   const bm=BMAP.find(([k])=>txt.includes(k));const b=bm?bm[1]:'Other';
   let n=bm?(t.name||'').replace(new RegExp(bm[0].replace(' ','\\s*'),'i'),''):(t.name||t.brand||t.operator||'');n=n.replace(/^[\s\-–,·]+|[\s\-–,·]+$/g,'').replace(/^(gas(oline)? station|station)$/i,'');
   const ar=(e._areas||[]).sort((a,z)=>a[0]-z[0]);const brgy=(ar.find(a=>a[0]===10)||[])[1]||t['addr:suburb']||'';const street=t['addr:street']?((t['addr:housenumber']?t['addr:housenumber']+' ':'')+t['addr:street']):(e._road||'');
@@ -902,7 +902,9 @@ function osmToST(els){const pt=e=>({la:e.lat??(e.center&&e.center.lat),ln:e.lon?
   if(!n)n=c;
   let h=0;for(const ch of String(e.id))h=(h*31+ch.charCodeAt(0))%2147483647;let sd=h||1;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   const off=BR[b][2]+r()*1.6-.8,p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;p[pn]={v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1),...(inNCR(la,ln)?{}:{far:1})}}
-  const addr=[street,brgy&&!street.includes(brgy)?brgy:''].filter(Boolean).join(', ');out.push({id:'o'+(e.type||'x')[0]+e.id,b,n,la,ln,c,addr,p,h:[],osm:1,far:!inNCR(la,ln)})}return out}
+  const addr=[street,brgy&&!street.includes(brgy)?brgy:''].filter(Boolean).join(', ');out.push({id:'o'+(e.type||'x')[0]+e.id,b,n,la,ln,c,addr,p,h:[],osm:1,far:!inNCR(la,ln),...(t.name||t.brand||t.operator?{}:{nn:1})})}
+  const G={},gk=(a,b)=>Math.round(a*500)+','+Math.round(b*500);for(const x of out)if(x.b!=='Other')(G[gk(x.la,x.ln)]=G[gk(x.la,x.ln)]||[]).push(x);
+  return out.filter(x=>{if(x.b!=='Other')return true;const a=Math.round(x.la*500),b=Math.round(x.ln*500);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const y of G[(a+i)+','+(b+j)]||[])if(km(x,y)<.04)return false;return true})}
 function useOSM(list){if(!list||!list.length)return;if(!osmGot){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);osmGot=true}
   const have=new Set(ST.map(x=>x.id));for(const x of list)if(!have.has(x.id))ST.push(x);addSaved();CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
 const cellOf=(la,ln)=>Math.round(la*5)/5+','+Math.round(ln*5)/5;const osmDone=new Set();
