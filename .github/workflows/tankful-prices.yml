@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y -qq poppler-utils
+      - name: Check DOE source is readable (test only, writes nothing)
+        run: python3 tankful/tools/build_prices.py /tmp/doe-check.json || true
       - run: python3 tankful/tools/build_prices.py tankful/prices.json
       - run: python3 tankful/tools/build_city_pages.py tankful
       - run: |
