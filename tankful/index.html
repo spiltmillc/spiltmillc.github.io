@@ -473,6 +473,10 @@ input:focus,select:focus{outline:2px solid var(--act);outline-offset:1px}
 html[data-mode=dark] .toast{background:#F3F5F7;color:#0F1B2D}
 .pp.up,.pp.up *{color:#0F1B2D}
 .pp.ppfav svg,.pp.ppfav svg *{fill:#0F1B2D!important;stroke:#0F1B2D!important;color:#0F1B2D!important}
+.ptr{position:fixed;left:50%;top:0;z-index:4000;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--panel);box-shadow:0 3px 12px rgba(15,27,45,.25);display:grid;place-items:center;color:var(--nt);transform:translateY(-50px);opacity:0;pointer-events:none}
+.ptr svg{transition:transform .1s}.ptr.ready{color:#fff;background:var(--act)}.ptr.go svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+header{touch-action:pan-x}
 </style>
 </head>
 <body>
@@ -666,7 +670,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 10, 7:20 AM';
+const APP_NAME='TankFul',BUILD='Dec 10, 7:25 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1138,6 +1142,17 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.rstep but
   t=setTimeout(tick,420)});
 ['pointerup','pointercancel','pointerleave'].forEach(v=>addEventListener(v,stop,true));addEventListener('blur',e=>{if(e.target===window)stop()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.rstep button'))e.preventDefault()})})();
+
+/* pull down on the top bar to refresh */
+(()=>{const hd=document.querySelector('header');if(!hd)return;const el=document.createElement('div');el.className='ptr';el.setAttribute('aria-hidden','true');
+el.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>';document.body.appendChild(el);
+let y0=null,d=0;const T=80,top=()=>hd.getBoundingClientRect().bottom;
+const set=v=>{d=v;const k=Math.min(v,T*1.4);el.style.transform=`translateY(${top()-40+k*0.9}px)`;el.style.opacity=Math.min(1,v/40);el.querySelector('svg').style.transform=`rotate(${v*3}deg)`;el.classList.toggle('ready',v>=T)};
+const reset=()=>{y0=null;el.style.transition='transform .2s,opacity .2s';set(0);el.style.opacity=0;setTimeout(()=>el.style.transition='',220)};
+hd.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('select'))return;y0=e.touches[0].clientY;d=0},{passive:true});
+hd.addEventListener('touchmove',e=>{if(y0===null)return;const v=e.touches[0].clientY-y0;if(v>0){e.preventDefault();set(v)}},{passive:false});
+hd.addEventListener('touchend',()=>{if(y0===null)return;if(d>=T){el.classList.add('go');el.style.transform=`translateY(${top()+24}px)`;setTimeout(()=>location.reload(),350)}else reset();y0=null});
+hd.addEventListener('touchcancel',reset)})();
 </script>
 </body>
 </html>
