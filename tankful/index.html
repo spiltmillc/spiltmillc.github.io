@@ -524,7 +524,7 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 9, 4:20 PM';
+const APP_NAME='TankFul',BUILD='Dec 9, 4:25 PM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -904,7 +904,8 @@ function osmToST(els){const pt=e=>({la:e.lat??(e.center&&e.center.lat),ln:e.lon?
   const off=BR[b][2]+r()*1.6-.8,p={};for(const[pn,g,x]of PR[b]){const f=FUELS.find(z=>z.id===g);const mid=(f.lo+f.hi)/2+off*(f.hi-f.lo)/7+x;p[pn]={v:Math.round(mid*10)/10,est:1,t:Date.UTC(2026,11,1),...(inNCR(la,ln)?{}:{far:1})}}
   const addr=[street,brgy&&!street.includes(brgy)?brgy:''].filter(Boolean).join(', ');out.push({id:'o'+(e.type||'x')[0]+e.id,b,n,la,ln,c,addr,p,h:[],osm:1,far:!inNCR(la,ln),...(t.name||t.brand||t.operator?{}:{nn:1})})}
   const G={},gk=(a,b)=>Math.round(a*500)+','+Math.round(b*500);for(const x of out)if(x.b!=='Other')(G[gk(x.la,x.ln)]=G[gk(x.la,x.ln)]||[]).push(x);
-  return out.filter(x=>{if(x.b!=='Other')return true;const a=Math.round(x.la*500),b=Math.round(x.ln*500);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const y of G[(a+i)+','+(b+j)]||[])if(km(x,y)<.04)return false;return true})}
+  const nk=x=>(x.b+(x.b==='Other'?x.n:'')).toLowerCase().replace(/[^a-z0-9]/g,''),S={};
+  return out.filter(x=>{const a0=Math.round(x.la*500),b0=Math.round(x.ln*500),k=nk(x);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const y of S[(a0+i)+','+(b0+j)]||[])if(nk(y)===k&&km(x,y)<.08)return false;(S[a0+','+b0]=S[a0+','+b0]||[]).push(x);if(x.b!=='Other')return true;const a=Math.round(x.la*500),b=Math.round(x.ln*500);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const y of G[(a+i)+','+(b+j)]||[])if(km(x,y)<.04)return false;return true})}
 function useOSM(list){if(!list||!list.length)return;if(!osmGot){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);osmGot=true}
   const have=new Set(ST.map(x=>x.id));for(const x of list)if(!have.has(x.id))ST.push(x);addSaved();CLIST.length=0;CLIST.push(...new Set(ST.map(s=>s.c)));CLIST.sort();applySaved();renderAll();if(sel&&!ST.find(x=>x.id===sel))sel=null}
 const cellOf=(la,ln)=>Math.round(la*5)/5+','+Math.round(ln*5)/5;const osmDone=new Set();
