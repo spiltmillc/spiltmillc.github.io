@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TankFul Price Scout</title>
+<link rel="icon" href="../icons/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1B355A;--sun:#F28A30;--ink:#0F1B2D;--slate:#4A5563;--line:#E3E7EE;--ok:#0F7B4A}
+*{box-sizing:border-box}
+body{margin:0;font:500 16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand b{font-weight:800;font-size:20px;color:var(--navy)}
+.brand span{color:var(--slate);font-size:15px}
+.routes{display:flex;gap:8px;margin:12px 0 4px;overflow-x:auto}
+.routes button{flex:0 0 auto;min-width:52px;height:44px;border:2px solid var(--navy);border-radius:22px;background:#fff;color:var(--navy);font:700 17px Nunito,sans-serif}
+.routes button.on{background:var(--navy);color:#fff}
+.area{color:var(--slate);font-size:14px;margin:2px 0 8px}
+.prog{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--navy);width:0}
+.prog b{font-weight:700;color:var(--navy);white-space:nowrap}
+main{padding:8px 16px 40px;max-width:640px;margin:0 auto}
+.how{background:#F4F6F9;border-radius:12px;padding:12px 14px;margin:8px 0 14px;font-size:15px;color:var(--slate)}
+.how h2{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--ink)}
+.how ol{margin:0;padding-left:20px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:0 0 auto;font-weight:700;color:var(--navy);font-size:13px;text-align:center}
+.logo img{width:100%;height:100%;object-fit:contain}
+.info{flex:1;min-width:0}
+.nm{font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:14px;color:var(--slate)}
+.done .nm{color:var(--slate)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--ok)}
+.btns{display:flex;gap:6px;flex:0 0 auto}
+.btns a{display:grid;place-items:center;height:44px;padding:0 14px;border-radius:22px;font-weight:700;font-size:15px;text-decoration:none}
+.go{border:2px solid var(--navy);color:var(--navy)}
+.rep{background:var(--sun);color:var(--ink)}
+.done .rep{background:#fff;border:2px solid var(--line);color:var(--slate)}
+.near{width:100%;height:46px;margin:4px 0 8px;border:2px solid var(--navy);border-radius:23px;background:#fff;color:var(--navy);font:700 16px Nunito,sans-serif}
+.all{margin-top:24px}
+.all h2{font-size:16px;font-weight:700;margin:0 0 8px}
+.all table{width:100%;border-collapse:collapse;font-size:15px}
+.all td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.all td:last-child{text-align:right;font-weight:700;color:var(--navy)}
+.err{color:#B42318;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="../icons/icon-192.png" alt=""><b>TankFul</b><span>Price Scout</span></div>
+  <div class="routes" id="routes" role="tablist" aria-label="Route"></div>
+  <div class="area" id="area"></div>
+  <div class="prog"><div class="bar"><i id="barI"></i></div><b id="count">Loading…</b></div>
+</header>
+<main>
+  <div class="how">
+    <h2>Your weekly run</h2>
+    <ol>
+      <li>Go any time from Tuesday 6 AM to Wednesday night.</li>
+      <li>At each station, tap Report and snap the price board.</li>
+      <li>Check the prices, then tap Confirm. Keep the photo.</li>
+    </ol>
+  </div>
+  <button class="near" id="near">Sort by nearest to me</button>
+  <div id="list"></div>
+  <p class="err" id="err"></p>
+  <section class="all"><h2>All routes this week</h2><table id="sum"></table></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PROJECT='tankful-a705d';
+const LOGOS={Petron:'petron',Shell:'shell',Caltex:'caltex',Phoenix:'phoenix',SEAOIL:'seaoil',Unioil:'unioil','Flying V':'flying-v',Cleanfuel:'cleanfuel',Jetti:'jetti'};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=null,done={},route=new URLSearchParams(location.search).get('r')||localStorage.getItem('scoutRoute')||'A',you=null;
+
+// This week starts Tuesday 6 AM Manila time (UTC+8)
+function weekStart(){const now=Date.now(),m=new Date(now+8*3600e3);let d=(m.getUTCDay()-2+7)%7;
+  let s=Date.UTC(m.getUTCFullYear(),m.getUTCMonth(),m.getUTCDate()-d,6)-8*3600e3;if(s>now)s-=7*864e5;return s}
+
+async function loadDone(){const ws=weekStart();let tok='',out={};
+  do{const u=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/reports?pageSize=300&mask.fieldPaths=t`+(tok?'&pageToken='+tok:'');
+    const r=await fetch(u);if(!r.ok)throw new Error('reports '+r.status);const j=await r.json();
+    (j.documents||[]).forEach(d=>{const t=+((d.fields||{}).t||{}).integerValue||0;if(t>=ws)out[d.name.split('/').pop()]=t});tok=j.nextPageToken||''}while(tok);
+  return out}
+
+function km(a,b){const x=(b.ln-a.ln)*Math.PI/180*Math.cos((a.la+b.la)*Math.PI/360),y=(b.la-a.la)*Math.PI/180;return 6371*Math.hypot(x,y)}
+function when(t){return new Date(t).toLocaleString('en-PH',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}
+
+function render(){
+  $('routes').innerHTML='ABCDE'.split('').map(r=>`<button role="tab" class="${r===route?'on':''}" data-r="${r}">${r}</button>`).join('');
+  $('area').textContent='Route '+route+': '+D.routes[route].join(', ');
+  let L=D.s.filter(s=>s.r===route);
+  if(you)L.forEach(s=>s.km=km(you,s)),L.sort((a,b)=>(!!done[a.id]-!!done[b.id])||a.km-b.km);
+  else L.sort((a,b)=>!!done[a.id]-!!done[b.id]);
+  const n=L.filter(s=>done[s.id]).length;$('count').textContent=n+' of '+L.length+' done';$('barI').style.width=(100*n/L.length)+'%';
+  $('list').innerHTML=L.map(s=>{const d=done[s.id],lg=LOGOS[s.b];
+    return `<div class="row${d?' done':''}"><div class="logo">${lg?`<img src="../logos/${lg}.png" alt="${esc(s.b)}">`:esc(s.b)}</div>
+    <div class="info"><div class="nm">${esc(s.n)}</div><div class="sub">${d?`<span class="tag">Done ${when(d)}</span>`:esc(s.c)+(s.km!=null?' · '+s.km.toFixed(1)+' km':'')}</div></div>
+    <div class="btns"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.ln}" target="_blank" rel="noopener">Go</a><a class="rep" href="../?report=${encodeURIComponent(s.id)}">${d?'Again':'Report'}</a></div></div>`}).join('');
+  $('sum').innerHTML='ABCDE'.split('').map(r=>{const R=D.s.filter(s=>s.r===r),k=R.filter(s=>done[s.id]).length;return `<tr><td>Route ${r} · ${esc(D.routes[r].slice(0,3).join(', '))}${D.routes[r].length>3?'…':''}</td><td>${k} / ${R.length}</td></tr>`}).join('')
+    +`<tr><td>Total</td><td>${D.s.filter(s=>done[s.id]).length} / ${D.s.length}</td></tr>`;
+}
+$('routes').onclick=e=>{const r=e.target.dataset.r;if(!r)return;route=r;localStorage.setItem('scoutRoute',r);history.replaceState(null,'','?r='+r);render()};
+$('near').onclick=()=>{if(!navigator.geolocation)return;$('near').textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(p=>{you={la:p.coords.latitude,ln:p.coords.longitude};$('near').textContent='Sorted by nearest';render()},
+  ()=>{$('near').textContent='Turn on location to sort by nearest'},{enableHighAccuracy:true,timeout:15000})};
+(async()=>{
+  D=await (await fetch('stations.json',{cache:'no-cache'})).json();if(!D.routes[route])route='A';render();
+  try{done=await loadDone();render()}catch(e){$('err').textContent='Could not load this week\'s reports. Pull down to refresh.';console.warn(e)}
+  document.addEventListener('visibilitychange',async()=>{if(!document.hidden){try{done=await loadDone();render()}catch(e){}}});
+})();
+</script>
+</body>
+</html>
