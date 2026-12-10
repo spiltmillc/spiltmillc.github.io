@@ -384,7 +384,8 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .rchk{width:28px;height:28px;border-radius:8px;border:2px solid #9aa6b8;background:var(--panel);display:grid;place-items:center;color:#fff;padding:0}
 .rrow.on .rchk{background:var(--navy);border-color:var(--nt)}
 .rn{display:grid;min-width:0}.rn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rn small{color:var(--mute);font-size:13px}
-.rstep{display:flex;align-items:center;gap:6px}.rstep b{font-weight:500;font-size:20px;font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
+.rstep{display:flex;align-items:center;gap:4px}.rstep .rin{width:70px;height:44px;border:1.5px solid var(--card-bd);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:500;font-size:19px;font-variant-numeric:tabular-nums;text-align:center;padding:0 2px}.rstep .rin:focus{outline:none;border-color:var(--orange,#F28A30);box-shadow:0 0 0 3px rgba(242,138,48,.25)}
+.rstep b{font-weight:500;font-size:20px;font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
 .rstep button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--blue2);color:var(--nt);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
 #rSend:disabled{opacity:.5}
 .atst{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 124px);z-index:2500;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:0 8px 24px rgba(15,27,45,.22);padding:12px;display:none;grid-template-columns:40px 1fr auto 36px;gap:10px;align-items:center}
@@ -966,23 +967,27 @@ function calcBox(p,L){const l=calcL||L,amts=[100,200,500,1000];
   <div class="camts">${amts.map(a=>`<div class="camt"><span>₱${a.toLocaleString('en-US')}</span><small>${(a/p.v).toFixed(2)} L</small></div>`).join('')}</div></section>`}
 function report(id,ctx){READTOK++;const s=ST.find(x=>x.id===id);if(ctx&&!ctx.near.some(x=>x.s.id===id))ctx.near.unshift({s,d:km(you,s)});const dist=d=>d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km';
   const rows=PR[s.b].map(([pn,g])=>({pn,g,v:s.p[pn].v,on:false,src:''}));let photo=null;
-  const R=()=>{$('rRows').innerHTML=rows.map((r,i)=>`<div class="rrow ${r.on?'on':''}"><button type="button" class="rchk" data-rt="${i}" aria-pressed="${r.on}" aria-label="Include ${esc(r.pn)}">${r.on?ico('check',18,3):''}</button><span class="rn"><span>${esc(r.pn)}</span><small>${esc(FUELS.find(z=>z.id===r.g).n)}${r.src?' · '+r.src:''}</small></span><span class="rstep"><button type="button" data-rm="${i}" aria-label="Lower ${esc(r.pn)}">−</button><b>${r.v.toFixed(2)}</b><button type="button" data-rp="${i}" aria-label="Raise ${esc(r.pn)}">+</button></span></div>`).join('');
+  const R=()=>{$('rRows').innerHTML=rows.map((r,i)=>`<div class="rrow ${r.on?'on':''}"><button type="button" class="rchk" data-rt="${i}" aria-pressed="${r.on}" aria-label="Include ${esc(r.pn)}">${r.on?ico('check',18,3):''}</button><span class="rn"><span>${esc(r.pn)}</span><small>${esc(FUELS.find(z=>z.id===r.g).n)}${r.src?' · '+r.src:''}</small></span><span class="rstep"><button type="button" data-rm="${i}" aria-label="Lower ${esc(r.pn)}">−</button><input class="rin" data-ri="${i}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" value="${r.v.toFixed(2)}" aria-label="Type the price of ${esc(r.pn)}"><button type="button" data-rp="${i}" aria-label="Raise ${esc(r.pn)}">+</button></span></div>`).join('');
     const n=rows.filter(r=>r.on).length;$('rSend').disabled=!n;$('rSend').textContent=n?`Send ${n} price${n>1?'s':''}`:'Pick a price to send'};
   $('report').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><div style="min-width:0;flex:1"><h2>Report a Price</h2>${ctx?'':`<div class="meta">${esc(SN(s))}</div>`}</div></div>${ctx?`<div class="rstw">${ctx.note?`<p class="rnote">${ico('pin',16,2.4)} ${esc(ctx.note)}</p>`:''}<label class="rst"><span class="rstl">Station</span><span class="rstb">${brandMark(s)}<span class="rstn"><b>${esc(SN(s))}</b><small>${esc(LOC(s))}${ctx.off?'':' · '+dist(km(you,s))}</small></span>${ico('down',20,2.4)}</span><select id="rStSel" aria-label="Change station">${ctx.near.map(x=>`<option value="${x.s.id}" ${x.s.id===id?'selected':''}>${esc(SN(x.s))}, ${esc(LOC(x.s))}${ctx.off?'':' ('+dist(x.d)+')'}</option>`).join('')}</select></label></div>`:''}
   <div class="pb gpb">
   <div class="snap"><label for="rPhoto" class="snapimg"><img id="thumb" class="thumb" alt=""><span class="snapi">${ico('camera',36)}</span></label><b id="snapT">Add a photo of the price board</b><small id="snapS">We read the prices for you. +5 pts</small><div class="snapbtns"><label class="btn" for="rPhoto">${ico('camera',20)} Take Photo</label><label class="btn alt" for="rGallery">${ico('image',20)} From Gallery</label></div><input id="rPhoto" type="file" accept="image/*" capture="environment" hidden><input id="rGallery" type="file" accept="image/*" hidden></div>
-  <section class="gsec"><h2 class="sec">Prices</h2><p class="meta" style="margin:0">Tap a product to include it. Use − and + to fix a price.</p><div id="rRows" class="rrows"></div></section>
+  <section class="gsec"><h2 class="sec">Prices</h2><p class="meta" style="margin:0">Tap a product to include it. Tap a price to type it, or use − and +.</p><div id="rRows" class="rrows"></div></section>
   <button class="btn" id="rSend" disabled>Pick a price to send</button>
   <p class="meta" style="margin:0">Reports show right away. A photo or two matching reports mark a price as verified.</p></div>`;
   $('report').classList.add('on');{const la=$('locAsk');if(la)la.classList.remove('on')}R();if(ctx){const ss=$('rStSel');ss.onchange=()=>{const v=ss.value;open(v);report(v,{near:ctx.near,note:'',off:ctx.off})}}
-  $('rRows').onclick=e=>{const t=e.target.closest('[data-rt]'),mi=e.target.closest('[data-rm]'),pl=e.target.closest('[data-rp]');
+  $('rRows').addEventListener('focusin',e=>{const x=e.target.closest('.rin');if(x)setTimeout(()=>x.select(),0)});
+  $('rRows').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.rin'))e.target.blur()});
+  $('rRows').addEventListener('change',e=>{const x=e.target.closest('.rin');if(!x)return;const r=rows[+x.dataset.ri];const v=parseFloat(String(x.value).replace(',','.'));
+    if(isFinite(v)&&v>=30&&v<=200){r.v=Math.round(v*100)/100;r.on=true;r.src='typed'}else toast('Type a price like 84.70');R()});
+  $('rRows').onclick=e=>{if(e.target.closest('.rin'))return;const t=e.target.closest('[data-rt]'),mi=e.target.closest('[data-rm]'),pl=e.target.closest('[data-rp]');
     if(t){const r=rows[+t.dataset.rt];r.on=!r.on}else if(mi||pl){const r=rows[+(mi||pl).dataset[mi?'rm':'rp']];r.v=Math.round((r.v+(mi?-.05:.05))*100)/100;r.on=true}else{const row=e.target.closest('.rrow');if(!row)return;const r=rows[[...$('rRows').children].indexOf(row)];r.on=!r.on}R()};
   $('rPhoto').onchange=$('rGallery').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const tok=++READTOK;photo=f;const t=$('thumb');t.src=URL.createObjectURL(f);t.style.display='block';$('report').querySelector('.snap').classList.add('has');
     $('snapT').textContent='Reading prices…';$('snapS').textContent='Up to 20 seconds. You can also set prices below now.';
-    const vals=await readBoard(f);if(tok!==READTOK||!$('rRows'))return;
+    const vals=await readBoard(f,v=>Math.min(...rows.map(r=>Math.abs(s.p[r.pn].v-v))));if(tok!==READTOK||!$('rRows'))return;
     if(vals.length){const used=new Set();for(const v of vals){let bi=-1,bd=9;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(s.p[r.pn].v-v);if(d<bd&&d<7){bd=d;bi=i}});if(bi>=0){used.add(bi);Object.assign(rows[bi],{v,on:true,src:'from photo'})}}
       $('snapT').textContent=`Found ${used.size} price${used.size===1?'':'s'}`;$('snapS').textContent='Check them below, then send. Use the buttons to change the photo.'}
-    else{$('snapT').textContent='Photo added';$('snapS').textContent="We couldn't read this photo, but it still counts. Tap the products and set the prices with − and +."}
+    else{$('snapT').textContent='Photo added';$('snapS').textContent="We couldn't read this photo, but it still counts. Tap each price below to type it."}
     R()};
   $('rSend').onclick=()=>{const list=rows.filter(r=>r.on);if(!list.length)return;if(saved.log.filter(x=>Date.now()-x.t<864e5).length+list.length>40){toast('You reached today\'s limit of 40 prices. Thanks for helping!');return}const bad=list.find(r=>{const fd=FUELS.find(x=>x.id===r.g);return r.v<fd.lo-8||r.v>fd.hi+14});
     if(bad){toast(`${bad.pn} at ${peso(bad.v)} looks off. Check the board.`);return}
@@ -1001,12 +1006,13 @@ function deepLink(){const P=new URLSearchParams(location.search),cq=P.get('city'
 let TESS=null;
 function loadTess(){if(TESS)return TESS;TESS=new Promise((ok,no)=>{if(/claude|frame/.test(location.hostname))return no();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=no;document.head.appendChild(sc)});return TESS}
 // Shared: finds LED price lines in an RGBA image and returns black-on-white line crops.
+// Shared: finds LED price lines in an RGBA image and returns black-on-white line crops.
 function otsu(hist){let t=0,sum=0;for(let i=0;i<256;i++){t+=hist[i];sum+=i*hist[i]}let sb=0,wb=0,best=0,th=128;
   for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=t-wb;if(!wf)break;sb+=i*hist[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>best){best=v;th=i}}return th}
 // LED pixels: strongly red (or green) AND in the bright class of those pixels (splits lit segments from the dark red panel).
-function ledMask(d,w,h){const n=w*h,hr=new Float64Array(256),hg=new Float64Array(256);let cr=0,cg=0;
+function ledMask(d,w,h,K){const n=w*h,hr=new Float64Array(256),hg=new Float64Array(256);let cr=0,cg=0;
   for(let p=0;p<n*4;p+=4){const r=d[p],g=d[p+1],b=d[p+2];if(r>110&&r-g>50&&r-b>40){hr[r]++;cr++}else if(g>110&&g-r>50&&g-b>15){hg[g]++;cg++}}
-  const isR=cr>=cg,th=Math.max(150,otsu(isR?hr:hg)),o=new Uint8Array(n);
+  const isR=cr>=cg,o0=otsu(isR?hr:hg),th=Math.max(150,o0+(255-o0)*(K||0)),o=new Uint8Array(n);
   for(let i=0,p=0;i<n;i++,p+=4){const r=d[p],g=d[p+1],b=d[p+2];
     if(isR?(r>=th&&r-g>60&&r-b>40):(g>=th&&g-r>60&&g-b>15))o[i]=1;
     else if(r>230&&g>200&&b>200){/* blown-out LED core: keep only if a colored neighbour, checked below */o[i]=2}}
@@ -1042,20 +1048,38 @@ function parseLine(t){const s=String(t).replace(/[^0-9.]/g,'');let m=s.match(/(\
 // 7-segment reader: no OCR library needed for LED boards.
 const SEG={'1111110':0,'0110000':1,'1101101':2,'1111001':3,'0110011':4,'1011011':5,'1011111':6,'1110000':7,'1110010':7,'1111111':8,'1111011':9,'0111011':4,'1111000':7,'0011111':6,'1110011':9};
 function readSeg(m,w,h,b){const{x:bx,y:by,w:bw,h:bh}=b;const ink=(x,y)=>m[y*w+x]===1;
-  // tighten vertical bounds to rows with ink
   const cols=[];for(let x=bx;x<bx+bw;x++){let c=0,t=bh,bt=0;for(let y=by;y<by+bh;y++)if(ink(x,y)){c++;if(y-by<t)t=y-by;bt=y-by}cols.push({c,t,bt})}
   const runs=[];let s=-1;for(let i=0;i<=cols.length;i++){const on=i<cols.length&&cols[i].c>0;if(on&&s<0)s=i;if(!on&&s>=0){runs.push([s,i]);s=-1}}
-  const cells=[];for(const[a,z]of runs){let t=bh,bt=0;for(let i=a;i<z;i++){if(cols[i].c){t=Math.min(t,cols[i].t);bt=Math.max(bt,cols[i].bt)}}
-    const rh=bt-t+1,rw=z-a;if(rh<bh*0.55)continue; // decimal point or noise
-    if(rw<bh*0.28){cells.push({one:true});continue}
-    const k=Math.max(1,Math.round(rw/(bh*0.62)));for(let q=0;q<k;q++)cells.push({x0:bx+a+Math.floor(q*rw/k),x1:bx+a+Math.floor((q+1)*rw/k),y0:by,y1:by+bh})}
-  let out='';for(const c of cells){if(c.one){out+='1';continue}const W=c.x1-c.x0,H=c.y1-c.y0;
-    const f=(x0,x1,y0,y1)=>{let n=0,t=0;for(let y=Math.floor(c.y0+y0*H);y<c.y0+y1*H;y++)for(let x=Math.floor(c.x0+x0*W);x<c.x0+x1*W;x++){t++;if(ink(x,y))n++}return t?n/t:0};
-    const segs=[f(.3,.7,0,.14),f(.72,1,.14,.44),f(.72,1,.56,.86),f(.3,.7,.86,1),f(0,.28,.56,.86),f(0,.28,.14,.44),f(.3,.7,.43,.57)].map(v=>v>.35?'1':'0').join('');
-    let best=null,bd=9;for(const k in SEG){let d=0;for(let i=0;i<7;i++)if(k[i]!==segs[i])d++;if(d<bd){bd=d;best=SEG[k]}}
-    if(bd>1)return null;out+=best}
-  return out}
-function segValue(s){if(!s||s.length<3||s.length>6)return null;for(const t of[s,s.slice(-4)]){const v=+(t.slice(0,-2)+'.'+t.slice(-2));if(v>=40&&v<=130)return v}return null}
+  const tall=runs.filter(([a,z])=>{let t=bh,bt=0;for(let i=a;i<z;i++)if(cols[i].c){t=Math.min(t,cols[i].t);bt=Math.max(bt,cols[i].bt)}return bt-t+1>=bh*0.55});
+  const ws=tall.map(([a,z])=>z-a).filter(v=>v>bh*0.3&&v<bh*0.8).sort((a,b)=>a-b);const dw=ws.length?ws[ws.length>>1]:bh*0.55;
+  // decode columns [a,z) of the line: returns {d,e} digit and error (0 best), or null
+  const dec=(a,z)=>{const cx0=bx+a,cx1=bx+z;let x0=cx1,x1=cx0,y0=by+bh,y1=by;
+    for(let y=by;y<by+bh;y++)for(let x=cx0;x<cx1;x++)if(ink(x,y)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const W=x1-x0+1,H=y1-y0+1;if(W<1||H<bh*0.55)return{d:'',e:3};
+    let a7=x1,z7=x0;for(let y=y0;y<y0+H*0.7;y++)for(let x=x0;x<=x1;x++)if(ink(x,y)){if(x<a7)a7=x;if(x>z7)z7=x}
+    if(z7-a7+1<H*0.3)return H>=bh*0.8?{d:'1',e:0}:{d:'',e:3};
+    const hz=(fx0,fx1,fy0,fy1)=>{let n=0,t=0;for(let x=Math.floor(x0+fx0*W);x<x0+fx1*W;x++){t++;let k=0;for(let y=Math.floor(y0+fy0*H);y<y0+fy1*H&&!k;y++)k=ink(x,y);n+=k}return t?n/t:0};
+    const vt=(fx0,fx1,fy0,fy1)=>{let n=0,t=0;for(let y=Math.floor(y0+fy0*H);y<y0+fy1*H;y++){t++;let k=0;for(let x=Math.floor(x0+fx0*W);x<x0+fx1*W&&!k;x++)k=ink(x,y);n+=k}return t?n/t:0};
+    const sv=[hz(.3,.7,0,.16),vt(.7,1,.18,.42),vt(.7,1,.58,.82),hz(.3,.7,.84,1),vt(0,.3,.58,.82),vt(0,.3,.18,.42),hz(.3,.7,.4,.6)];
+    let best=null,bd=99;for(const k in SEG){let d=0;for(let i=0;i<7;i++)d+=Math.abs((k[i]==='1'?1:0)-sv[i]);if(d<bd){bd=d;best=SEG[k]}}
+    // too wide for one digit costs extra
+    return{d:String(best),e:bd+(W>dw*1.35?1.5:0)}};
+  const memo=new Map();
+  const solve=(a,z,depth)=>{const key=a*100000+z;if(memo.has(key))return memo.get(key);const one=dec(a,z);let bestR=one;
+    if(z-a>dw*1.2&&depth<4){const cand=[];for(let c=a+Math.max(2,Math.round(bh*0.08));c<z-Math.max(2,Math.round(bh*0.08));c++){const v=cols[c].c,o=cols[c];if(v<=cols[c-1].c&&v<=cols[c+1].c&&v<bh*0.6&&!(v&&o.t<bh*0.2&&o.bt>bh*0.8&&v<bh*0.5))cand.push(c)}
+      cand.sort((p,q)=>cols[p].c-cols[q].c);for(const c of cand.slice(0,6)){const L=solve(a,c,depth+1),R=solve(c+1,z,depth+1);const e=L.e+R.e+0.2;if(e<bestR.e)bestR={d:L.d+R.d,e}}}
+    memo.set(key,bestR);return bestR};
+  let out='',err=0;for(const[a,z]of tall){const r=solve(a,z,0);out+=r.d;err+=r.e}
+  return err/(out.length||1)<1.5?out:null}
+function segValue(s){if(!s||s.length<3||s.length>6)return null;for(const t of(s.length===5&&s[0]==='1'?[s,s.slice(1)]:[s])){const v=+(t.slice(0,-2)+'.'+t.slice(-2));if(v>=40&&v<=130)return v}return null}
+
+// Run the LED reader at a few brightness cut-offs and vote per board line (top to bottom).
+function readLED(d,w,h,near){const lines=[];let lastM=null,lastL=[];
+  for(const K of[0.3,0.45,0.6]){const M=ledMask(d,w,h,K),L=ledLines(M,w,h);if(K===0.3){lastM=M;lastL=L}
+    for(const b of L){const v=segValue(readSeg(M,w,h,b));if(v==null)continue;const cy=b.y+b.h/2;let ln=lines.find(l=>Math.abs(l.cy-cy)<b.h*0.5);if(!ln){ln={cy,votes:{}};lines.push(ln)}ln.votes[v]=(ln.votes[v]||0)+1}}
+  const out=[];for(const l of lines.sort((a,b)=>a.cy-b.cy)){const e=Object.entries(l.votes).map(([v,n])=>[+v,n]);
+    e.sort((a,b)=>b[1]-a[1]||(near?near(a[0])-near(b[0]):0));if(!out.includes(e[0][0]))out.push(e[0][0])}
+  return{vals:out,M:lastM,L:lastL}}
 
 /* Read a board photo: shrink it first (phone photos are huge), try the LED digit reader, then OCR, all within a time limit. */
 async function loadImg(file){let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)})}
@@ -1064,11 +1088,11 @@ async function loadImg(file){let src;try{src=await createImageBitmap(file,{image
 function bmpCanvas(b){const c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').putImageData(new ImageData(b.data,b.width,b.height),0,0);return c}
 let WK=null,READTOK=0;
 function getWorker(){if(!WK)WK=loadTess().then(T=>T.createWorker('eng')).catch(e=>{WK=null;throw e});return WK}
-async function readBoard(file){const T0=Date.now(),LIMIT=20000,left=()=>Math.max(0,LIMIT-(Date.now()-T0));
+async function readBoard(file,near){const T0=Date.now(),LIMIT=20000,left=()=>Math.max(0,LIMIT-(Date.now()-T0));
   const lim=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
   let img;try{img=await lim(loadImg(file),8000)}catch(e){return[]}
   const{d,w,h}=img;let M=null,L=[];
-  try{M=ledMask(d,w,h);L=ledLines(M,w,h);const vals=[];for(const b of L){const v=segValue(readSeg(M,w,h,b));if(v&&!vals.includes(v))vals.push(v)}if(vals.length>=2)return vals}catch(e){}
+  try{const r=readLED(d,w,h,near);M=r.M;L=r.L;if(r.vals.length>=2)return r.vals}catch(e){}
   try{const wk=await lim(getWorker(),left());const out=[];
     if(L.length){await wk.setParameters({tessedit_char_whitelist:'0123456789.',tessedit_pageseg_mode:'7'});
       for(const b of L){const r=await lim(wk.recognize(bmpCanvas(lineBitmap(M,w,h,b))),left());const v=parseLine(r.data.text);if(v&&!out.includes(v))out.push(v)}
