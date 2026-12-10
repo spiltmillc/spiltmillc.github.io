@@ -55,8 +55,8 @@
  ],
  "next": {
   "w": "2026-12-15",
-  "g": null,
-  "d": null,
+  "g": 1.57,
+  "d": -2.45,
   "src": "https://www.fuelprice.ph/fuel-price-next-week"
  }
 }
