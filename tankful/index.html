@@ -521,7 +521,7 @@ html[data-mode=dark] .pick{border-left-color:#5B86C2!important}
 .bdg .medal .mi{position:absolute;inset:0;display:grid;place-items:center}
 .bdg .medal .mck{position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;background:#1B355A;color:#fff;border:2px solid #fff;display:grid;place-items:center}
 .bdg:not(.ok) .medal{opacity:.9}
-.medal .rim{fill:#0F1B2D}html[data-mode=dark] .medal .rim{fill:#C9D3E0}
+.medal .rim,html[data-mode=dark] .medal .rim{fill:#0F1B2D}
 .bdg .medal.ok{animation:mpop .5s ease-out}
 @keyframes mpop{0%{transform:scale(.8)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.bdg .medal.ok{animation:none}}
@@ -533,9 +533,9 @@ html[data-mode=dark] .bdg .bp i{background:#5B86C2}
 .bdg .bdone{margin-top:4px;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--navy);color:#fff}
 
 .bdg:not(.ok) .medal{opacity:1!important}
-.bdg:not(.ok) .medal>svg{filter:saturate(.8);opacity:.78}
-.bdg:not(.ok) .medal .mi{opacity:.85}
-.bdg .medal .mlk{position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--panel);color:var(--mute);border:1.5px solid var(--line);display:grid;place-items:center}
+.bdg:not(.ok) .medal>svg{filter:none;opacity:1}
+.bdg:not(.ok) .medal .mi{opacity:1}
+.bdg .medal .mlk{position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;background:#fff;color:#1B355A;border:2px solid #1B355A;display:grid;place-items:center}
 .bdg.ok .medal{animation:mpop .6s ease-out}
 .bdg.ok .medal::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:shine 3.2s ease-in-out infinite;mix-blend-mode:soft-light;pointer-events:none}
 @keyframes shine{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
