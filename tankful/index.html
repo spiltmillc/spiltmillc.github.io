@@ -497,7 +497,7 @@ html[data-mode=dark] .gsec>h2.sec::before{background:#5B86C2}
 .bdg i{background:var(--navy)!important;color:#fff!important;width:40px;height:40px}
 .bdg .bn{color:var(--nt);font-weight:500}
 .bdg.ok{border:2px solid var(--navy)!important;background:var(--blue2)!important;color:var(--ink)}
-.bdg.ok i{background:#FFC845!important;color:#0F1B2D!important;box-shadow:0 0 0 2px var(--navy)}
+
 .badges .bdg:not(.ok) i{opacity:.92}
 .kpis div{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%)!important;border:0!important;box-shadow:0 6px 14px rgba(27,53,90,.22)}
 html[data-mode=dark] .kpis div{box-shadow:none}
@@ -512,6 +512,85 @@ html[data-mode=dark] .snap{border-color:#5B86C2!important}
 .hist li span:last-child{color:var(--nt)}
 .pick{border-left:4px solid var(--navy)!important}
 html[data-mode=dark] .pick{border-left-color:#5B86C2!important}
+
+/* Medal badges (Camille, Dec 10: badge bigger than its text, more fun) */
+.badges{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.bdg{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px!important;padding:14px 10px 12px!important}
+.bdg .medal{position:relative;display:block;width:96px;height:96px;margin-bottom:4px;filter:drop-shadow(0 3px 4px rgba(15,27,45,.25))}
+.bdg .medal svg{display:block}
+.bdg .medal .mi{position:absolute;inset:0;display:grid;place-items:center}
+.bdg .medal .mck{position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;background:#1B355A;color:#fff;border:2px solid #fff;display:grid;place-items:center}
+.bdg:not(.ok) .medal{opacity:.9}
+.medal .rim{fill:#0F1B2D}html[data-mode=dark] .medal .rim{fill:#C9D3E0}
+.bdg .medal.ok{animation:mpop .5s ease-out}
+@keyframes mpop{0%{transform:scale(.8)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bdg .medal.ok{animation:none}}
+.bdg .bn{font-size:15px!important;line-height:1.2}
+.bdg .meta{font-size:12px;line-height:1.3;color:var(--mute)}
+.bdg .bp{width:80%;height:6px;border-radius:999px;background:var(--blue2);overflow:hidden;margin-top:4px}
+.bdg .bp i{display:block;height:100%;border-radius:999px;background:var(--navy)}
+html[data-mode=dark] .bdg .bp i{background:#5B86C2}
+.bdg .bdone{margin-top:4px;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--navy);color:#fff}
+
+.bdg:not(.ok) .medal{opacity:1!important}
+.bdg:not(.ok) .medal>svg{filter:saturate(.8);opacity:.78}
+.bdg:not(.ok) .medal .mi{opacity:.85}
+.bdg .medal .mlk{position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--panel);color:var(--mute);border:1.5px solid var(--line);display:grid;place-items:center}
+.bdg.ok .medal{animation:mpop .6s ease-out}
+.bdg.ok .medal::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:shine 3.2s ease-in-out infinite;mix-blend-mode:soft-light;pointer-events:none}
+@keyframes shine{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+#cel{position:fixed;inset:0;z-index:9000;background:rgba(15,27,45,.72);display:grid;place-items:center;padding:24px;animation:fin .25s ease-out}
+@keyframes fin{from{opacity:0}}
+.celc{position:relative;z-index:2;background:var(--panel);color:var(--ink);border-radius:var(--r-l);padding:22px 22px 14px;text-align:center;max-width:340px;width:100%;display:grid;justify-items:center;gap:6px;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:6px solid #FFC845}
+.celk{font:800 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#FFC845;color:#0F1B2D;padding:6px 12px;border-radius:999px}
+.celp .medal{width:160px;height:160px;position:relative;display:block;animation:cpop .9s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 6px 10px rgba(15,27,45,.3))}
+.celp .medal>svg{width:160px;height:160px}.celp .medal .mi{position:absolute;inset:0;display:grid;place-items:center}.celp .medal .mi svg{width:56px;height:56px}
+.celp .medal .mck{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;background:#1B355A;color:#fff;border:3px solid #fff;display:grid;place-items:center}
+@keyframes cpop{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.12) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.celc h2{margin:4px 0 0;font:700 24px/1.15 Nunito,system-ui,sans-serif;color:var(--nt)}
+.celc p{margin:0 0 8px;color:var(--mute)}
+.celc .btn{width:100%}.celc .lnk{background:none;border:0;color:var(--nt);text-decoration:underline;min-height:44px;font:inherit}
+.cfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.cfx i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{top:110%;transform:rotate(720deg) translateX(40px)}}
+@media (prefers-reduced-motion:reduce){.cfx{display:none}.celp .medal,.bdg.ok .medal,.bdg.ok .medal::after{animation:none}}
+
+.avx{border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;font-weight:500;box-sizing:border-box}
+.avx img{width:100%;height:100%;object-fit:cover;display:block}
+.av{background:none!important;overflow:visible}
+.mecard{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--card-bd);border-radius:var(--r-m);padding:14px;box-shadow:var(--card-sh)}
+.mecard .mcn{font:700 20px/1.2 Nunito,system-ui,sans-serif;color:var(--nt)}
+.mecard .lnk,#avPane .lnk{background:none;border:0;padding:0;min-height:36px;color:var(--nt);text-decoration:underline;font:inherit;cursor:pointer}
+.avbtn{position:relative;border:0;background:none;padding:0;border-radius:50%;cursor:pointer}
+.avbtn .avx{box-shadow:0 0 0 3px var(--panel),0 0 0 5px #FFC845}
+.aved{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;border:2px solid var(--panel);display:grid;place-items:center}
+.avbig{display:grid;place-items:center;padding:8px 0}.avbig .avx{box-shadow:0 0 0 4px var(--panel),0 0 0 7px #FFC845}
+.avup{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;justify-items:center}
+.avopt{width:64px;height:64px;border-radius:50%;border:3px solid transparent;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,27,45,.2)}
+.avopt.on{border-color:var(--panel);box-shadow:0 0 0 3px var(--nt)}
+
+#landing{position:fixed;inset:0;z-index:8000;overflow-y:auto;background:var(--bg2,#f6f8fb);transition:opacity .3s,transform .3s;-webkit-overflow-scrolling:touch}
+#landing.out{opacity:0;transform:translateY(-12px)}
+body.landing-on #dock{display:none!important}
+.lhero{background:linear-gradient(160deg,#1B355A 0%,#24497a 100%);color:#fff;padding:40px 24px 36px;display:grid;justify-items:center;text-align:center;gap:14px;border-radius:0 0 28px 28px}
+.llogo{display:flex;align-items:center;gap:10px;font:800 30px/1 Nunito,system-ui,sans-serif}
+.lhero h1{margin:8px 0 0;font:700 32px/1.15 Nunito,system-ui,sans-serif;max-width:340px}
+.lsub{margin:0;color:#FFB547;font-size:18px;max-width:320px}
+.lcta{background:#fff!important;color:#1B355A!important;width:100%;max-width:340px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:52px;font-size:17px}
+.llink{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;min-height:44px}
+.lbody{padding:22px 16px 40px;display:grid;gap:16px;max-width:560px;margin:0 auto}
+.lsec{background:var(--panel);border:1px solid var(--card-bd);border-radius:var(--r-m);padding:18px;box-shadow:var(--card-sh);display:grid;gap:12px}
+.lsec h2{margin:0;font:700 20px/1.2 Nunito,system-ui,sans-serif;color:var(--nt)}
+.lsec p{margin:0;color:var(--ink);line-height:1.5}
+.lf{display:flex;gap:14px;align-items:flex-start}
+.lfi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
+.lf h3{margin:2px 0 2px;font:700 16px/1.2 Nunito,system-ui,sans-serif;color:var(--ink)}
+.lf p{font-size:14px;color:var(--mute)}
+.lwho{display:flex;flex-wrap:wrap;gap:8px}.lwho span{background:var(--blue2);color:var(--nt);border-radius:999px;padding:8px 14px;font-size:15px}
+.lpins{display:flex;justify-content:center;gap:10px}.lpins .medal{position:relative;width:84px;height:84px;display:block;filter:drop-shadow(0 3px 4px rgba(15,27,45,.25))}.lpins .medal>svg{width:84px;height:84px}.lpins .medal .mi{position:absolute;inset:0;display:grid;place-items:center}.lpins .medal .mck{display:none}
+.lpins .medal .rim{fill:#0F1B2D}html[data-mode=dark] .lpins .medal .rim{fill:#C9D3E0}
+.lcta2{width:100%;min-height:52px;font-size:17px}
 </style>
 </head>
 <body>
@@ -682,7 +761,7 @@ const ST=S.split('\n').map((l,i)=>{const[b,n,la,ln,c]=l.split('|');const off=BR[
 const KEY='tankful.proto.v2';let saved={r:{},pts:0,log:[]},cloudR={},stT=0;
 const FBCFG={apiKey:"AIzaSyD04T24DKcowUBaOWrvyzsqWGIxKLfEfqg",authDomain:location.hostname==="spiltmillc.github.io"?"spiltmillc.github.io":"tankful-a705d.firebaseapp.com",projectId:"tankful-a705d",storageBucket:"tankful-a705d.firebasestorage.app",messagingSenderId:"207933503975",appId:"1:207933503975:web:7d95c9bd3448036258e542"};let fb=null,cloudT=null,cloudReady=false;
 try{saved=Object.assign(saved,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}cloudSave()};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}cloudSave();if(!persist.busy)setTimeout(checkBadges,350)};
 const applySaved=()=>{for(const id in cloudR){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in cloudR[id]){const c=cloudR[id][f],o=s.p[f];if(!o||o.est||(c.t||0)>(o.t||0))s.p[f]=Object.assign({},c,{by:saved.user&&c.uid===saved.user.uid?'You':c.by})}}for(const id in saved.r){const s=ST.find(x=>x.id===id);if(!s)continue;for(const f in saved.r[id])s.p[f]=Object.assign({},saved.r[id][f])}};
 applySaved();
 let fuel=saved.defFuel||'g91',veh=saved.veh||'moto',sort='cheap',sel=null,q='',you={la:14.619,ln:121.053},setting=false;
@@ -705,13 +784,13 @@ const ROADS=[{n:'EDSA',m:1,p:[[14.657,120.984],[14.657,121.0],[14.656,121.02],[1
 {n:'Alabang-Zapote',m:0,p:[[14.445,120.97],[14.445,121.0],[14.43,121.03],[14.42,121.046]]},
 {n:'Sucat',m:0,p:[[14.48,120.99],[14.48,121.02],[14.465,121.045]]}];
 const CITIES=[['Quezon City',14.665,121.045],['Caloocan',14.668,120.99],['Valenzuela',14.705,120.96],['Malabon',14.672,120.948],['Manila',14.598,120.982],['San Juan',14.603,121.028],['Mandaluyong',14.58,121.033],['Pasig',14.575,121.09],['Marikina',14.645,121.112],['Makati',14.556,121.022],['Taguig',14.525,121.062],['Pasay',14.54,120.995],['Parañaque',14.47,121.005],['Las Piñas',14.44,120.982],['Muntinlupa',14.405,121.032],['Manila Bay',14.52,120.94],['Laguna de Bay',14.44,121.09]];
-const APP_NAME='TankFul',BUILD='Dec 10, 8:05 AM';
+const APP_NAME='TankFul',BUILD='Dec 10, 8:20 AM';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=v=>(v<0?'-':'')+'₱'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ago=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago'};
 const fresh=p=>p.est?['est',p.far?'Estimate, not reported yet':'Estimate from DOE range, '+EST.lbl]:(Date.now()-p.t<24*H?['ok','Reported '+ago(p.t)+(p.n>1?' · '+p.n+' confirms':'')]:['old','Reported '+ago(p.t)]);
-const IC={check:'<path d="M5 12l5 5 9-10"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',starOn:'<path fill="currentColor" d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',peso:'<path d="M8 20V4h5a4 4 0 0 1 0 8H8M5 7.5h14M5 10.5h14"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/>',fuel:'<path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M3 20h12M7 8h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',car:'<path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 17h.01"/>',gear:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',nav:'<path d="M12 3l7 18-7-4-7 4z"/>',shout:'<path d="M3 9.5v5h3l8 4.5v-14l-8 4.5z"/><path d="M6 14.5l1.2 5h2.6"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M19.8 7a7 7 0 0 1 0 10"/>'};
+const IC={check:'<path d="M5 12l5 5 9-10"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',starOn:'<path fill="currentColor" d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',peso:'<path d="M8 20V4h5a4 4 0 0 1 0 8H8M5 7.5h14M5 10.5h14"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/>',fuel:'<path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15M3 20h12M7 8h4M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',car:'<path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 17h.01"/>',gear:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',nav:'<path d="M12 3l7 18-7-4-7 4z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',shout:'<path d="M3 9.5v5h3l8 4.5v-14l-8 4.5z"/><path d="M6 14.5l1.2 5h2.6"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M19.8 7a7 7 0 0 1 0 10"/>'};
 const ico=(k,z=22,w=2)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
 const LOGO={};/* brand logo files go in logos/<slug>.png; initials show until a file exists */
@@ -762,7 +841,7 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   m.on('click',e=>{if(adding){adding=false;wrap.classList.remove('setting');$('hint').textContent='Tap the map where you are';addForm(e.latlng.lat,e.latlng.lng);return}if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
   m.on('locationfound',e=>{locating=false;if(firstLoad){clearTimeout(firstLoad);firstLoad=null}setTimeout(()=>{watchMe();atStation()},500);$('locAsk').classList.remove('on');you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
   m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;locAsk(e&&e.code===1);return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
-  if(!/claude|frame/.test(location.hostname)){quietLoc=true;findMe();locAsk(false)}
+  if(!/claude|frame/.test(location.hostname)){const go=()=>{quietLoc=true;findMe();locAsk(false)};let seen=1;try{seen=localStorage.getItem('tankful.seen')||/[?&](report|city)=/.test(location.search)}catch(e){}if(!seen)window.landAfter=go;else go()}
   new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
   drawPins()}
 let locating=false,quietLoc=false;
@@ -891,15 +970,43 @@ function commit(s,f,val,msg,pts,photo){const before=JSON.stringify(saved),prevP=
 let tt;function toast(m,u){$('tMsg').textContent=m;$('tUndo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
 $('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').classList.remove('on')};
 $('meBtn').onclick=()=>{if(!saved.user){needSign(()=>{},(saved.pts?'You have '+saved.pts+' points on this phone. ':'')+'Sign in to keep your points and badges.');return}openMenu()};
+
+const AVS=[['car','#1B355A','#fff'],['moto','#F28A30','#0F1B2D'],['truck','#0B7A70','#fff'],['wheel','#FFC845','#0F1B2D'],['sun','#F28A30','#0F1B2D'],['star','#1B355A','#FFC845'],['bike','#0B7A70','#fff'],['smile','#FFC845','#0F1B2D']];
+const AVP={car:'<path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',
+ moto:'<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5h5l3-6h-3.5M14.5 6.5h2.5l1.5 4M5.5 16.5l3-5h4.5"/>',
+ truck:'<path d="M2 6h11v10H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/>',
+ wheel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5h6M14.5 10.5h6M12 14.5V21"/>',
+ sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ bike:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-7h6l3 7M9.5 9L12 16h-6.5M14 6h3"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5a5 5 0 0 0 8 0"/><path d="M9 9.5v.5M15 9.5v.5" stroke-width="3"/>'};
+function avHTML(px){const a=saved.av,u=saved.user||{name:'?'};
+  if(a&&a.t==='img'&&a.d)return `<span class="avx" style="width:${px}px;height:${px}px"><img src="${a.d}" alt=""></span>`;
+  if(a&&a.t==='set'&&AVS[a.k]){const [k,bg,fg]=AVS[a.k];return `<span class="avx" style="width:${px}px;height:${px}px;background:${bg};color:${fg}"><svg width="${Math.round(px*.56)}" height="${Math.round(px*.56)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AVP[k]}</svg></span>`}
+  return `<span class="avx" style="width:${px}px;height:${px}px;background:var(--navy);color:#fff;font-size:${Math.round(px*.42)}px">${esc((u.name||'?').slice(0,1).toUpperCase())}</span>`}
+function avPick(){const P=$('avPane')||(()=>{const x=document.createElement('section');x.className='pane';x.id='avPane';document.body.appendChild(x);return x})();
+  const cur=saved.av||{};
+  P.innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Profile Photo</h2></div><div class="pb gpb">
+  <div class="avbig">${avHTML(120)}</div>
+  <label class="btn avup">${ico('camera',20)} Upload a photo<input type="file" accept="image/*" hidden id="avFile"></label>
+  <section class="gsec"><h2 class="sec">Pick an Avatar</h2><div class="avgrid">${AVS.map((x,i)=>`<button class="avopt ${cur.t==='set'&&cur.k===i?'on':''}" data-av="${i}" aria-label="Avatar ${i+1}" aria-pressed="${cur.t==='set'&&cur.k===i}" style="background:${x[1]};color:${x[2]}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AVP[x[0]]}</svg></button>`).join('')}</div></section>
+  ${cur.t?'<button class="lnk" data-avclear>Use my initial instead</button>':''}<p class="meta">Your photo stays on your phone and in your account. Other drivers don't see it.</p></div>`;
+  P.classList.add('on');
+  P.onclick=e=>{if(e.target.closest('[data-close]')){P.classList.remove('on');return}
+    const o=e.target.closest('[data-av]');if(o){saved.av={t:'set',k:+o.dataset.av};persist();avDone();return}
+    if(e.target.closest('[data-avclear]')){delete saved.av;persist();avDone()}};
+  $('avFile').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256;c.width=c.height=z;const m=Math.min(im.width,im.height),g=c.getContext('2d');g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);saved.av={t:'img',d:c.toDataURL('image/jpeg',.82)};persist();avDone()};im.src=r.result};r.readAsDataURL(f)}}
+function avDone(){avPick();if($('mePane').classList.contains('on'))openProfile();toast('Profile photo updated.')}
 function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
   $('mePane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>${esc(saved.user.name)}</h2></div><div class="pb gpb">
+  <div class="mecard"><button class="avbtn" data-avedit aria-label="Change profile photo">${avHTML(76)}<span class="aved">${ico('camera',14,2.4)}</span></button><div><div class="mcn">${esc(saved.user.name)}</div><div class="meta">${saved.pts} points · ${badges().filter(b=>b.ok).length} badges</div><button class="lnk" data-avedit>Change photo</button></div></div>
   ${totalHTML()}
-  <section class="gsec"><h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}"><i aria-hidden="true">${ico(b.ic,22)}</i><span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span></div>`).join('')}</div></section>
+  <section class="gsec"><h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}">${medal(b)}<span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span>${b.ok?'<span class="bdone">Earned</span>':`<span class="bp" role="progressbar" aria-label="${b.n} progress" aria-valuenow="${Math.round((b.pc||0)*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round((b.pc||0)*100)}%"></i></span>`}</div>`).join('')}</div></section>
   <h2 class="sec">Helping Other Drivers</h2>
   <div class="kpis"><div><span class="kk">Points</span><b>${saved.pts}</b></div><div><span class="kk">Reports</span><b>${n}</b></div><div><span class="kk">Stations</span><b>${st}</b></div></div>
   <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(SN(s))} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
   </div>`;$('mePane').classList.add('on')}
-$('mePane').onclick=e=>{if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}{const rb=e.target.closest('[data-reset]');if(rb)clearData(rb)}if(e.target.closest('[data-out]'))signOut()};
+$('mePane').onclick=e=>{if(e.target.closest('[data-avedit]')){avPick();return}if(e.target.closest('[data-close]'))$('mePane').classList.remove('on');if(e.target.closest('[data-garage]')){$('mePane').classList.remove('on');garage()}{const rb=e.target.closest('[data-reset]');if(rb)clearData(rb)}if(e.target.closest('[data-out]'))signOut()};
 let listN=30,afterSign=null,signDone=u=>{saved.user=u;persist();applyCar(curCar());$('signPane').classList.remove('on');renderAll();const f=afterSign;afterSign=null;if(!saved.onb)onboard(0,f);else{toast('Welcome back, '+u.name+'!');if(f)f()}};
 function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
   if(!fb&&FBCFG&&!/claude|frame/.test(location.hostname)){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><div class="pb"><p style="margin:0">Getting sign in ready…</p></div>`;$('signPane').classList.add('on');(cloudP||Promise.resolve()).then(()=>{if(!$('signPane').classList.contains('on'))return;if(fb)needSign(fn,why);else $('signPane').querySelector('.pb').innerHTML='<p style="margin:0">Sign in isn\'t available right now. Check your connection and try again.</p>'});return}
@@ -994,11 +1101,52 @@ function totalHTML(){let ms=0,mspent=0,al=0,cnt=0;const rows=saved.cars.map(c=>{
   return`<div class="hero2"><div class="htop"><span class="hv">Total savings · all vehicles</span></div><div><span class="hk">Saved this month</span><b class="hb">${peso(ms)}</b><span class="hk">compared with the local average price</span></div><div class="hfoot">${peso(al)} saved all time · ${peso(mspent)} spent this month</div></div>
   ${rows.length?`<section class="gsec"><h2 class="sec">By Vehicle</h2><div class="vbars">${rows.map(r=>`<div class="vb"><span>${esc(r.c.name)}</span><div class="bud"><i style="width:${Math.max(0,r.sv)/mx*100}%"></i></div><span class="meta">${peso(r.sv)}</span></div>`).join('')}</div><span class="meta">${cnt} fill-up${cnt===1?'':'s'} logged.</span></section>`:''}`}
 function badges(){const L=saved.log,photo=Object.values(saved.r).some(o=>Object.values(o).some(x=>x.photo)),byCity={};L.forEach(r=>{const s=ST.find(x=>x.id===r.s);if(s)byCity[s.c]=(byCity[s.c]||0)+1});const top=Object.entries(byCity).sort((a,b)=>b[1]-a[1])[0],al=saved.cars.reduce((a,c)=>a+c.fills.reduce((x,f)=>x+(f.avg-f.v)*f.l,0),0);
-  return[{ic:'star',n:'First Report',ok:L.length>=1,d:'You helped the first driver.',prog:'Report one price'},
-  {ic:'camera',n:'Photo Proof',ok:photo,d:'Reported with a price board photo.',prog:'Add a photo to a report'},
-  {ic:'award',n:'Trusted Reporter',ok:L.length>=10,d:'10 prices reported.',prog:`${Math.min(L.length,10)} of 10 reports`},
-  {ic:'home',n:'Local Hero',ok:!!top&&top[1]>=5,d:top?'Top reporter in '+top[0]+'.':'',prog:`${top?top[1]:0} of 5 reports in one city`},
-  {ic:'peso',n:'Smart Saver',ok:al>=500,d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`}]}
+  return[{ic:'star',n:'First Report',ok:L.length>=1,pc:Math.min(1,L.length),d:'You helped the first driver.',prog:'Report one price'},
+  {ic:'camera',n:'Photo Proof',ok:photo,pc:photo?1:0,d:'Reported with a price board photo.',prog:'Add a photo to a report'},
+  {ic:'award',n:'Trusted Reporter',ok:L.length>=10,pc:Math.min(1,L.length/10),d:'10 prices reported.',prog:`${Math.min(L.length,10)} of 10 reports`},
+  {ic:'home',n:'Local Hero',ok:!!top&&top[1]>=5,pc:Math.min(1,(top?top[1]:0)/5),d:top?'Top reporter in '+top[0]+'.':'',prog:`${top?top[1]:0} of 5 reports in one city`},
+  {ic:'peso',n:'Smart Saver',ok:al>=500,pc:Math.min(1,Math.max(0,al)/500),d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`}]}
+const PINS={'First Report':['circle','#F28A30','#0F1B2D'],'Photo Proof':['hex','#0B7A70','#fff'],'Trusted Reporter':['shield','#1B355A','#FFC845'],'Local Hero':['burst','#FFC845','#0F1B2D'],'Smart Saver':['diamond','#2C4F80','#FFC845']};
+function pinShape(k,o){if(k==='circle')return `<circle cx="44" cy="44" r="${40-o}"/>`;
+  if(k==='hex'){let q='';for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;q+=(44+(41-o)*Math.cos(a)).toFixed(1)+','+(44+(41-o)*Math.sin(a)).toFixed(1)+' '}return `<polygon points="${q}" stroke-linejoin="round"/>`}
+  if(k==='shield'){const t=3+o,l=8+o,r=80-o,b=85-o*1.3;return `<path d="M44 ${t}C56 ${t+7} 68 ${t+9} ${r} ${t+9}V${44}C${r} ${62} 62 ${b-8} 44 ${b}C26 ${b-8} ${l} 62 ${l} 44V${t+9}C20 ${t+9} 32 ${t+7} 44 ${t}z"/>`}
+  if(k==='burst'){let q='';for(let i=0;i<24;i++){const a=Math.PI*2*i/24-Math.PI/2,r=(i%2?36:42)-o;q+=(44+r*Math.cos(a)).toFixed(1)+','+(44+r*Math.sin(a)).toFixed(1)+' '}return `<polygon points="${q}" stroke-linejoin="round"/>`}
+  const d=40-o;return `<rect x="${44-d*.72}" y="${44-d*.72}" width="${d*1.44}" height="${d*1.44}" rx="${12-o/3}" transform="rotate(45 44 44)"/>`}
+function medal(b){const [k,f,ic]=PINS[b.n]||['circle','#1B355A','#fff'];
+  return `<span class="medal ${b.ok?'ok':''}" aria-hidden="true"><svg viewBox="0 0 88 88" width="96" height="96"><g class="rim">${pinShape(k,0)}</g><g fill="${f}">${pinShape(k,4)}</g><g fill="none" stroke="${ic==='#0F1B2D'?'rgba(15,27,45,.55)':'rgba(255,255,255,.75)'}" stroke-width="1.6" stroke-dasharray="3 3">${pinShape(k,9)}</g><ellipse cx="32" cy="24" rx="12" ry="6" fill="#fff" opacity=".28" transform="rotate(-30 32 24)"/></svg><span class="mi" style="color:${ic}">${ico(b.ic,34,2.4)}</span>${b.ok?`<span class="mck">${ico('check',14,3)}</span>`:`<span class="mlk">${ico('lock',13,2.4)}</span>`}</span>`}
+
+function checkBadges(){try{if(typeof badges!=='function')return;const now=badges().filter(b=>b.ok).map(b=>b.n);
+  if(!Array.isArray(saved.bOk)){saved.bOk=now;persist.busy=1;persist();persist.busy=0;return}
+  const fresh=badges().filter(b=>b.ok&&!saved.bOk.includes(b.n));if(!fresh.length)return;
+  saved.bOk=now;persist.busy=1;persist();persist.busy=0;fresh.forEach((b,i)=>setTimeout(()=>celebrate(b),i*400))}catch(e){}}
+let celQ=[];function celebrate(b){if(document.getElementById('cel')){celQ.push(b);return}
+  const C=['#F28A30','#FFC845','#0B7A70','#1B355A','#fff'],bits=Array.from({length:44},(_,i)=>`<i style="left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${(Math.random()*.6).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
+  const d=document.createElement('div');d.id='cel';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Badge earned: '+b.n);
+  d.innerHTML=`<div class="cfx" aria-hidden="true">${bits}</div><div class="celc"><span class="celk">Badge Earned!</span><div class="celp">${medal({...b,ok:true})}</div><h2>${esc(b.n)}</h2><p>${esc(b.d||'')}</p><button class="btn" data-cok>Woohoo!</button><button class="lnk" data-cme>See my badges</button></div>`;
+  document.body.appendChild(d);d.querySelector('[data-cok]').focus();if(navigator.vibrate)try{navigator.vibrate([30,40,60])}catch(e){}
+  d.onclick=e=>{const me=e.target.closest('[data-cme]');if(e.target.closest('[data-cok]')||me||e.target===d){d.remove();if(me&&saved.user)openProfile();if(celQ.length)celebrate(celQ.shift())}}}
+
+window.landAfter=window.landAfter||null;
+function showLanding(){if($('landing'))return;const lg=$('homeBtn').querySelector('svg').outerHTML.replace(/stroke="#1B355A"/g,'stroke="#F28A30"').replace(/fill="#F28A30"/g,'fill="#FFFFFF"').replace(/fill="#1B355A"/g,'fill="#F28A30"').replace('width="32" height="32"','width="64" height="64"');
+  const f=(ic,t,d,c)=>`<div class="lf"><span class="lfi" style="background:${c[0]};color:${c[1]}">${ico(ic,26,2.2)}</span><div><h3>${t}</h3><p>${d}</p></div></div>`;
+  const L=document.createElement('section');L.id='landing';L.setAttribute('aria-label','Welcome to TankFul');
+  L.innerHTML=`<div class="lhero"><div class="llogo">${lg}<span>TankFul</span></div><h1>Cheaper gas, for moments that last.</h1><p class="lsub">Cheapest gas near you, and the best day to fill up.</p><button class="btn lcta" data-lgo>${ico('pin',20,2.2)} Find cheap gas near me</button><button class="llink" data-lgo>Just show me the map</button></div>
+  <div class="lbody">
+  <section class="lsec"><h2>Why We Built TankFul</h2><p>Every peso saved on gas is a peso for family, for the people you love, and for the moments that matter. TankFul helps every Filipino driver make smart gas choices and stay within a monthly budget.</p></section>
+  <section class="lsec"><h2>What You Get</h2>
+  ${f('pin','Cheapest Gas Near You','See prices at stations around you on one map, with your brand and fuel.',['#1B355A','#fff'])}
+  ${f('cal','Best Day to Fill Up','Prices move every Tuesday. We tell you whether to fill up now or wait.',['#F28A30','#0F1B2D'])}
+  ${f('bolt','First With Tuesday Prices','Drivers report new prices the moment they change, so you know before you go.',['#FFC845','#0F1B2D'])}
+  ${f('shout','Shout Out a Price','Snap the price board or type it. Help other drivers and earn badges.',['#0B7A70','#fff'])}
+  </section>
+  <section class="lsec"><h2>Made for Every Driver</h2><div class="lwho">${['Delivery riders','TNVS drivers','Moms on the school run','Weekend road trippers','Everyday car owners'].map(x=>`<span>${x}</span>`).join('')}</div></section>
+  <section class="lsec lfree"><h2>Free, and Built by Drivers</h2><p>TankFul is free. Prices come from public DOE ranges and from drivers like you. No ads in your way.</p><div class="lpins">${badges().slice(0,3).map(b=>medal({...b,ok:true})).join('')}</div></section>
+  <button class="btn lcta2" data-lgo>Find cheap gas near me</button>
+  </div>`;
+  document.body.appendChild(L);document.body.classList.add('landing-on');L.scrollTop=0;
+  L.onclick=e=>{if(e.target.closest('[data-lgo]')){try{localStorage.setItem('tankful.seen','1')}catch(x){}L.classList.add('out');document.body.classList.remove('landing-on');setTimeout(()=>L.remove(),300);const a=window.landAfter;window.landAfter=null;if(a)a();else if(e.target.closest('.lcta,.lcta2')&&typeof findMe==='function'){quietLoc=false;findMe()}}}}
+try{if(!localStorage.getItem('tankful.seen')&&!/[?&](report|city)=/.test(location.search))showLanding()}catch(e){}
+window.__celebrate=n=>celebrate(badges().find(b=>b.n===n)||badges()[0]);
 let onbNext=null,onbAfter=null;
 function TC(t){const TC_S=new Set(['a','an','the','and','but','or','for','nor','on','at','to','by','in','of','per','vs','via']);const w=String(t).split(' ');return w.map((x,i)=>{const l=x.toLowerCase();if(i&&i<w.length-1&&TC_S.has(l))return l;return /^[a-z]/.test(x)?x.split('-').map(y=>y.charAt(0).toUpperCase()+y.slice(1)).join('-'):x}).join(' ')}
 const TIPS=[['<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5v4h-2M5 17H3v-4h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>','Pick today\'s vehicle','Tap your vehicle at the top. We set its station and gas for you.'],
@@ -1030,18 +1178,18 @@ const isDark=()=>document.documentElement.dataset.mode==='dark';
 function setMode(d){if(d)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;try{localStorage.setItem('tankful.mode',d?'dark':'light')}catch(e){}const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#0B1220':'#1B355A';document.querySelectorAll('.tgl[data-go=dark]').forEach(b=>b.setAttribute('aria-checked',d))}
 const darkRow=()=>`<button class="tgl" data-go="dark" role="switch" aria-checked="${isDark()}"><span>${ico('moon')}Dark mode</span><span class="sw" aria-hidden="true"></span></button>`;
 function openMenu(){const u=saved.user,nb=badges().filter(b=>b.ok).length;
-  if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="help">${ico('help')}How it works</button>${darkRow()}</div>`;
+  if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button>${darkRow()}</div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50);return}
-  $('drawer').innerHTML=`<div class="mhead"><span class="av">${esc(u.name.slice(0,1).toUpperCase())}</span><div><div class="mn">${esc(u.name)}</div><div class="meta">${saved.pts} pts · ${nb} badge${nb===1?'':'s'}</div></div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div>
+  $('drawer').innerHTML=`<div class="mhead"><span class="av">${avHTML(44)}</span><div><div class="mn">${esc(u.name)}</div><div class="meta">${saved.pts} pts · ${nb} badge${nb===1?'':'s'}</div></div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div>
   <div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="profile">${ico('user')}Profile and savings</button><button data-go="garage">${ico('car')}My vehicles</button><button data-go="favs">${ico('star')}Favorite stations</button></div>
-  <div class="mlist"><button data-go="help">${ico('help')}How it works</button>${darkRow()}<button data-go="settings">${ico('gear')}Settings</button><button data-go="out">${ico('out')}Sign out</button></div>`;
+  <div class="mlist"><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button>${darkRow()}<button data-go="settings">${ico('gear')}Settings</button><button data-go="out">${ico('out')}Sign out</button></div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50)}
 function closeMenu(){$('menu').classList.remove('on');$('menu').setAttribute('aria-hidden','true')}
-function closePanes(){for(const id of['favPane','setPane','fillPane','carEdit','garage','mePane','detail','report'])$(id).classList.remove('on')}
+function closePanes(){for(const id of['favPane','setPane','fillPane','carEdit','garage','mePane','detail','report','avPane'])$(id)?.classList.remove('on')}
 $('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;if(k==='dark'){setMode(!isDark());return}closeMenu();if(k==='signin'){$('meBtn').click();return}closePanes();
   if(k==='profile')openProfile();else if(k==='garage')garage();else if(k==='add')editCar(null);else if(k==='favs')openFavs();
   else if(k==='alerts'){saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Price alerts on. We will alert you Monday night.':'Price alerts off.')}
-  else if(k==='help')onboard(1,null);else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
+  else if(k==='about')showLanding();else if(k==='help')onboard(1,null);else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
 function signOut(){if(fb)fb.U.signOut(fb.auth).catch(()=>{});delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();closePanes();renderAll();toast('Signed out. Drive safe!')}
 function openSettings(){$('setPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Settings</h2></div><div class="pb gpb">
   
