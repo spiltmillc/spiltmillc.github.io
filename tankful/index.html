@@ -1007,6 +1007,7 @@ let TESS=null;
 function loadTess(){if(TESS)return TESS;TESS=new Promise((ok,no)=>{if(/claude|frame/.test(location.hostname))return no();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=no;document.head.appendChild(sc)});return TESS}
 // Shared: finds LED price lines in an RGBA image and returns black-on-white line crops.
 // Shared: finds LED price lines in an RGBA image and returns black-on-white line crops.
+// Shared: finds LED price lines in an RGBA image and returns black-on-white line crops.
 function otsu(hist){let t=0,sum=0;for(let i=0;i<256;i++){t+=hist[i];sum+=i*hist[i]}let sb=0,wb=0,best=0,th=128;
   for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=t-wb;if(!wf)break;sb+=i*hist[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>best){best=v;th=i}}return th}
 // LED pixels: strongly red (or green) AND in the bright class of those pixels (splits lit segments from the dark red panel).
@@ -1047,7 +1048,7 @@ function parseLine(t){const s=String(t).replace(/[^0-9.]/g,'');let m=s.match(/(\
   const dg=s.replace(/\./g,'');for(const L of[4,5]){if(dg.length>=L){for(let i=0;i+L<=dg.length;i++){const v=+(dg.slice(i,i+L-2)+'.'+dg.slice(i+L-2,i+L));if(v>=40&&v<=130)return v}}}return null}
 // 7-segment reader: no OCR library needed for LED boards.
 const SEG={'1111110':0,'0110000':1,'1101101':2,'1111001':3,'0110011':4,'1011011':5,'1011111':6,'1110000':7,'1110010':7,'1111111':8,'1111011':9,'0111011':4,'1111000':7,'0011111':6,'1110011':9};
-function readSeg(m,w,h,b){const{x:bx,y:by,w:bw,h:bh}=b;const ink=(x,y)=>m[y*w+x]===1;
+function readSeg(m,w,h,b,m2){const{x:bx,y:by,w:bw,h:bh}=b;const ink=(x,y)=>m[y*w+x]===1;
   const cols=[];for(let x=bx;x<bx+bw;x++){let c=0,t=bh,bt=0;for(let y=by;y<by+bh;y++)if(ink(x,y)){c++;if(y-by<t)t=y-by;bt=y-by}cols.push({c,t,bt})}
   const runs=[];let s=-1;for(let i=0;i<=cols.length;i++){const on=i<cols.length&&cols[i].c>0;if(on&&s<0)s=i;if(!on&&s>=0){runs.push([s,i]);s=-1}}
   const tall=runs.filter(([a,z])=>{let t=bh,bt=0;for(let i=a;i<z;i++)if(cols[i].c){t=Math.min(t,cols[i].t);bt=Math.max(bt,cols[i].bt)}return bt-t+1>=bh*0.55});
@@ -1062,6 +1063,10 @@ function readSeg(m,w,h,b){const{x:bx,y:by,w:bw,h:bh}=b;const ink=(x,y)=>m[y*w+x]
     const vt=(fx0,fx1,fy0,fy1)=>{let n=0,t=0;for(let y=Math.floor(y0+fy0*H);y<y0+fy1*H;y++){t++;let k=0;for(let x=Math.floor(x0+fx0*W);x<x0+fx1*W&&!k;x++)k=ink(x,y);n+=k}return t?n/t:0};
     const sv=[hz(.3,.7,0,.16),vt(.7,1,.18,.42),vt(.7,1,.58,.82),hz(.3,.7,.84,1),vt(0,.3,.58,.82),vt(0,.3,.18,.42),hz(.3,.7,.4,.6)];
     let best=null,bd=99;for(const k in SEG){let d=0;for(let i=0;i<7;i++)d+=Math.abs((k[i]==='1'?1:0)-sv[i]);if(d<bd){bd=d;best=SEG[k]}}
+    // bloom can light up a dark segment in the loose mask: check 8/0/9/6 against the bright-only mask
+    if(m2&&(best===8||best===0||best===9||best===6)){const px=(fx0,fx1,fy0,fy1)=>{let n=0,t=0;for(let y=Math.floor(y0+fy0*H);y<y0+fy1*H;y++)for(let x=Math.floor(x0+fx0*W);x<x0+fx1*W;x++){t++;n+=m2[y*w+x]===1?1:0}return t?n/t:0};
+      const pb=px(.78,1,.22,.42),pc=px(.78,1,.58,.78),pe=px(0,.22,.58,.78),pf=px(0,.22,.22,.42);if(globalThis.DBG)console.log('  b c e f',best,pb.toFixed(2),pc.toFixed(2),pe.toFixed(2),pf.toFixed(2));
+      if(best===8&&pb<pc*0.5&&pe>pf*0.6)best=6;else if(best===8&&pe<pf*0.5&&pb>pc*0.6)best=9}
     // too wide for one digit costs extra
     return{d:String(best),e:bd+(W>dw*1.35?1.5:0)}};
   const memo=new Map();
@@ -1075,16 +1080,16 @@ function segValue(s){if(!s||s.length<3||s.length>6)return null;for(const t of(s.
 
 // Run the LED reader at a few brightness cut-offs and vote per board line (top to bottom).
 function readLED(d,w,h,near){const lines=[];let lastM=null,lastL=[];
-  for(const K of[0.3,0.45,0.6]){const M=ledMask(d,w,h,K),L=ledLines(M,w,h);if(K===0.3){lastM=M;lastL=L}
-    for(const b of L){const v=segValue(readSeg(M,w,h,b));if(v==null)continue;const cy=b.y+b.h/2;let ln=lines.find(l=>Math.abs(l.cy-cy)<b.h*0.5);if(!ln){ln={cy,votes:{}};lines.push(ln)}ln.votes[v]=(ln.votes[v]||0)+1}}
-  const out=[];for(const l of lines.sort((a,b)=>a.cy-b.cy)){const e=Object.entries(l.votes).map(([v,n])=>[+v,n]);
-    e.sort((a,b)=>b[1]-a[1]||(near?near(a[0])-near(b[0]):0));if(!out.includes(e[0][0]))out.push(e[0][0])}
-  return{vals:out,M:lastM,L:lastL}}
+  const M2=ledMask(d,w,h,0.85);for(const K of[0.3,0.45,0.6]){const M=ledMask(d,w,h,K),L=ledLines(M,w,h);if(K===0.3){lastM=M;lastL=L}
+    for(const b of L){const v=segValue(readSeg(M,w,h,b,M2));if(v==null)continue;const cy=b.y+b.h/2;let ln=lines.find(l=>Math.abs(l.cy-cy)<b.h*0.5);if(!ln){ln={cy,votes:{}};lines.push(ln)}ln.votes[v]=(ln.votes[v]||0)+1}}
+  const out=[],items=[];for(const l of lines.sort((a,b)=>a.cy-b.cy)){const e=Object.entries(l.votes).map(([v,n])=>[+v,n]);
+    e.sort((a,b)=>b[1]-a[1]||(near?near(a[0])-near(b[0]):0));if(!out.includes(e[0][0])){out.push(e[0][0]);items.push({v:e[0][0],y:l.cy/h})}}
+  return{vals:out,items,M:lastM,L:lastL}}
 
 /* Read a board photo: shrink it first (phone photos are huge), try the LED digit reader, then OCR, all within a time limit. */
 async function loadImg(file){let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)})}
   const W0=src.width||src.naturalWidth,H0=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(W0,H0)),w=Math.round(W0*k),h=Math.round(H0*k);
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);return{c,d:x.getImageData(0,0,w,h).data,w,h}}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return{c,d:x.getImageData(0,0,w,h).data,w,h}}
 function bmpCanvas(b){const c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').putImageData(new ImageData(b.data,b.width,b.height),0,0);return c}
 let WK=null,READTOK=0;
 function getWorker(){if(!WK)WK=loadTess().then(T=>T.createWorker('eng')).catch(e=>{WK=null;throw e});return WK}
@@ -1092,7 +1097,11 @@ async function readBoard(file,near){const T0=Date.now(),LIMIT=20000,left=()=>Mat
   const lim=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
   let img;try{img=await lim(loadImg(file),8000)}catch(e){return[]}
   const{d,w,h}=img;let M=null,L=[];
-  try{const r=readLED(d,w,h,near);M=r.M;L=r.L;if(r.vals.length>=2)return r.vals}catch(e){}
+  try{const r=readLED(d,w,h,near);M=r.M;L=r.L;let items=r.items;
+    // a second, smaller pass catches lines the big one missed
+    const c2=document.createElement('canvas'),k2=800/Math.max(w,h);if(k2<1){c2.width=Math.round(w*k2);c2.height=Math.round(h*k2);const x2=c2.getContext('2d',{willReadFrequently:true});x2.imageSmoothingQuality='high';x2.drawImage(img.c,0,0,c2.width,c2.height);
+      const r2=readLED(x2.getImageData(0,0,c2.width,c2.height).data,c2.width,c2.height,near);for(const it of r2.items)if(!items.some(a=>Math.abs(a.y-it.y)<0.04||a.v===it.v))items.push(it);items.sort((a,b)=>a.y-b.y)}
+    if(items.length>=2)return items.map(a=>a.v)}catch(e){}
   try{const wk=await lim(getWorker(),left());const out=[];
     if(L.length){await wk.setParameters({tessedit_char_whitelist:'0123456789.',tessedit_pageseg_mode:'7'});
       for(const b of L){const r=await lim(wk.recognize(bmpCanvas(lineBitmap(M,w,h,b))),left());const v=parseLine(r.data.text);if(v&&!out.includes(v))out.push(v)}
