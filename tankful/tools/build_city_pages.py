@@ -11,9 +11,12 @@ BASE = "https://spiltmillc.github.io/tankful/"
 API_KEY = "AIzaSyD04T24DKcowUBaOWrvyzsqWGIxKLfEfqg"  # public web key, also in index.html
 REPORTS = "https://firestore.googleapis.com/v1/projects/tankful-a705d/databases/(default)/documents/reports?pageSize=300&key=" + API_KEY
 MANILA = dt.timezone(dt.timedelta(hours=8))
-# Busiest cities by traffic: EDSA, C5 and the main business districts
+# All 17 Metro Manila cities and Pateros, busiest first
 CITIES = [("Quezon City", "quezon-city"), ("Manila", "manila"), ("Makati", "makati"), ("Taguig", "taguig"),
-          ("Pasig", "pasig"), ("Mandaluyong", "mandaluyong"), ("Parañaque", "paranaque"), ("Caloocan", "caloocan")]
+          ("Pasig", "pasig"), ("Mandaluyong", "mandaluyong"), ("Parañaque", "paranaque"), ("Caloocan", "caloocan"),
+          ("Pasay", "pasay"), ("Marikina", "marikina"), ("Valenzuela", "valenzuela"), ("San Juan", "san-juan"),
+          ("Muntinlupa", "muntinlupa"), ("Las Piñas", "las-pinas"), ("Malabon", "malabon"), ("Navotas", "navotas"),
+          ("Pateros", "pateros")]
 FUELS = [("g91", "Unleaded (RON 91)"), ("g95", "Premium (RON 95)"), ("g97", "Super premium (RON 97+)"), ("d", "Diesel")]
 BRAND_NAMES = {"seaoil": "Seaoil", "clean fuel": "Cleanfuel", "cleanfuel": "Cleanfuel", "total": "TotalEnergies", "totalenergies": "TotalEnergies", "petron": "Petron", "shell": "Shell", "caltex": "Caltex", "unioil": "Unioil", "phoenix": "Phoenix", "flying v": "Flying V", "jetti": "Jetti", "ptt": "PTT"}
 bn = lambda b: BRAND_NAMES.get((b or "").strip().lower(), b or "Independent")
@@ -82,7 +85,7 @@ def page(city, slug, sts, P, R, now):
             return ""
         body = "".join(f"<tr><td>{e(r['st'])}<small>{e(r['where'])}</small></td><td>{e(r['prod'])}</td><td class=n>₱{r['v']:.2f}</td><td class=n>{ago(r['t'], now)}</td></tr>" for r in rs)
         return f"<h3>{label}</h3><div class=scroll><table><thead><tr><th>Station</th><th>Product</th><th class=n>Price</th><th class=n>Reported</th></tr></thead><tbody>{body}</tbody></table></div>"
-    rep_html = rtable(cheap(False), "Cheapest gasoline reported") + rtable(cheap(True), "Cheapest diesel reported")
+    rep_html = rtable(cheap(False), "Cheapest Gasoline Reported") + rtable(cheap(True), "Cheapest Diesel Reported")
     if not rep_html:
         rep_html = f"<p>No driver reports from {e(city)} in the last 7 days yet. <a href=\"../?city={e(city)}\">Report a price board</a> and you'll be the first.</p>"
     fu = P.get("fuels", {})
@@ -94,7 +97,7 @@ def page(city, slug, sts, P, R, now):
     faq = [(f"How much is gas in {city} today?", f"For the week of {wk}, DOE's Metro Manila range for unleaded (RON 91) is ₱{fu.get('g91',{}).get('lo',0):.2f} to ₱{fu.get('g91',{}).get('hi',0):.2f} per liter, and diesel is ₱{fu.get('d',{}).get('lo',0):.2f} to ₱{fu.get('d',{}).get('hi',0):.2f}. Driver reports on TankFul show the exact price at each station."),
            ("When do gas prices change?", "Oil companies change pump prices every Tuesday at 6 AM. The amount is usually announced on Monday, with early estimates from Thursday.")]
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TankFul", "item": BASE}, {"@type": "ListItem", "position": 2, "name": f"Gas prices in {city}", "item": url}]},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TankFul", "item": BASE}, {"@type": "ListItem", "position": 2, "name": "Gas Prices in Metro Manila", "item": BASE + "gas-prices/"}, {"@type": "ListItem", "position": 3, "name": f"Gas Prices in {city}", "item": url}]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
     upd = dt.datetime.fromtimestamp(now, MANILA).strftime("%b %-d, %Y, %-I:%M %p")
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,8 +106,8 @@ def page(city, slug, sts, P, R, now):
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="{url}"><meta name="theme-color" content="#1B355A">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png"><link rel="apple-touch-icon" href="../icons/icon-180.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="TankFul"><meta property="og:title" content="Gas prices in {e(city)} today">
-<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}og2.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TankFul"><meta property="og:title" content="Gas Prices in {e(city)} Today">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}og2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_PH"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
 <style>body{{margin:0;font:16px/1.6 Nunito,system-ui,sans-serif;color:#0F1B2D;background:#f6f8fb}}*{{box-sizing:border-box;min-width:0}}
@@ -118,14 +121,59 @@ table{{width:100%;border-collapse:collapse;font-size:15px}}th,td{{text-align:lef
 ul{{padding-left:20px;margin:0}}</style></head>
 <body><header><a href="../" aria-label="Back to the TankFul map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><span>TankFul</span></header>
 <main>
-<section class="hero"><h1>Gas prices in {e(city)} today</h1><p>{len(sts)} gas stations in {e(city)}. Updated {e(upd)}.</p><p class="sub">Cheapest gas near you, and the best day to fill up.</p><a class="cta" href="../?city={e(city)}">See {e(city)} on the map</a></section>
-<section class="card"><h2>Latest prices from drivers</h2>{rep_html}</section>
-<section class="card"><h2>Next price change: {e(nxw)}</h2><ul><li>{e(move('g','Gasoline'))}</li><li>{e(move('d','Diesel'))}</li></ul><p class="meta" style="margin:8px 0 0">Prices change every Tuesday at 6 AM. Estimates come out Thursday or Friday.</p></section>
-<section class="card"><h2>Metro Manila price range, week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, per liter.</p></section>
-<section class="card"><h2>Gas stations in {e(city)} by brand</h2><div class=scroll><table><tbody>{''.join(f'<tr><td>{e(b)}</td><td class=n>{n} stations</td></tr>' for b, n in brands)}</tbody></table></div></section>
+<section class="hero"><h1>Gas Prices in {e(city)} Today</h1><p>{len(sts)} gas stations in {e(city)}. Updated {e(upd)}.</p><p class="sub">Cheapest gas near you, and the best day to fill up.</p><a class="cta" href="../?city={e(city)}">See {e(city)} on the map</a></section>
+<section class="card"><h2>Latest Prices From Drivers</h2>{rep_html}</section>
+<section class="card"><h2>Next Price Change: {e(nxw)}</h2><ul><li>{e(move('g','Gasoline'))}</li><li>{e(move('d','Diesel'))}</li></ul><p class="meta" style="margin:8px 0 0">Prices change every Tuesday at 6 AM. Estimates come out Thursday or Friday.</p></section>
+<section class="card"><h2>Metro Manila Price Range, Week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, per liter.</p></section>
+<section class="card"><h2>Gas Stations in {e(city)} by Brand</h2><div class=scroll><table><tbody>{''.join(f'<tr><td>{e(b)}</td><td class=n>{n} stations</td></tr>' for b, n in brands)}</tbody></table></div></section>
 <section class="card"><h2>Questions</h2>{''.join(f'<h3>{e(q)}</h3><p style="margin:0">{e(a)}</p>' for q, a in faq)}</section>
-<p class="meta">Other cities: {others}</p>
+<section class="card"><h2>Gas Prices in Other Metro Manila Cities</h2><p class="meta" style="margin:0">{others}</p><p style="margin:10px 0 0"><a href="./">All Metro Manila gas prices</a></p></section>
 <p class="meta">Station locations © OpenStreetMap contributors. <a href="../about.html">About TankFul</a></p>
+</main></body></html>"""
+
+
+def hub(counts, P, now):
+    week = P.get("week", "")
+    wk = dt.date.fromisoformat(week).strftime("%b %-d") if week else ""
+    fu = P.get("fuels", {})
+    ftab = "".join(f"<tr><td>{n}</td><td class=n>₱{fu[k]['lo']:.2f}</td><td class=n>₱{fu[k]['hi']:.2f}</td></tr>" for k, n in FUELS if k in fu)
+    total = sum(counts.values())
+    url = BASE + "gas-prices/"
+    title = "Gas Prices in Metro Manila Today: By City | TankFul"
+    desc = f"Gas and diesel prices today in all {len(CITIES)} Metro Manila cities: {total} gas stations, DOE price ranges for the week of {wk}, and the next Tuesday price change."
+    nx = P.get("next") or {}
+    def move(k, name):
+        v = nx.get(k)
+        if v is None:
+            return f"{name}: no estimate yet"
+        return f"{name}: {'up' if v > 0 else 'down'} about ₱{abs(v):.2f} per liter" if abs(v) >= 0.05 else f"{name}: little or no change"
+    nxw = dt.date.fromisoformat(nx["w"]).strftime("%a, %b %-d") if nx.get("w") else "next Tuesday"
+    rows = "".join(f'<tr><td><a href="{s}.html">Gas prices in {e(c)}</a></td><td class=n>{counts.get(c, 0)} stations</td></tr>' for c, s in CITIES)
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TankFul", "item": BASE}, {"@type": "ListItem", "position": 2, "name": "Gas Prices in Metro Manila", "item": url}]},
+        {"@type": "ItemList", "name": "Gas prices by Metro Manila city", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"Gas prices in {c}", "url": f"{url}{s}.html"} for i, (c, s) in enumerate(CITIES)]}]}
+    upd = dt.datetime.fromtimestamp(now, MANILA).strftime("%b %-d, %Y, %-I:%M %p")
+    head = page("Metro Manila", "", [], P, {}, now)
+    head = head[head.index("<style>"):head.index("</head>")]
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{url}"><meta name="theme-color" content="#1B355A">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png"><link rel="apple-touch-icon" href="../icons/icon-180.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TankFul"><meta property="og:title" content="Gas Prices in Metro Manila Today">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}og2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_PH"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
+{head}</head>
+<body><header><a href="../" aria-label="Back to the TankFul map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><span>TankFul</span></header>
+<main>
+<section class="hero"><h1>Gas Prices in Metro Manila Today</h1><p>{total} gas stations across {len(CITIES)} cities. Updated {e(upd)}.</p><p class="sub">Cheapest gas near you, and the best day to fill up.</p><a class="cta" href="../">Find cheap gas near me</a></section>
+<section class="card"><h2>Metro Manila Price Range, Week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, per liter.</p></section>
+<section class="card"><h2>Next Price Change: {e(nxw)}</h2><ul><li>{e(move('g','Gasoline'))}</li><li>{e(move('d','Diesel'))}</li></ul><p class="meta" style="margin:8px 0 0">Prices change every Tuesday at 6 AM. Estimates come out Thursday or Friday.</p></section>
+<section class="card"><h2>Gas Prices by City</h2><div class=scroll><table><tbody>{rows}</tbody></table></div></section>
+<section class="card"><h2>How TankFul Works</h2><p style="margin:0">TankFul shows every gas station in Metro Manila on one map. Drivers snap or type the price board at the pump, so you can see the exact price at each station, compare Petron, Shell, Caltex, Seaoil, Cleanfuel, Phoenix, Unioil and more, and know whether to fill up now or wait for Tuesday. It is free.</p></section>
+<p class="meta">Station locations © OpenStreetMap contributors. <a href="../about.html">About TankFul</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></p>
 </main></body></html>"""
 
 
@@ -135,13 +183,17 @@ def main():
     R = reports()
     now = int(dt.datetime.now(MANILA).timestamp())
     os.makedirs(os.path.join(ROOT, "gas-prices"), exist_ok=True)
+    counts = {}
     for city, slug in CITIES:
         sts = [s for s in S if s[8] == city and in_ncr(s[1], s[2])]
         with open(os.path.join(ROOT, "gas-prices", slug + ".html"), "w") as f:
             f.write(page(city, slug, sts, P, R, now))
+        counts[city] = len(sts)
         print(city, len(sts), "stations")
+    with open(os.path.join(ROOT, "gas-prices", "index.html"), "w") as f:
+        f.write(hub(counts, P, now))
     today = dt.datetime.now(MANILA).date().isoformat()
-    urls = [BASE, BASE + "about.html"] + [f"{BASE}gas-prices/{s}.html" for _, s in CITIES]
+    urls = [BASE, BASE + "about.html", BASE + "gas-prices/"] + [f"{BASE}gas-prices/{s}.html" for _, s in CITIES] + [BASE + "privacy.html", BASE + "terms.html"]
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         f.write("".join(f"  <url><loc>{e(u)}</loc><lastmod>{today}</lastmod></url>\n" for u in urls))
