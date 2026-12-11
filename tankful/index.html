@@ -636,6 +636,12 @@ body.landing-on #dock{display:none!important}
 .lend{padding-top:8px}
 }
 @media (min-width:600px) and (max-width:899px){.lfs{grid-template-columns:1fr 1fr}.lbody{max-width:760px}}
+/* Dec 11: desktop, dock the Snap button bottom-right of the map, locate button above it, zoom bottom-left */
+@media(min-width:760px){
+.dock{left:auto!important;right:12px;transform:none!important;bottom:32px!important;align-items:flex-end}
+#locBtn{right:22px;bottom:110px!important}
+.leaflet-bottom.leaflet-left{bottom:20px!important}
+}
 </style>
 </head>
 <body>
