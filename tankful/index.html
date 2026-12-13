@@ -17,6 +17,9 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="TankFul">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TankFul">
 <meta property="og:title" content="TankFul: Cheaper gas, for moments that last.">
@@ -642,6 +645,23 @@ body.landing-on #dock{display:none!important}
 #locBtn{right:22px;bottom:110px!important}
 .leaflet-bottom.leaflet-left{bottom:20px!important}
 }
+/* Dec 13: Add to Home Screen offer (install card) */
+.inst{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:2900;display:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:0 12px 32px rgba(15,27,45,.28);padding:16px;gap:12px}
+.inst.on{display:grid;animation:instUp .25s ease-out}
+@keyframes instUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:760px){.inst{left:auto;right:24px;width:400px;bottom:24px}}
+.inst .ih{display:grid;grid-template-columns:52px 1fr 36px;gap:12px;align-items:center}
+.inst .ih img{width:52px;height:52px;border-radius:12px;display:block}
+.inst h2{margin:0;font-size:18px;line-height:1.25;font-weight:700;color:var(--nt)}
+.inst p{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--mute)}
+.inst ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.inst li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:16px;line-height:1.35}
+.inst li>i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--act);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.inst .ik{display:inline-grid;place-items:center;vertical-align:-6px;width:26px;height:26px;border-radius:7px;background:var(--blue2);color:var(--nt);margin:0 2px}
+.inst .ib{display:flex;gap:10px;flex-wrap:wrap}
+.inst .ib button{flex:1 1 140px;min-height:48px;border-radius:var(--r-s);font:inherit;font-size:16px;font-weight:500;cursor:pointer;border:1px solid var(--act)}
+.inst .ib .go{background:var(--act);color:#fff}
+.inst .ib .no{background:transparent;color:var(--nt);border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -697,6 +717,7 @@ body.landing-on #dock{display:none!important}
 </div>
 </div>
 <div class="atst" id="atst" role="dialog" aria-label="Report prices here" aria-live="polite"></div>
+<div class="inst" id="inst" role="dialog" aria-labelledby="instT" aria-live="polite"></div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://apis.google.com"><link rel="preconnect" href="https://accounts.google.com"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <script src="leaflet.js"></script>
@@ -1357,18 +1378,18 @@ const isDark=()=>document.documentElement.dataset.mode==='dark';
 function setMode(d){if(d)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;try{localStorage.setItem('tankful.mode',d?'dark':'light')}catch(e){}const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#0B1220':'#1B355A';document.querySelectorAll('.tgl[data-go=dark]').forEach(b=>b.setAttribute('aria-checked',d))}
 const darkRow=()=>`<button class="tgl" data-go="dark" role="switch" aria-checked="${isDark()}"><span>${ico('moon')}Dark mode</span><span class="sw" aria-hidden="true"></span></button>`;
 function openMenu(){const u=saved.user,nb=badges().filter(b=>b.ok).length;
-  if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button>${darkRow()}</div>`;
+  if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button>${window.tfCanInstall&&tfCanInstall()?`<button data-go="install">${ico('plus')}Add to home screen</button>`:''}${darkRow()}</div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50);return}
   $('drawer').innerHTML=`<div class="mhead"><span class="av">${avHTML(44)}</span><div><div class="mn">${esc(u.name)}</div><div class="meta">${saved.pts} pts · ${nb} badge${nb===1?'':'s'}</div></div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div>
   <div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="profile">${ico('user')}Profile and savings</button><button data-go="garage">${ico('car')}My vehicles</button><button data-go="favs">${ico('star')}Favorite stations</button></div>
-  <div class="mlist"><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button>${darkRow()}<button data-go="settings">${ico('gear')}Settings</button><button data-go="out">${ico('out')}Sign out</button></div>`;
+  <div class="mlist"><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button>${window.tfCanInstall&&tfCanInstall()?`<button data-go="install">${ico('plus')}Add to home screen</button>`:''}${darkRow()}<button data-go="settings">${ico('gear')}Settings</button><button data-go="out">${ico('out')}Sign out</button></div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50)}
 function closeMenu(){$('menu').classList.remove('on');$('menu').setAttribute('aria-hidden','true')}
 function closePanes(){for(const id of['favPane','setPane','fillPane','carEdit','garage','mePane','detail','report','avPane'])$(id)?.classList.remove('on')}
 $('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;if(k==='dark'){setMode(!isDark());return}closeMenu();if(k==='signin'){$('meBtn').click();return}closePanes();
   if(k==='profile')openProfile();else if(k==='garage')garage();else if(k==='add')editCar(null);else if(k==='favs')openFavs();
   else if(k==='alerts'){saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Price alerts on. We will alert you Monday night.':'Price alerts off.')}
-  else if(k==='about')showLanding();else if(k==='help')onboard(1,null);else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
+  else if(k==='about')showLanding();else if(k==='help')onboard(1,null);else if(k==='install'){if(window.tfInstall)tfInstall()}else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
 function signOut(){if(fb)fb.U.signOut(fb.auth).catch(()=>{});delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();closePanes();renderAll();toast('Signed out. Drive safe!')}
 function openSettings(){$('setPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Settings</h2></div><div class="pb gpb">
   
@@ -1520,6 +1541,61 @@ hd.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('
 hd.addEventListener('touchmove',e=>{if(y0===null)return;const v=e.touches[0].clientY-y0;if(v>0){e.preventDefault();set(v)}},{passive:false});
 hd.addEventListener('touchend',()=>{if(y0===null)return;if(d>=T){el.classList.add('go');el.style.transform=`translateY(${top()+24}px)`;setTimeout(()=>location.reload(),350)}else reset();y0=null});
 hd.addEventListener('touchcancel',reset)})();
+</script>
+<script>
+/* Dec 13: Add to Home Screen. Android/Chrome uses the browser's own install prompt.
+   iPhone Safari has none, so we show short steps. Inside Instagram or Facebook we ask
+   people to open the site in their real browser first. Dismissing hides it for 30 days. */
+(function(){
+const ua=navigator.userAgent||'',K='tankful.inst';
+const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const android=/Android/.test(ua);
+const inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|musical_ly|BytedanceWebview|TikTok|Line\//i.test(ua);
+const appName=/Instagram/i.test(ua)?'Instagram':/musical_ly|Bytedance|TikTok/i.test(ua)?'TikTok':/Line\//.test(ua)?'LINE':/Messenger/i.test(ua)?'Messenger':'Facebook';
+const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+let dp=null,shown=false;
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;sched(20000)});
+addEventListener('appinstalled',()=>{dp=null;hide();try{localStorage.setItem(K,'done')}catch(x){}});
+const el=()=>document.getElementById('inst');
+const svg=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const SHARE=svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>'),DOTS=svg('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'),VDOTS=svg('<circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/>'),PLUS=svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),X=svg('<path d="M6 6l12 12M18 6L6 18"/>',18);
+const ik=s=>`<span class="ik">${s}</span>`;
+const steps=a=>`<ol>${a.map((t,i)=>`<li><i>${i+1}</i><span>${t}</span></li>`).join('')}</ol>`;
+function card(title,sub,body,btns){const b=el();if(!b)return;
+  b.innerHTML=`<div class="ih"><img src="icons/icon-192.png" alt=""><div><h2 id="instT">${title}</h2><p>${sub}</p></div><button class="atx" data-ino aria-label="Close">${X}</button></div>${body}<div class="ib">${btns}</div>`;
+  b.classList.add('on');shown=true}
+function hide(){const b=el();if(b)b.classList.remove('on')}
+function snooze(){try{localStorage.setItem(K,String(Date.now()))}catch(x){}hide()}
+function url(){return location.origin+location.pathname}
+function copy(btn){const u=url();const ok=()=>{btn.textContent='Link copied'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy this link',u));else prompt('Copy this link',u)}
+function show(fromMenu){
+  if(installed()){if(fromMenu)card('TankFul Is Installed','You are already using the home screen app.','','<button class="go" data-ino>Got it</button>');return}
+  const sub='Open it in one tap, like an app. Free, nothing to download.';
+  if(inApp){
+    if(android)card('Open in Chrome First',`${appName}'s browser can't add apps to your home screen.`,'', '<button class="go" data-ichrome>Open in Chrome</button><button class="no" data-icopy>Copy link</button>');
+    else card('Open in Safari First',`${appName}'s browser can't add apps to your home screen.`,steps([`Tap ${ik(DOTS)} at the top right.`,'Tap Open in external browser.','Then add TankFul from Safari.']),'<button class="go" data-icopy>Copy link</button><button class="no" data-ino>Not now</button>');
+    return}
+  if(dp){card('Add TankFul to Your Home Screen',sub,'','<button class="go" data-iyes>Add to home screen</button><button class="no" data-ino>Not now</button>');return}
+  if(ios){card('Add TankFul to Your Home Screen',sub,steps([`Tap Share ${ik(SHARE)} in Safari. On newer iPhones, tap ${ik(DOTS)} first.`,`Scroll down and tap Add to Home Screen ${ik(PLUS)}.`,'Tap Add.']),'<button class="go" data-ino>Got it</button>');return}
+  if(android){card('Add TankFul to Your Home Screen',sub,steps([`Tap your browser menu ${ik(VDOTS)}.`,'Tap Add to Home screen or Install app.','Tap Add.']),'<button class="go" data-ino>Got it</button>');return}
+  if(fromMenu)card('Add TankFul to Your Home Screen','Open this page on your phone to add it like an app. In Chrome or Edge on a computer, use the install icon in the address bar.','','<button class="go" data-ino>Got it</button>');
+}
+function busy(){return document.getElementById('landing')||document.querySelector('.pane.on,.menu.on,.locask.on,.atst.on')||document.body.classList.contains('landing-on')}
+let tm=null,tries=0;
+function sched(ms){if(installed()||shown)return;let s=null;try{s=localStorage.getItem(K)}catch(x){}if(s==='done'||(s&&Date.now()-+s<30*864e5))return;
+  if(!inApp&&!dp&&!ios&&!android)return;
+  clearTimeout(tm);tm=setTimeout(()=>{if(shown)return;if(busy()&&tries++<20){sched(15000);return}show(false)},ms)}
+document.addEventListener('click',e=>{const b=el();if(!b||!b.contains(e.target))return;
+  if(e.target.closest('[data-iyes]')){const p=dp;dp=null;hide();if(p){p.prompt();p.userChoice.then(c=>{try{localStorage.setItem(K,c.outcome==='accepted'?'done':String(Date.now()))}catch(x){}}).catch(()=>{})}}
+  else if(e.target.closest('[data-icopy]'))copy(e.target.closest('[data-icopy]'));
+  else if(e.target.closest('[data-ichrome]')){location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'}
+  else if(e.target.closest('[data-ino]'))snooze()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el()&&el().classList.contains('on'))snooze()});
+window.tfInstall=()=>show(true);
+window.tfCanInstall=()=>!installed();
+sched(inApp?8000:25000);
+})();
 </script>
 </body>
 </html>
