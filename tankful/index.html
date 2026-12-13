@@ -239,7 +239,7 @@ header .logo span{white-space:nowrap}
 .sbody{background:var(--bg2)}.ins{border-bottom:0}
 /* best day card */
 .locask{position:absolute;left:12px;right:12px;top:calc(var(--fbh,58px) + 44px);z-index:1004;display:none;grid-template-columns:1fr auto 36px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:0 8px 24px rgba(15,27,45,.2);padding:12px}
-.locask.on{display:grid}.locask b{display:block;font-weight:700;color:var(--nt)}.locask small{color:var(--mute);font-size:13px}.locask .btn{min-height:44px;padding:0 16px;font-size:15px}.locask .atx{display:grid;place-items:center;width:36px;height:36px;border:0;background:#eef2f7;border-radius:50%;font-size:20px;color:var(--nt);cursor:pointer}
+.locask.on{display:grid}.locask.help{grid-template-columns:1fr 36px}.locask.help>div{grid-column:1}.locask.help .btn{grid-column:1/-1;grid-row:2}.locask.help small{display:block;margin-top:4px;line-height:1.4;color:var(--nt)}.locask b{display:block;font-weight:700;color:var(--nt)}.locask small{color:var(--mute);font-size:13px}.locask .btn{min-height:44px;padding:0 16px;font-size:15px}.locask .atx{display:grid;place-items:center;width:36px;height:36px;border:0;background:#eef2f7;border-radius:50%;font-size:20px;color:var(--nt);cursor:pointer}
 @media(min-width:760px){.locask{right:auto;width:460px}}
 .dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sh,96px) + 10px);z-index:1003;display:flex;flex-direction:column;align-items:center}
 .dh{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px 0 18px;border-radius:999px;border:2px solid #fff;background:var(--lagoon);box-shadow:0 4px 14px rgba(15,27,45,.35);color:#fff;font:500 17px/1 Nunito,system-ui,sans-serif;cursor:pointer;transition:opacity .2s,transform .1s}.dh:active{transform:scale(.96)}.dh svg{stroke:#fff}
@@ -890,16 +890,31 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();let mvT=0,pinT=0;m.on('moveend',()=>{clearTimeout(pinT);pinT=setTimeout(drawPins,150);clearTimeout(mvT);mvT=setTimeout(()=>{if(m.getZoom()>=11){const c=m.getCenter();loadOSM(c.lat,c.lng,true)}},700)});
   m.on('click',e=>{if(adding){adding=false;wrap.classList.remove('setting');$('hint').textContent='Tap the map where you are';addForm(e.latlng.lat,e.latlng.lng);return}if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
-  m.on('locationfound',e=>{locating=false;if(firstLoad){clearTimeout(firstLoad);firstLoad=null}setTimeout(()=>{watchMe();atStation()},500);$('locAsk').classList.remove('on');you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
-  m.on('locationerror',e=>{locating=false;if(quietLoc){quietLoc=false;locAsk(e&&e.code===1);return}setting=true;wrap.classList.add('setting');toast(e&&e.code===1?'Location is blocked. Allow location for this site in your browser, or tap the map where you are.':/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':'Could not find you. Tap the map where you are.')});
+  m.on('locationfound',e=>{locating=false;if(setting){setting=false;wrap.classList.remove('setting')}if(firstLoad){clearTimeout(firstLoad);firstLoad=null}setTimeout(()=>{watchMe();atStation()},500);$('locAsk').classList.remove('on');you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
+  m.on('locationerror',e=>{locating=false;const den=e&&e.code===1;if(quietLoc){quietLoc=false;locAsk(den);return}setting=true;wrap.classList.add('setting');if(den&&!/claude|frame/.test(location.hostname))locAsk(true);toast(/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':den?'Location is off. Follow the steps at the top, or tap the map where you are.':'Could not get your GPS yet. Tap the locate button to try again, or tap the map where you are.')});
   if(!/claude|frame/.test(location.hostname)){const go=()=>{quietLoc=true;findMe();locAsk(false)};let seen=1;try{seen=localStorage.getItem('tankful.seen')||/[?&](report|city)=/.test(location.search)}catch(e){}if(!seen)window.landAfter=go;else go()}
   new ResizeObserver(()=>m.invalidateSize()).observe(wrap);
   drawPins()}
 let locating=false,quietLoc=false;
-function locAsk(denied){const b=$('locAsk');if(!b)return;const show=d=>{if(document.querySelector('.pane.on')||$('report').classList.contains('on'))return;b.querySelector('small').textContent=d?'Location is off for this site. Allow it in your browser settings, then tap below.':'See prices at the stations around you.';b.classList.add('on')};
+/* steps to turn location back on, matched to the phone and browser */
+function locHelp(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+  const app=/FBAN|FBAV|FB_IAB|FBIOS|Messenger/.test(u)?'Facebook':/Instagram/.test(u)?'Instagram':/musical_ly|BytedanceWebview|TikTok/i.test(u)?'TikTok':/ Line\//.test(u)?'LINE':/Viber/.test(u)?'Viber':'';
+  if(app)return'Location does not work inside the '+app+' app. Tap the menu (three dots) and choose Open in browser, then allow location there.';
+  if(ios){const br=/CriOS/.test(u)?'Chrome':/FxiOS/.test(u)?'Firefox':/EdgiOS/.test(u)?'Edge':/GSA\//.test(u)?'Google':/OPiOS|OPT\//.test(u)?'Opera':'';
+    if(br)return'Your iPhone is blocking location for '+br+'. Open Settings > Privacy & Security > Location Services. Turn it on, tap '+br+', and pick While Using the App. Then come back and tap Try again.';
+    return'Your iPhone is blocking location for Safari. Open Settings > Privacy & Security > Location Services. Turn it on, tap Safari Websites, and pick While Using the App. If it still fails, tap aA in the address bar, then Website Settings > Location > Allow.'}
+  if(/Android/.test(u))return'Turn on Location in your phone\'s quick settings. Then tap the icon left of the web address, open Permissions, and allow Location. Tap Try again.';
+  return'Click the icon left of the web address and allow Location for this site. Also check that location is on in your computer settings. Then tap Try again.'}
+function locAsk(denied){const b=$('locAsk');if(!b)return;const show=d=>{if(document.querySelector('.pane.on')||$('report').classList.contains('on'))return;b.classList.toggle('help',!!d);b.querySelector('b').textContent=d?'Location is off':'Show stations near you';b.querySelector('small').textContent=d?locHelp():'See prices at the stations around you.';b.querySelector('[data-locyes]').textContent=d?'Try again':'Use my location';b.classList.add('on')};
   if(denied){show(true);return}setTimeout(()=>{if(!gpsOn&&you&&!locating&&!b.dataset.done)show(false)},9000);
   try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='denied')show(true);r.onchange=()=>{if(r.state==='granted'){b.classList.remove('on');quietLoc=true;findMe()}}}).catch(()=>{})}catch(e){}}
-function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');try{m.locate({setView:false,timeout:12000,maximumAge:60000,enableHighAccuracy:true})}catch(e){locating=false;setting=true;wrap.classList.add('setting')}}
+/* GPS first; if it is slow or unavailable, retry with Wi-Fi/cell location. Only a real denial (code 1) skips the retry. */
+function geoTry(ok,bad){const g=navigator.geolocation;if(!g){bad({code:2});return}
+  const lo=e=>g.getCurrentPosition(ok,e2=>bad(e2&&e2.code===1?e2:(e||e2)),{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+  try{g.getCurrentPosition(ok,e=>{if(e&&e.code===1)bad(e);else lo(e)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}catch(x){bad({code:2})}}
+function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');const sl=setTimeout(()=>{if(locating&&!quietLoc)toast('Still looking. GPS can take a moment indoors.')},6000);
+  geoTry(p=>{clearTimeout(sl);m.fire('locationfound',{latlng:{lat:p.coords.latitude,lng:p.coords.longitude},accuracy:p.coords.accuracy})},e=>{clearTimeout(sl);m.fire('locationerror',{code:e&&e.code,message:e&&e.message})})}
+document.addEventListener('visibilitychange',()=>{const b=$('locAsk');if(document.visibilityState==='visible'&&b&&b.classList.contains('on')&&b.classList.contains('help')&&!locating){quietLoc=true;findMe()}});
 $('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
@@ -1481,8 +1496,8 @@ function quickReport(){const pool=()=>ST.filter(x=>PR[x.b]&&x.p&&x.osm!==false);
   const go=(note)=>{let ref=you;if(note&&m){const c=m.getCenter();ref={la:c.lat,ln:c.lng}}let ps=pool();if(!ps.length&&typeof visible==='function')ps=visible();const near=ps.map(s=>({s,d:km(ref,s)})).sort((a,b)=>a.d-b.d).slice(0,10);if(!near.length){toast('No stations found near you yet.');return}open(near[0].s.id);report(near[0].s.id,{near,note,off:!!note})};
   if(!navigator.geolocation){go('We could not find your location. Pick your station.');return}
   let done=false;const t=setTimeout(()=>{if(!done)toast('Finding your station…')},400);
-  navigator.geolocation.getCurrentPosition(p=>{done=true;clearTimeout(t);you={la:p.coords.latitude,ln:p.coords.longitude};if(typeof youMk!=='undefined'&&youMk)youMk.setLatLng([you.la,you.ln]);watchMe();go('')},
-    ()=>{done=true;clearTimeout(t);go('Location is off, so this may not be your station. Pick yours below.')},{enableHighAccuracy:true,timeout:9000,maximumAge:60000})}
+  geoTry(p=>{done=true;clearTimeout(t);you={la:p.coords.latitude,ln:p.coords.longitude};if(typeof youMk!=='undefined'&&youMk)youMk.setLatLng([you.la,you.ln]);watchMe();go('')},
+    e=>{done=true;clearTimeout(t);go(e&&e.code===1?'Location is off, so this may not be your station. Pick yours below.':'We could not get your GPS yet, so this may not be your station. Pick yours below.')})}
 $('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};applyCar(curCar());let firstLoad=setTimeout(()=>{firstLoad=null;loadOSM()},5000);setSheet('peek');if(!/claude|frame/.test(location.hostname)){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);CLIST.length=0}addSaved();initMap();renderAll();deepLink();cloudInit();
 }
 
