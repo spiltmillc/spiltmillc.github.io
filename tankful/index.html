@@ -1008,6 +1008,20 @@ function calcBox(p,L){const l=calcL||L,amts=[100,200,500,1000];
   return `<section class="gsec calc"><h2 class="sec">Cost Calculator</h2><p class="meta" style="margin:0 0 8px">${p.est?'Estimated ':''}${esc(p.k)} at ${peso(p.v)} per liter</p>
   <div class="crow"><span>Liters</span><span class="rstep"><button type="button" data-cl="-1" aria-label="Fewer liters">−</button><b id="cLit">${l}</b><button type="button" data-cl="1" aria-label="More liters">+</button></span><span class="ctot" id="cTot">${peso(l*p.v)}</span></div>
   <div class="camts">${amts.map(a=>`<div class="camt"><span>₱${a.toLocaleString('en-US')}</span><small>${(a/p.v).toFixed(2)} L</small></div>`).join('')}</div></section>`}
+/* Backup reader: when the phone can't read a board, ask Gemini (Firebase AI Logic, free Gemini Developer API tier on the Spark plan).
+   Sends one small JPEG and the station's product names; gets back {product, price} pairs. Returns [] if it is off or fails. */
+let AIM=null;
+async function aiRead(file,names,ms){try{await cloudInit();if(!fb||!fb.app)return[];
+  if(!AIM)AIM=import('https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js').then(M=>M.getGenerativeModel(M.getAI(fb.app,{backend:new M.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{temperature:0,responseMimeType:'application/json'}})).catch(e=>{AIM=null;throw e});
+  const img=await loadImg(file),k=Math.min(1,1280/Math.max(img.w,img.h)),c=document.createElement('canvas');c.width=Math.round(img.w*k);c.height=Math.round(img.h*k);c.getContext('2d').drawImage(img.c,0,0,c.width,c.height);
+  const data=c.toDataURL('image/jpeg',0.85).split(',')[1],model=await AIM;
+  const prompt=`This is a photo of a gas station price board in the Philippines. Read the price per liter shown for each fuel. Labels can be above, below or beside their price. Prices look like 83.00 (the decimal point can be tiny or missing, so 8300 means 83.00).
+Match each price to one of these products at this station: ${JSON.stringify(names)}. Skip any fuel with no price shown. Do not guess unreadable digits.
+Reply with JSON only: {"prices":[{"product":"<one of the names above>","price":83.00}]}`;
+  const r=await Promise.race([model.generateContent([prompt,{inlineData:{mimeType:'image/jpeg',data}}]),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms||15000))]);
+  const j=JSON.parse(r.response.text().replace(/^```(json)?|```$/g,'').trim()),out=[];
+  for(const x of(j.prices||[])){const v=Math.round(parseFloat(x.price)*100)/100;if(names.includes(x.product)&&v>=40&&v<=130&&!out.some(o=>o.p===x.product))out.push({p:x.product,v})}return out}
+  catch(e){console.warn('backup reader off',e);return[]}}
 // Match board prices (top to bottom) to the station's products. Boards list products in the same order as the app,
 // with labels above or below each price, so keep the order and pick the closest fit; skip a product with no price (like Blaze).
 function pairPrices(vals,cur){const m=vals.length,n=cur.length,SK=7,dp=[],bk=[];
@@ -1042,7 +1056,11 @@ function report(id,ctx){READTOK++;const s=ST.find(x=>x.id===id);if(ctx&&!ctx.nea
   $('rPhoto').onchange=$('rGallery').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const tok=++READTOK;photo=f;const t=$('thumb');t.src=URL.createObjectURL(f);t.style.display='block';$('report').querySelector('.snap').classList.add('has');
     $('snapT').textContent='Reading prices…';$('snapS').textContent='Up to 20 seconds. You can also set prices below now.';
     const vals=await readBoard(f,v=>Math.min(...rows.map(r=>Math.abs(s.p[r.pn].v-v))));if(tok!==READTOK||!$('rRows'))return;
-    if(vals.length){const used=new Set();for(const[vi,ri]of pairPrices(vals,rows.map(r=>s.p[r.pn].v))){used.add(ri);Object.assign(rows[ri],{v:vals[vi],on:true,src:'from photo'})}
+    let named=[];if(vals.length<2&&vals.length<rows.length){$('snapT').textContent='Taking a closer look…';$('snapS').textContent='A few more seconds. You can also set prices below now.';
+      named=await aiRead(f,rows.map(r=>r.pn));if(tok!==READTOK||!$('rRows'))return}
+    if(named.length>vals.length){for(const n of named){const r=rows.find(x=>x.pn===n.p);if(r)Object.assign(r,{v:n.v,on:true,src:'from photo'})}
+      $('snapT').textContent=`Found ${named.length} price${named.length===1?'':'s'}`;$('snapS').textContent='Check them below, then send. Use the buttons to change the photo.'}
+    else if(vals.length){const used=new Set();for(const[vi,ri]of pairPrices(vals,rows.map(r=>s.p[r.pn].v))){used.add(ri);Object.assign(rows[ri],{v:vals[vi],on:true,src:'from photo'})}
       $('snapT').textContent=`Found ${used.size} price${used.size===1?'':'s'}`;$('snapS').textContent='Check them below, then send. Use the buttons to change the photo.'}
     else{$('snapT').textContent='Photo added';$('snapS').textContent="We couldn't read this photo, but it still counts. Tap each price below to type it."}
     R()};
@@ -1216,7 +1234,7 @@ async function loadImg(file){let src;try{src=await createImageBitmap(file,{image
 function bmpCanvas(b){const c=document.createElement('canvas');c.width=b.width;c.height=b.height;c.getContext('2d').putImageData(new ImageData(b.data,b.width,b.height),0,0);return c}
 let WK=null,READTOK=0;
 function getWorker(){if(!WK)WK=loadTess().then(T=>T.createWorker('eng')).catch(e=>{WK=null;throw e});return WK}
-async function readBoard(file,near){const T0=Date.now(),LIMIT=20000,left=()=>Math.max(0,LIMIT-(Date.now()-T0));
+async function readBoard(file,near){const T0=Date.now(),LIMIT=10000,left=()=>Math.max(0,LIMIT-(Date.now()-T0));
   const lim=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
   let img;try{img=await lim(loadImg(file),8000)}catch(e){return[]}
   const{d,w,h}=img;let M=null,L=[];
@@ -1561,7 +1579,7 @@ function runNext(){const n=osmNext;osmNext=null;if(n)loadOSM(n[0],n[1],n[2])}
 /* cloud: Firebase sign-in + sync (on when FBCFG is filled in and the page is hosted) */
 let cloudP=null;function cloudInit(){return cloudP=cloudP||cloudInit0()}async function cloudInit0(){if(!FBCFG||/claude|frame/.test(location.hostname))return;try{const B='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
   const[A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(B+m+'.js')));const app=A.initializeApp(FBCFG);
-  fb={U,F,auth:U.getAuth(app),db:F.getFirestore(app)};U.onAuthStateChanged(fb.auth,onUser);U.getRedirectResult(fb.auth).catch(e=>{console.warn(e);toast('Sign in didn\'t work. Please try again.')});pullReports();renderAll()}catch(e){fb=null;console.warn('cloud off',e)}}
+  fb={U,F,app,auth:U.getAuth(app),db:F.getFirestore(app)};U.onAuthStateChanged(fb.auth,onUser);U.getRedirectResult(fb.auth).catch(e=>{console.warn(e);toast('Sign in didn\'t work. Please try again.')});pullReports();renderAll()}catch(e){fb=null;console.warn('cloud off',e)}}
 async function googleIn(){const er=$('sErr'),bt=$('signPane').querySelector('[data-google]');if(er)er.textContent='';if(bt){bt.disabled=true;bt.textContent='Opening Google…'}
   const p=new fb.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
   const fail=e=>{console.warn(e);if(bt){bt.disabled=false;bt.textContent='Continue with Google'}if(er&&!/popup-closed|cancelled-popup/.test(e&&e.code||''))er.textContent='Sign in didn\'t work ('+((e&&(e.code||e.message))||'unknown')+'). Please try again.'};
