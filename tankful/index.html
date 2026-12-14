@@ -384,6 +384,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .rrows{display:grid;gap:8px;margin-top:6px}
 .rrow{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);cursor:pointer}
 .rrow.on{border-color:var(--nt);background:#eef2f8}
+[data-mode=dark] .rrow.on{background:#1E2D44}
 .rchk{width:28px;height:28px;border-radius:8px;border:2px solid #9aa6b8;background:var(--panel);display:grid;place-items:center;color:#fff;padding:0}
 .rrow.on .rchk{background:var(--navy);border-color:var(--nt)}
 .rn{display:grid;min-width:0}.rn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rn small{color:var(--mute);font-size:13px}
@@ -1007,6 +1008,20 @@ function calcBox(p,L){const l=calcL||L,amts=[100,200,500,1000];
   return `<section class="gsec calc"><h2 class="sec">Cost Calculator</h2><p class="meta" style="margin:0 0 8px">${p.est?'Estimated ':''}${esc(p.k)} at ${peso(p.v)} per liter</p>
   <div class="crow"><span>Liters</span><span class="rstep"><button type="button" data-cl="-1" aria-label="Fewer liters">−</button><b id="cLit">${l}</b><button type="button" data-cl="1" aria-label="More liters">+</button></span><span class="ctot" id="cTot">${peso(l*p.v)}</span></div>
   <div class="camts">${amts.map(a=>`<div class="camt"><span>₱${a.toLocaleString('en-US')}</span><small>${(a/p.v).toFixed(2)} L</small></div>`).join('')}</div></section>`}
+// Match board prices (top to bottom) to the station's products. Boards list products in the same order as the app,
+// with labels above or below each price, so keep the order and pick the closest fit; skip a product with no price (like Blaze).
+function pairPrices(vals,cur){const m=vals.length,n=cur.length,SK=7,dp=[],bk=[];
+  for(let i=0;i<=m;i++){dp.push(new Array(n+1).fill(1e9));bk.push(new Array(n+1).fill(0))}dp[0][0]=0;
+  for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){const c=dp[i][j];if(c>=1e9)continue;
+    if(j<n&&c<dp[i][j+1]){dp[i][j+1]=c;bk[i][j+1]=1}
+    if(i<m&&c+SK<dp[i+1][j]){dp[i+1][j]=c+SK;bk[i+1][j]=2}
+    if(i<m&&j<n){const d=Math.abs(cur[j]-vals[i]);if(d<7&&c+d<dp[i+1][j+1]){dp[i+1][j+1]=c+d;bk[i+1][j+1]=3}}}
+  const ord=[];let i=m,j=n;while(i>0||j>0){const b=bk[i][j];if(b===3){ord.push([i-1,j-1]);i--;j--}else if(b===2)i--;else j--}
+  ord.reverse();
+  // out-of-order boards: fall back to the closest product for each price left over
+  const used=new Set(ord.map(x=>x[1])),done=new Set(ord.map(x=>x[0]));
+  vals.forEach((v,vi)=>{if(done.has(vi))return;let bi=-1,bd=7;cur.forEach((c,ri)=>{if(!used.has(ri)&&Math.abs(c-v)<bd){bd=Math.abs(c-v);bi=ri}});if(bi>=0){used.add(bi);ord.push([vi,bi])}});
+  return ord}
 function report(id,ctx){READTOK++;const s=ST.find(x=>x.id===id);if(ctx&&!ctx.near.some(x=>x.s.id===id))ctx.near.unshift({s,d:km(you,s)});const dist=d=>d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km';
   const rows=PR[s.b].map(([pn,g])=>({pn,g,v:s.p[pn].v,on:false,src:''}));let photo=null;
   const R=()=>{$('rRows').innerHTML=rows.map((r,i)=>`<div class="rrow ${r.on?'on':''}"><button type="button" class="rchk" data-rt="${i}" aria-pressed="${r.on}" aria-label="Include ${esc(r.pn)}">${r.on?ico('check',18,3):''}</button><span class="rn"><span>${esc(r.pn)}</span><small>${esc(FUELS.find(z=>z.id===r.g).n)}${r.src?' · '+r.src:''}</small></span><span class="rstep"><button type="button" data-rm="${i}" aria-label="Lower ${esc(r.pn)}">−</button><input class="rin" data-ri="${i}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" value="${r.v.toFixed(2)}" aria-label="Type the price of ${esc(r.pn)}"><button type="button" data-rp="${i}" aria-label="Raise ${esc(r.pn)}">+</button></span></div>`).join('');
@@ -1027,7 +1042,7 @@ function report(id,ctx){READTOK++;const s=ST.find(x=>x.id===id);if(ctx&&!ctx.nea
   $('rPhoto').onchange=$('rGallery').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const tok=++READTOK;photo=f;const t=$('thumb');t.src=URL.createObjectURL(f);t.style.display='block';$('report').querySelector('.snap').classList.add('has');
     $('snapT').textContent='Reading prices…';$('snapS').textContent='Up to 20 seconds. You can also set prices below now.';
     const vals=await readBoard(f,v=>Math.min(...rows.map(r=>Math.abs(s.p[r.pn].v-v))));if(tok!==READTOK||!$('rRows'))return;
-    if(vals.length){const used=new Set();for(const v of vals){let bi=-1,bd=9;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(s.p[r.pn].v-v);if(d<bd&&d<7){bd=d;bi=i}});if(bi>=0){used.add(bi);Object.assign(rows[bi],{v,on:true,src:'from photo'})}}
+    if(vals.length){const used=new Set();for(const[vi,ri]of pairPrices(vals,rows.map(r=>s.p[r.pn].v))){used.add(ri);Object.assign(rows[ri],{v:vals[vi],on:true,src:'from photo'})}
       $('snapT').textContent=`Found ${used.size} price${used.size===1?'':'s'}`;$('snapS').textContent='Check them below, then send. Use the buttons to change the photo.'}
     else{$('snapT').textContent='Photo added';$('snapS').textContent="We couldn't read this photo, but it still counts. Tap each price below to type it."}
     R()};
@@ -1120,6 +1135,72 @@ function readSeg(m,w,h,b,m2){const{x:bx,y:by,w:bw,h:bh}=b;const ink=(x,y)=>m[y*w
   return err/(out.length||1)<1.5?out:null}
 function segValue(s){if(!s||s.length<3||s.length>6)return null;for(const t of(s.length===5&&s[0]==='1'?[s,s.slice(1)]:[s])){const v=+(t.slice(0,-2)+'.'+t.slice(-2));if(v>=40&&v<=130)return v}return null}
 
+// White-digit reader for flip-tile / painted boards (white numbers on dark tiles). No OCR library.
+// Returns {items:[{v,y,h}], lines:[{x,y,w,h}], M} ; y is 0..1 of the image height.
+function tileMask(d,w,h,K){const n=w*h,hist=new Float64Array(256),L=new Uint8Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){const r=d[p],g=d[p+1],b=d[p+2],l=(r*3+g*6+b)/10|0;L[i]=l;hist[l]++}
+  let c=0,p99=255;for(let i=255;i>=0;i--){c+=hist[i];if(c>=n*0.01){p99=i;break}}
+  const o=otsu(hist),th=Math.max(60,o+(p99-o)*K),m=new Uint8Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){const r=d[p],g=d[p+1],b=d[p+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(L[i]>=th&&mx-mn<Math.max(70,mx*0.45))m[i]=1}
+  return m}
+function comps(m,w,h,minH){const n=w*h,lab=new Int32Array(n),out=[],st=[];let id=0;
+  for(let s=0;s<n;s++){if(!m[s]||lab[s])continue;id++;let x0=w,x1=0,y0=h,y1=0,a=0;st.push(s);lab[s]=id;
+    while(st.length){const i=st.pop(),x=i%w,y=(i-x)/w;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&m[i-1]&&!lab[i-1]){lab[i-1]=id;st.push(i-1)}if(x<w-1&&m[i+1]&&!lab[i+1]){lab[i+1]=id;st.push(i+1)}
+      if(y>0&&m[i-w]&&!lab[i-w]){lab[i-w]=id;st.push(i-w)}if(y<h-1&&m[i+w]&&!lab[i+w]){lab[i+w]=id;st.push(i+w)}}
+    const cw=x1-x0+1,ch=y1-y0+1;if(ch>=minH&&ch<=h*0.25)out.push({id,x0,x1,y0,y1,w:cw,h:ch,a,cy:(y0+y1)/2})}
+  return{lab,out}}
+// Classify one glyph by holes and zones (bold sans digits). Returns {d,e} or null.
+function glyph(lab,w,c0,by0,by1){// clip to the line's digit band (drops glare or a tile edge stuck on top)
+  const t=Math.max(c0.y0,by0),b=Math.min(c0.y1,by1);let x0=c0.x1,x1=c0.x0;
+  for(let y=t;y<=b;y++)for(let x=c0.x0;x<=c0.x1;x++)if(lab[y*w+x]===c0.id){if(x<x0)x0=x;if(x>x1)x1=x}
+  if(x1<x0)return null;const c={id:c0.id,x0,y0:t,w:x1-x0+1,h:b-t+1,a:0};const W=c.w,H=c.h,g=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(lab[(c.y0+y)*w+c.x0+x]===c.id){g[y*W+x]=1;c.a++}
+  if(H/W>2.6)return{d:'1',e:0.3};
+  if(H/W<1.0||H/W>2.6)return null;
+  // holes: background components not touching the border
+  const hb=new Int32Array(W*H),holes=[];let k=0;
+  for(let s=0;s<W*H;s++){if(g[s]||hb[s])continue;k++;let edge=false,a=0,sy=0,y0=H,y1=0;const st=[s];hb[s]=k;
+    while(st.length){const i=st.pop(),x=i%W,y=(i-x)/W;a++;sy+=y;if(y<y0)y0=y;if(y>y1)y1=y;if(x===0||y===0||x===W-1||y===H-1)edge=true;
+      for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!g[j]&&!hb[j]){hb[j]=k;st.push(j)}}
+    if(!edge&&a>W*H*0.008)holes.push({cy:sy/a/H,y0:y0/H,y1:y1/H,a})}
+  const ink=(fx0,fx1,fy0,fy1)=>{let n=0,t=0;for(let y=Math.floor(fy0*H);y<Math.ceil(fy1*H);y++)for(let x=Math.floor(fx0*W);x<Math.ceil(fx1*W);x++){t++;n+=g[y*W+x]}return t?n/t:0};
+  {const mx=Math.max(0,...holes.map(o=>o.a));for(let i=holes.length-1;i>=0;i--)if(holes[i].a<mx*0.3)holes.splice(i,1)}
+  const redge=(fy0,fy1)=>{let t=0,n=0;for(let y=Math.floor(fy0*H);y<Math.ceil(fy1*H);y++){for(let x=W-1;x>=0;x--)if(g[y*W+x]){t+=x/(W-1);break}n++}return n?t/n:0};
+  if(holes.length>=2)return{d:'8',e:0};
+  if(holes.length===1){const o=holes[0],span=o.y1-o.y0;
+    if(span>0.5)return{d:'0',e:0};
+    if(span>0.42)return{d:'0',e:0.4,alt:o.cy>0.5?'6':'9'};
+    if(o.cy>0.55){const r=redge(.3,.42);return r<0.72?{d:'6',e:0.1,alt:'0'}:{d:'0',e:0.4,alt:'6'}}
+    // 9 or 4: 4 has an empty bottom-left
+    return ink(0,.35,.75,1)<0.12?{d:'4',e:0.2}:{d:'9',e:o.cy<0.45?0:0.5}}
+  // no holes: 1 2 3 5 7, read from the left and right edges of the ink
+  if(W/H<0.38)return{d:'1',e:0.3};
+  const edge=(fy0,fy1,right)=>{let t=0,n=0;for(let y=Math.floor(fy0*H);y<Math.ceil(fy1*H);y++){let e=-1;if(right){for(let x=W-1;x>=0;x--)if(g[y*W+x]){e=x;break}}else{for(let x=0;x<W;x++)if(g[y*W+x]){e=x;break}}if(e>=0){t+=e/(W-1);n++}}return n?t/n:(right?0:1)};
+  const r70=edge(.62,.78,1),l30=edge(.22,.38,0),r30=edge(.22,.38,1),bw=ink(0,1,.9,1);
+  if(r70>.75)return l30<.3&&r30<.75?{d:'5',e:.2}:{d:'3',e:.2};
+  return bw>.55?{d:'2',e:.2}:{d:'7',e:.3}}
+function readTiles(d,w,h,K,near){const M=tileMask(d,w,h,K);
+  // close the flip-tile seam: join pixels with a 2px vertical gap
+  const{lab,out}=comps(M,w,h,Math.max(12,Math.max(w,h)*0.008));
+  const cs=out.filter(c=>{const r=c.h/c.w,f=c.a/(c.w*c.h);return r>=1.0&&r<=6&&f>0.2&&f<0.9}).sort((a,b)=>a.x0-b.x0);
+  const used=new Set(),lines=[];
+  for(let i=0;i<cs.length;i++){if(used.has(i))continue;const L=[cs[i]];used.add(i);let last=cs[i];
+    for(let j=i+1;j<cs.length;j++){if(used.has(j))continue;const c=cs[j],r=c.h/last.h;
+      if(c.x0-last.x1>0.9*last.h)continue;if(Math.abs(c.cy-last.cy)<0.2*last.h&&r>0.8&&r<1.25){L.push(c);used.add(j);last=c}}
+    if(L.length>=3&&L.length<=6)lines.push(L)}
+  const items=[],boxes=[];
+  for(const L of lines){const med=k=>L.map(c=>c[k]).sort((a,b)=>a-b)[L.length>>1],my0=med('y0'),my1=med('y1'),pad=Math.round((my1-my0)*0.04);
+    let cand=[''],e=0,ok=true;for(const c of L){const r=glyph(lab,w,c,my0-pad,my1+pad);if(!r){ok=false;break}e+=r.e;cand=cand.flatMap(x=>r.alt&&cand.length<16?[x+r.d,x+r.alt]:[x+r.d])}
+    const x0=Math.min(...L.map(c=>c.x0)),x1=Math.max(...L.map(c=>c.x1)),y0=Math.min(...L.map(c=>c.y0)),y1=Math.max(...L.map(c=>c.y1));
+    boxes.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,k:L.length});
+    if(!ok||e/L.length>=0.6)continue;let v=null,bd=1e9;
+    // a shaky glyph has a second guess: use it only when the first reading is not a real price or is far from what the station had
+    for(let i=0;i<cand.length;i++){const x=segValue(cand[i]);if(x==null)continue;let sw=0;for(let j=0;j<cand[i].length;j++)sw+=cand[i][j]!==cand[0][j];const nd=near?near(x):0,dd=sw*2+(nd>7?100:0)+nd*0.01;if(dd<bd){bd=dd;v=x}}
+    if(v!=null)items.push({v,y:(y0+y1)/2/h,h:(y1-y0)/h})}
+  // prices on one board share one digit size: drop smaller stray reads
+  const mh=Math.max(0,...items.map(a=>a.h));return{items:items.filter(a=>a.h>=mh*0.7).sort((a,b)=>a.y-b.y),lines:boxes,M}}
+
 // Run the LED reader at a few brightness cut-offs and vote per board line (top to bottom).
 function readLED(d,w,h,near){const lines=[];let lastM=null,lastL=[];
   const M2=ledMask(d,w,h,0.85);for(const K of[0.3,0.45,0.6]){const M=ledMask(d,w,h,K),L=ledLines(M,w,h);if(K===0.3){lastM=M;lastL=L}
@@ -1128,7 +1209,7 @@ function readLED(d,w,h,near){const lines=[];let lastM=null,lastL=[];
     e.sort((a,b)=>b[1]-a[1]||(near?near(a[0])-near(b[0]):0));if(!out.includes(e[0][0])){out.push(e[0][0]);items.push({v:e[0][0],y:l.cy/h})}}
   return{vals:out,items,M:lastM,L:lastL}}
 
-/* Read a board photo: shrink it first (phone photos are huge), try the LED digit reader, then OCR, all within a time limit. */
+/* Read a board photo: shrink it first (phone photos are huge), try the LED digit reader, then the white-tile reader, then OCR, all within a time limit. */
 async function loadImg(file){let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)})}
   const W0=src.width||src.naturalWidth,H0=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(W0,H0)),w=Math.round(W0*k),h=Math.round(H0*k);
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return{c,d:x.getImageData(0,0,w,h).data,w,h}}
@@ -1143,7 +1224,11 @@ async function readBoard(file,near){const T0=Date.now(),LIMIT=20000,left=()=>Mat
     // a second, smaller pass catches lines the big one missed
     const c2=document.createElement('canvas'),k2=800/Math.max(w,h);if(k2<1){c2.width=Math.round(w*k2);c2.height=Math.round(h*k2);const x2=c2.getContext('2d',{willReadFrequently:true});x2.imageSmoothingQuality='high';x2.drawImage(img.c,0,0,c2.width,c2.height);
       const r2=readLED(x2.getImageData(0,0,c2.width,c2.height).data,c2.width,c2.height,near);for(const it of r2.items)if(!items.some(a=>Math.abs(a.y-it.y)<0.04||a.v===it.v))items.push(it);items.sort((a,b)=>a.y-b.y)}
-    if(items.length>=2)return items.map(a=>a.v)}catch(e){}
+    if(items.length>=2)return items.map(a=>a.v);
+    // white numbers on dark tiles (flip-number or painted boards): two brightness passes
+    let ti=[];for(const K of[0,0.5]){for(const it of readTiles(d,w,h,K,near).items)if(!ti.some(a=>Math.abs(a.y-it.y)<0.02))ti.push(it)}
+    if(ti.length>=Math.max(1,items.length))return ti.sort((a,b)=>a.y-b.y).map(a=>a.v);
+    if(items.length)return items.map(a=>a.v)}catch(e){}
   try{const wk=await lim(getWorker(),left());const out=[];
     if(L.length){await wk.setParameters({tessedit_char_whitelist:'0123456789.',tessedit_pageseg_mode:'7'});
       for(const b of L){const r=await lim(wk.recognize(bmpCanvas(lineBitmap(M,w,h,b))),left());const v=parseLine(r.data.text);if(v&&!out.includes(v))out.push(v)}
