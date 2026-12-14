@@ -1,6 +1,6 @@
 /* TankFul service worker: lets phones install the site as an app.
    Pages always load fresh from the network; the saved copy is used only when offline. */
-const C='tankful-v1';
+const C='tankful-v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icons/icon-192.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
