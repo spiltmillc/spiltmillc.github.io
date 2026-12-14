@@ -201,8 +201,8 @@ def forecast_update(data):
     if nxt.get("w") != target.isoformat():
         nxt = {"w": target.isoformat(), "g": None, "d": None, "src": NEXT_URL}
         changed = True
-    if nxt.get("official"):
-        # Set from the DOE / oil company announcement by the daily news check; keep it
+    if nxt.get("official") or nxt.get("news"):
+        # Set by the daily news check (DOE / oil company figures or news estimates); keep it
         print("forecast: official figures kept for", target)
         data["next"] = nxt
         return changed
