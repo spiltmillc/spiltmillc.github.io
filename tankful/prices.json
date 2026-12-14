@@ -55,8 +55,9 @@
  ],
  "next": {
   "w": "2026-12-15",
-  "g": 0.3,
-  "d": -3.4,
-  "src": "https://www.fuelprice.ph/fuel-price-next-week"
+  "g": -0.4,
+  "d": -4.0,
+  "official": true,
+  "src": "https://www.philstar.com/business/2026/12/14/2576794/diesel-gets-p4-rollback-all-fuel-prices-drop-dec-15"
  }
 }
