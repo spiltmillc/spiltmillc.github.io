@@ -1,7 +1,7 @@
 {
  "t": 1796680800,
  "week": "2026-12-08",
- "src": "https://www.fuelprice.ph/fuel-price/ncr (DOE NCR ranges, seeded by hand Dec 9)",
+ "src": "DOE NCR price monitoring (seeded by hand Dec 9)",
  "fuels": {
   "g91": {
    "lo": 64.55,
@@ -62,6 +62,6 @@
   "w": "2026-12-22",
   "g": null,
   "d": null,
-  "src": "https://www.fuelprice.ph/fuel-price-next-week"
+  "src": ""
  }
 }

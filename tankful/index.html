@@ -980,7 +980,7 @@ function bestDay(){const grp=fuel==='d'?'d':'g',gname=grp==='d'?'diesel':'gasoli
   const bars=H.map(h=>{const x=h[grp],pc=Math.max(4,Math.round(Math.abs(x)/mx*100));return`<div class="bd"><span class="bv">${x>0?'+':'−'}${Math.abs(x).toFixed(2)}</span><span class="bt"><i class="${x>0?'u':'d'}" style="height:${pc}%"></i></span><span class="bw">${esc(wkLbl(h.w))}</span></div>`}).join('');
   return `<h2 class="sec">Best Day to Fill Up</h2><h3 class="bdv">${esc(v)}</h3><p style="color:#fff!important;margin:6px 0 0">${esc(sub)}</p>
   ${H.length>1?`<div class="bdh" role="img" aria-label="Weekly ${gname} price changes, last ${H.length} Tuesdays: ${H.map(h=>wkLbl(h.w)+' '+(h[grp]>0?'up ':'down ')+Math.abs(h[grp]).toFixed(2)).join(', ')}"><div class="bdl">Weekly ${gname} change, ₱ per liter</div><div class="bdr">${bars}</div></div>`:''}
-  <p class="bds">Ranges from DOE's weekly Metro Manila report. ${upcoming&&nx.official?`Tuesday's change confirmed by DOE and oil companies (<a href="${esc(nx.src||'')}" target="_blank" rel="noopener">news</a>), checked daily.`:'Next-week estimate from <a href="https://www.fuelprice.ph/fuel-price-next-week" target="_blank" rel="noopener">fuelprice.ph</a>, checked daily.'}</p>`}
+  <p class="bds">Ranges from DOE's weekly Metro Manila report. ${upcoming&&nx.official?`Tuesday's change confirmed by DOE and oil companies (<a href="${esc(nx.src||'')}" target="_blank" rel="noopener">news</a>), checked daily.`:`Next week's change from DOE and oil company announcements${nx.src?` (<a href="${esc(nx.src)}" target="_blank" rel="noopener">news</a>)`:''}, checked daily.`}</p>`}
 function insights(){
   $('tueCard').innerHTML=bestDay();
   const L=fillL(),A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
