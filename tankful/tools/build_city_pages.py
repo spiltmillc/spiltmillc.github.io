@@ -124,7 +124,7 @@ ul{{padding-left:20px;margin:0}}</style></head>
 <section class="hero"><h1>Gas Prices in {e(city)} Today</h1><p>{len(sts)} gas stations in {e(city)}. Updated {e(upd)}.</p><p class="sub">Cheapest gas near you, and the best day to fill up.</p><a class="cta" href="../?city={e(city)}">See {e(city)} on the map</a></section>
 <section class="card"><h2>Latest Prices From Drivers</h2>{rep_html}</section>
 <section class="card"><h2>Next Price Change: {e(nxw)}</h2><ul><li>{e(move('g','Gasoline'))}</li><li>{e(move('d','Diesel'))}</li></ul><p class="meta" style="margin:8px 0 0">Prices change every Tuesday at 6 AM. Estimates come out Thursday or Friday.</p></section>
-<section class="card"><h2>Metro Manila Price Range, Week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, per liter.</p></section>
+<section class="card"><h2>Metro Manila Price Range, Week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, adjusted for the latest Tuesday price change, per liter.</p></section>
 <section class="card"><h2>Gas Stations in {e(city)} by Brand</h2><div class=scroll><table><tbody>{''.join(f'<tr><td>{e(b)}</td><td class=n>{n} stations</td></tr>' for b, n in brands)}</tbody></table></div></section>
 <section class="card"><h2>Questions</h2>{''.join(f'<h3>{e(q)}</h3><p style="margin:0">{e(a)}</p>' for q, a in faq)}</section>
 <section class="card"><h2>Gas Prices in Other Metro Manila Cities</h2><p class="meta" style="margin:0">{others}</p><p style="margin:10px 0 0"><a href="./">All Metro Manila gas prices</a></p></section>
@@ -170,7 +170,7 @@ def hub(counts, P, now):
 <body><header><a href="../" aria-label="Back to the TankFul map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><span>TankFul</span></header>
 <main>
 <section class="hero"><h1>Gas Prices in Metro Manila Today</h1><p>{total} gas stations across {len(CITIES)} cities. Updated {e(upd)}.</p><p class="sub">Cheapest gas near you, and the best day to fill up.</p><a class="cta" href="../">Find cheap gas near me</a></section>
-<section class="card"><h2>Metro Manila Price Range, Week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, per liter.</p></section>
+<section class="card"><h2>Metro Manila Price Range, Week of {e(wk)}</h2><div class=scroll><table><thead><tr><th>Fuel</th><th class=n>Lowest</th><th class=n>Highest</th></tr></thead><tbody>{ftab}</tbody></table></div><p class="meta" style="margin:8px 0 0">From the Department of Energy's weekly Metro Manila price report, adjusted for the latest Tuesday price change, per liter.</p></section>
 <section class="card"><h2>Next Price Change: {e(nxw)}</h2><ul><li>{e(move('g','Gasoline'))}</li><li>{e(move('d','Diesel'))}</li></ul><p class="meta" style="margin:8px 0 0">Prices change every Tuesday at 6 AM. Estimates come out Thursday or Friday.</p></section>
 <section class="card"><h2>Gas Prices by City</h2><div class=scroll><table><tbody>{rows}</tbody></table></div></section>
 <section class="card"><h2>How TankFul Works</h2><p style="margin:0">TankFul shows every gas station in Metro Manila on one map. Drivers snap or type the price board at the pump, so you can see the exact price at each station, compare Petron, Shell, Caltex, Seaoil, Cleanfuel, Phoenix, Unioil and more, and know whether to fill up now or wait for Tuesday. It is free.</p></section>
@@ -182,6 +182,15 @@ def hub(counts, P, now):
 def main():
     S = json.load(open(os.path.join(ROOT, "stations.json")))["s"]
     P = json.load(open(os.path.join(ROOT, "prices.json")))
+    # Roll DOE ranges forward by Tuesday changes announced after the DOE report week
+    today = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date().isoformat()
+    for h in P.get("hist", []):
+        if P.get("week") and P["week"] < h["w"] <= today:
+            for fid, f in P.get("fuels", {}).items():
+                c = h.get("d" if fid == "d" else "g")
+                if isinstance(c, (int, float)):
+                    f["lo"] = round(f["lo"] + c, 2); f["hi"] = round(f["hi"] + c, 2)
+            P["week"] = h["w"]
     R = reports()
     now = int(dt.datetime.now(MANILA).timestamp())
     os.makedirs(os.path.join(ROOT, "gas-prices"), exist_ok=True)
