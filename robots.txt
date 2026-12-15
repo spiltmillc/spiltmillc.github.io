@@ -3,4 +3,4 @@ Allow: /
 Disallow: /__/
 Disallow: /tankful/tools/
 
-Sitemap: https://spiltmillc.github.io/tankful/sitemap.xml
+Sitemap: https://tankfulph.com/tankful/sitemap.xml

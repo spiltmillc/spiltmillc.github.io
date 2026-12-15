@@ -7,7 +7,7 @@ sitemap.xml. Runs in the daily price job, so the pages never need hand edits.
 import collections, datetime as dt, html, json, os, sys, urllib.request
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "tankful"
-BASE = "https://spiltmillc.github.io/tankful/"
+BASE = "https://tankfulph.com/tankful/"
 API_KEY = "AIzaSyD04T24DKcowUBaOWrvyzsqWGIxKLfEfqg"  # public web key, also in index.html
 REPORTS = "https://firestore.googleapis.com/v1/projects/tankful-a705d/databases/(default)/documents/reports?pageSize=300&key=" + API_KEY
 MANILA = dt.timezone(dt.timedelta(hours=8))
