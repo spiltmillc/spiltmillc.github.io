@@ -353,6 +353,11 @@ label{display:grid;gap:6px}
 form select,form input[type=number]{min-height:48px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 12px;background:var(--bg);font-size:16px}
 .big{font:500 40px/1 Nunito,system-ui,sans-serif !important;min-height:64px !important}
 .thumb{max-width:100%;max-height:180px;border-radius:var(--r-s);display:none}
+.gbtn{display:flex!important;align-items:center;justify-content:center;gap:12px;background:#fff!important;color:#1F1F1F!important;border:1.5px solid #747775!important;font-weight:500}.gbtn .glogo{flex:none}.gbtn:disabled{opacity:.7}
+.ordiv{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px}.ordiv:before,.ordiv:after{content:"";flex:1;height:1px;background:var(--line)}
+.ef{display:grid;gap:12px}.ef [hidden]{display:none!important}.ef input{min-height:48px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 12px;background:var(--bg);font-size:16px;width:100%;box-sizing:border-box}
+.pwrap{position:relative;display:block}.pwrap input{padding-right:72px}.pshow{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;padding:0 12px;border:0;background:none;color:var(--nt);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.erow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}.erow .lnk{padding:0}
 .err{color:var(--ink);font-size:14px;min-height:1em}.err:not(:empty){background:color-mix(in srgb,#F28A30 30%,var(--panel));padding:8px 10px;border-radius:var(--r-s)}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r-s);z-index:3000;display:none;gap:14px;align-items:center;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
@@ -1315,9 +1320,21 @@ function needSign(fn,why){if(saved.user){fn();return}afterSign=fn;
   if(!fb&&FBCFG&&!/claude|frame/.test(location.hostname)){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><div class="pb"><p style="margin:0">Getting sign in ready…</p></div>`;$('signPane').classList.add('on');(cloudP||Promise.resolve()).then(()=>{if(!$('signPane').classList.contains('on'))return;if(fb)needSign(fn,why);else $('signPane').querySelector('.pb').innerHTML='<p style="margin:0">Sign in isn\'t available right now. Check your connection and try again.</p>'});return}
   if(fb){$('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><div class="pb">
   <p style="margin:0">${esc(why)} Your points, vehicles and favorites follow you on any phone.</p>
-  <div class="err" id="sErr"></div><button class="btn" type="button" data-google>Continue with Google</button>
-  <p class="meta" style="margin:0">Sign in with a mobile number is coming soon.</p></div>`;
-  $('signPane').classList.add('on');$('signPane').querySelector('[data-google]').onclick=googleIn;return}
+  <button class="btn gbtn" type="button" data-google>${GLOGO}<span>Continue with Google</span></button>
+  <div class="ordiv"><span>or use your email</span></div>
+  <form id="ef" class="ef" novalidate>
+  <label for="eName" id="eNameRow" hidden>Your name or nickname<input id="eName" type="text" autocomplete="nickname" placeholder="e.g. Ben"></label>
+  <label for="eMail">Email<input id="eMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com"></label>
+  <label for="ePass">Password<span class="pwrap"><input id="ePass" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="pshow" data-pshow aria-label="Show password">Show</button></span></label>
+  <div class="err" id="sErr" role="alert"></div>
+  <button class="btn" type="submit" id="eBtn">Sign in with email</button>
+  <div class="erow"><button type="button" class="lnk" data-emode>New here? Create an account</button><button type="button" class="lnk" data-forgot>Forgot password?</button></div>
+  </form></div>`;
+  $('signPane').classList.add('on');const P=$('signPane');P.querySelector('[data-google]').onclick=googleIn;let make=false;
+  P.querySelector('[data-pshow]').onclick=e=>{const i=$('ePass'),v=i.type==='password';i.type=v?'text':'password';e.target.textContent=v?'Hide':'Show';e.target.setAttribute('aria-label',v?'Hide password':'Show password')};
+  P.querySelector('[data-emode]').onclick=e=>{make=!make;$('eNameRow').hidden=!make;P.querySelector('[data-forgot]').hidden=make;$('ePass').autocomplete=make?'new-password':'current-password';$('eBtn').textContent=make?'Create account':'Sign in with email';e.target.textContent=make?'Have an account? Sign in':'New here? Create an account';$('sErr').textContent='';(make?$('eName'):$('eMail')).focus()};
+  P.querySelector('[data-forgot]').onclick=()=>emailReset();
+  $('ef').onsubmit=e=>{e.preventDefault();emailIn(make)};return}
   $('signPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Sign In</h2></div><form class="pb" id="sf" novalidate>
   <p style="margin:0">${esc(why)} Your points follow you on any phone.</p>
   <label for="sName">Your name or nickname<input id="sName" type="text" autocomplete="nickname" style="min-height:48px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 12px;background:var(--bg);font-size:16px" placeholder="e.g. Ben"></label>
@@ -1592,13 +1609,24 @@ function runNext(){const n=osmNext;osmNext=null;if(n)loadOSM(n[0],n[1],n[2])}
 let cloudP=null;function cloudInit(){return cloudP=cloudP||cloudInit0()}async function cloudInit0(){if(!FBCFG||/claude|frame/.test(location.hostname))return;try{const B='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
   const[A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(B+m+'.js')));const app=A.initializeApp(FBCFG);
   fb={U,F,app,auth:U.getAuth(app),db:F.getFirestore(app)};U.onAuthStateChanged(fb.auth,onUser);U.getRedirectResult(fb.auth).catch(e=>{console.warn(e);toast('Sign in didn\'t work. Please try again.')});pullReports();renderAll()}catch(e){fb=null;console.warn('cloud off',e)}}
-async function googleIn(){const er=$('sErr'),bt=$('signPane').querySelector('[data-google]');if(er)er.textContent='';if(bt){bt.disabled=true;bt.textContent='Opening Google…'}
+async function googleIn(){const er=$('sErr'),bt=$('signPane').querySelector('[data-google]');if(er)er.textContent='';if(bt){bt.disabled=true;bt.innerHTML=GLOGO+'<span>Opening Google…</span>'}
   const p=new fb.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
-  const fail=e=>{console.warn(e);if(bt){bt.disabled=false;bt.textContent='Continue with Google'}if(er&&!/popup-closed|cancelled-popup/.test(e&&e.code||''))er.textContent='Sign in didn\'t work ('+((e&&(e.code||e.message))||'unknown')+'). Please try again.'};
+  const fail=e=>{console.warn(e);if(bt){bt.disabled=false;bt.innerHTML=GLOGO+'<span>Continue with Google</span>'}if(er&&!/popup-closed|cancelled-popup/.test(e&&e.code||''))er.textContent='Sign in didn\'t work ('+((e&&(e.code||e.message))||'unknown')+'). Please try again.'};
   try{if(mob){await fb.U.signInWithRedirect(fb.auth,p);return}await fb.U.signInWithPopup(fb.auth,p)}catch(e){
     try{if(mob)await fb.U.signInWithPopup(fb.auth,p);else if(/popup-blocked|operation-not-supported/.test(e.code||''))await fb.U.signInWithRedirect(fb.auth,p);else return fail(e)}catch(e2){return fail(e2)}}}
+const GLOGO='<svg class="glogo" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+let pendName='';const EMSG={'auth/invalid-email':'That email doesn\'t look right. Check it and try again.','auth/missing-email':'Enter your email.','auth/missing-password':'Enter your password.','auth/weak-password':'Use a password with at least 6 characters.','auth/email-already-in-use':'This email already has an account. Tap "Have an account? Sign in" below.','auth/invalid-credential':'Wrong email or password. Try again, or tap Forgot password.','auth/wrong-password':'Wrong email or password. Try again, or tap Forgot password.','auth/user-not-found':'No account with this email yet. Tap "New here? Create an account".','auth/too-many-requests':'Too many tries. Please wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign in isn\'t turned on yet. Please use Google for now.','auth/user-disabled':'This account has been turned off. Email hello@tankfulph.com for help.'};
+const emsg=e=>EMSG[e&&e.code]||('Sign in didn\'t work ('+((e&&(e.code||e.message))||'unknown')+'). Please try again.');
+async function emailIn(make){const er=$('sErr'),bt=$('eBtn'),em=$('eMail').value.trim(),pw=$('ePass').value,nm=make?$('eName').value.trim():'';er.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent=em?EMSG['auth/invalid-email']:EMSG['auth/missing-email'];$('eMail').focus();return}
+  if(!pw){er.textContent=EMSG['auth/missing-password'];$('ePass').focus();return}if(make&&pw.length<6){er.textContent=EMSG['auth/weak-password'];$('ePass').focus();return}
+  const lbl=bt.textContent;bt.disabled=true;bt.textContent=make?'Creating account…':'Signing in…';
+  try{if(make){pendName=nm;const r=await fb.U.createUserWithEmailAndPassword(fb.auth,em,pw);if(nm)await fb.U.updateProfile(r.user,{displayName:nm}).catch(()=>{});fb.U.sendEmailVerification(r.user).catch(()=>{})}else await fb.U.signInWithEmailAndPassword(fb.auth,em,pw)}
+  catch(e){console.warn(e);pendName='';er.textContent=emsg(e);bt.disabled=false;bt.textContent=lbl}}
+async function emailReset(){const er=$('sErr'),em=$('eMail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='Type your email above, then tap Forgot password again.';$('eMail').focus();return}
+  try{await fb.U.sendPasswordResetEmail(fb.auth,em);er.textContent='';toast('If '+em+' has an account, we sent a link to reset your password. Check your inbox and spam.')}catch(e){console.warn(e);er.textContent=emsg(e)}}
 async function onUser(u){if(u&&u.isAnonymous)return;if(!u){cloudReady=false;if(saved.user&&saved.user.uid){delete saved.user;persist();renderAll()}return}
-  const me={name:(u.displayName||'Driver').split(' ')[0],uid:u.uid,via:'Google'};cloudReady=false;
+  const pw=(u.providerData||[]).some(x=>x.providerId==='password')&&!(u.providerData||[]).some(x=>x.providerId==='google.com');const me={name:(u.displayName||pendName||(pw&&u.email?u.email.split('@')[0]:'')||'Driver').split(' ')[0].slice(0,24),uid:u.uid,via:pw?'email':'Google'};pendName='';cloudReady=false;
   try{const d=await fb.F.getDoc(fb.F.doc(fb.db,'users',u.uid));if(d.exists()&&d.data().s){const c=JSON.parse(d.data().s);const keep=saved.user&&saved.user.uid===u.uid?null:saved;
       saved=Object.assign({r:{},pts:0,log:[]},c);if(keep&&!c.cars?.length&&keep.cars?.length){saved.cars=keep.cars;saved.car=keep.car}if(keep&&!keep.user){saved.pts=(saved.pts||0)+(keep.pts||0);saved.log=(saved.log||[]).concat(keep.log||[]);saved.r=Object.assign({},keep.r||{},saved.r||{});if(keep.hide)saved.hide=Object.assign({},keep.hide,saved.hide||{})}applySaved()}}catch(e){console.warn(e)}
   cloudReady=true;const was=saved.user&&saved.user.uid===u.uid;if(was){saved.user=me;persist();renderAll();return}
