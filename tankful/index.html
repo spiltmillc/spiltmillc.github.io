@@ -909,7 +909,7 @@ const zcls=()=>{wrap.classList.toggle('zlo',m.getZoom()<13);wrap.classList.toggl
 /* Clean, quiet basemap: OpenFreeMap vector tiles (free, no key, commercial use OK), recolored to TankFul's light and dark map palettes so price pins stand out. */
 const MAPPAL={
   light:{bg:'#EDEDEB',park:'#C8E8D4',wood:'#D6EEDF',water:'#A8D8EE',wline:'#8CCBE6',bldg:'#E3E3E0',road:'#FFFFFF',major:'#FFFFFF',casing:'#D6D6D2',moto:'#FFFFFF',motocase:'#D0D0CC',rail:'#D3D3CF',air:'#E9E9E6',text:'#80868E',place:'#5C636D',halo:'#EDEDEB',wtext:'#5A97B5'},
-  dark:{bg:'#18212F',park:'#1C3A33',wood:'#1B332E',water:'#0F2C45',wline:'#1A4566',bldg:'#202B3B',road:'#2A3648',major:'#34435A',casing:'#1E2836',moto:'#3D4E68',motocase:'#1E2836',rail:'#2A3546',air:'#222C3B',text:'#8D99AB',place:'#AEB8C7',halo:'#18212F',wtext:'#5C8FB5'}};
+  dark:{bg:'#4A5563',park:'#456459',wood:'#425D54',water:'#36597A',wline:'#47709A',bldg:'#525D6B',road:'#606C7C',major:'#737F90',casing:'#414B58',moto:'#8794A6',motocase:'#414B58',rail:'#5A6575',air:'#505B69',text:'#C9D0DA',place:'#EEF1F5',halo:'#4A5563',wtext:'#A6CAE6'}};
 function paintMap(gl,dark){const P=dark?MAPPAL.dark:MAPPAL.light;let st;try{st=gl.getStyle()}catch(e){return}if(!st)return;
   const set=(id,k,v)=>{try{gl.setPaintProperty(id,k,v)}catch(e){}},hide=id=>{try{gl.setLayoutProperty(id,'visibility','none')}catch(e){}};
   for(const l of st.layers){const id=l.id,t=l.type;
