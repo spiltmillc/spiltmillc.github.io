@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.tk=function(n,p){try{gtag('event',n,p||{})}catch(e){}};if(/(^|\.)tankfulph\.com$|\.github\.io$/.test(location.hostname)){gtag('js',new Date());gtag('config','G-RJR3NGC7LR');var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-RJR3NGC7LR';document.head.appendChild(g)}</script>
 <meta charset="utf-8"><meta name="msvalidate.01" content="16255F889B78655F96912B2F16C1D1C9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TankFul: Cheapest Gas Prices Near You | Philippines</title>
@@ -1066,9 +1066,9 @@ function report(id,ctx){READTOK++;const s=ST.find(x=>x.id===id);if(ctx&&!ctx.nea
     if(t){const r=rows[+t.dataset.rt];r.on=!r.on}else if(mi||pl){const r=rows[+(mi||pl).dataset[mi?'rm':'rp']];r.v=Math.round((r.v+(mi?-.05:.05))*100)/100;r.on=true}else{const row=e.target.closest('.rrow');if(!row)return;const r=rows[[...$('rRows').children].indexOf(row)];r.on=!r.on}R()};
   $('rPhoto').onchange=$('rGallery').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const tok=++READTOK;photo=f;const t=$('thumb');t.src=URL.createObjectURL(f);t.style.display='block';$('report').querySelector('.snap').classList.add('has');
     $('snapT').textContent='Reading prices…';$('snapS').textContent='Up to 20 seconds. You can also set prices below now.';
-    const vals=await readBoard(f,v=>Math.min(...rows.map(r=>Math.abs(s.p[r.pn].v-v))));if(tok!==READTOK||!$('rRows'))return;
+    const vals=await readBoard(f,v=>Math.min(...rows.map(r=>Math.abs(s.p[r.pn].v-v))));tk('photo_read',{prices_found:vals.length,reader:'phone'});if(tok!==READTOK||!$('rRows'))return;
     let named=[];if(vals.length<2&&vals.length<rows.length){$('snapT').textContent='Taking a closer look…';$('snapS').textContent='A few more seconds. You can also set prices below now.';
-      named=await aiRead(f,rows.map(r=>r.pn));if(tok!==READTOK||!$('rRows'))return}
+      named=await aiRead(f,rows.map(r=>r.pn));tk('photo_read',{prices_found:(named||[]).length,reader:'ai'});if(tok!==READTOK||!$('rRows'))return}
     if(named.length>vals.length){for(const n of named){const r=rows.find(x=>x.pn===n.p);if(r)Object.assign(r,{v:n.v,on:true,src:'from photo'})}
       $('snapT').textContent=`Found ${named.length} price${named.length===1?'':'s'}`;$('snapS').textContent='Check them below, then send. Use the buttons to change the photo.'}
     else if(vals.length){const used=new Set();for(const[vi,ri]of pairPrices(vals,rows.map(r=>s.p[r.pn].v))){used.add(ri);Object.assign(rows[ri],{v:vals[vi],on:true,src:'from photo'})}
@@ -1625,7 +1625,7 @@ async function emailIn(make){const er=$('sErr'),bt=$('eBtn'),em=$('eMail').value
   catch(e){console.warn(e);pendName='';er.textContent=emsg(e);bt.disabled=false;bt.textContent=lbl}}
 async function emailReset(){const er=$('sErr'),em=$('eMail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='Type your email above, then tap Forgot password again.';$('eMail').focus();return}
   try{await fb.U.sendPasswordResetEmail(fb.auth,em);er.textContent='';toast('If '+em+' has an account, we sent a link to reset your password. Check your inbox and spam.')}catch(e){console.warn(e);er.textContent=emsg(e)}}
-async function onUser(u){if(u&&u.isAnonymous)return;if(!u){cloudReady=false;if(saved.user&&saved.user.uid){delete saved.user;persist();renderAll()}return}
+async function onUser(u){if(u&&u.isAnonymous)return;try{if(u&&!sessionStorage.getItem('tk.auth')){sessionStorage.setItem('tk.auth','1');const m=u.metadata||{},pr=((u.providerData||[])[0]||{}).providerId||'';if(Date.now()-Date.parse(m.creationTime)<600000)tk('sign_up',{method:pr});else if(Date.now()-Date.parse(m.lastSignInTime)<60000)tk('login',{method:pr})}}catch(x){}if(!u){cloudReady=false;if(saved.user&&saved.user.uid){delete saved.user;persist();renderAll()}return}
   const pw=(u.providerData||[]).some(x=>x.providerId==='password')&&!(u.providerData||[]).some(x=>x.providerId==='google.com');const me={name:(u.displayName||pendName||(pw&&u.email?u.email.split('@')[0]:'')||'Driver').split(' ')[0].slice(0,24),uid:u.uid,via:pw?'email':'Google'};pendName='';cloudReady=false;
   try{const d=await fb.F.getDoc(fb.F.doc(fb.db,'users',u.uid));if(d.exists()&&d.data().s){const c=JSON.parse(d.data().s);const keep=saved.user&&saved.user.uid===u.uid?null:saved;
       saved=Object.assign({r:{},pts:0,log:[]},c);if(keep&&!c.cars?.length&&keep.cars?.length){saved.cars=keep.cars;saved.car=keep.car}if(keep&&!keep.user){saved.pts=(saved.pts||0)+(keep.pts||0);saved.log=(saved.log||[]).concat(keep.log||[]);saved.r=Object.assign({},keep.r||{},saved.r||{});if(keep.hide)saved.hide=Object.assign({},keep.hide,saved.hide||{})}applySaved()}}catch(e){console.warn(e)}
@@ -1639,7 +1639,7 @@ function clearData(b){if(!b.dataset.arm){b.dataset.arm=1;const t=b.textContent;b
 function cloudFlush(){if(!fb||!cloudReady||!saved.user||!saved.user.uid)return Promise.resolve();clearTimeout(cloudT);const o=Object.assign({},saved);delete o.user;return fb.F.setDoc(fb.F.doc(fb.db,'users',saved.user.uid),{s:JSON.stringify(o),t:Date.now()}).catch(e=>console.warn(e))}
 function cloudSave(){if(!fb||!cloudReady||!saved.user||!saved.user.uid)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{const o=Object.assign({},saved);delete o.user;
   fb.F.setDoc(fb.F.doc(fb.db,'users',saved.user.uid),{s:JSON.stringify(o),t:Date.now()}).catch(e=>console.warn(e))},1500)}
-function cloudReport(sid){if(!fb)return;const t0=Date.now()-1000;setTimeout(async()=>{const r=saved.r[sid];if(!r)return;const uid=saved.user&&saved.user.uid||await guestUid();if(!uid)return;const by=saved.user?saved.user.name:'Guest';const p={};
+function cloudReport(sid){tk('price_report',{station_id:sid});if(!fb)return;const t0=Date.now()-1000;setTimeout(async()=>{const r=saved.r[sid];if(!r)return;const uid=saved.user&&saved.user.uid||await guestUid();if(!uid)return;const by=saved.user?saved.user.name:'Guest';const p={};
   for(const f in r)if(r[f].t>=t0)p[f]={v:r[f].v,t:r[f].t,photo:!!r[f].photo,by,uid};if(!Object.keys(p).length)return;
   const s=ST.find(x=>x.id===sid);fb.F.setDoc(fb.F.doc(fb.db,'reports',sid),{t:Date.now(),la:s?s.la:null,ln:s?s.ln:null,p},{merge:true}).catch(e=>console.warn(e))},6500)}
 async function guestUid(){if(!fb)return null;const c=fb.auth.currentUser;if(c)return c.uid;try{const r=await fb.U.signInAnonymously(fb.auth);return r.user.uid}catch(e){console.warn('guest cloud off',e);return null}}
@@ -1699,7 +1699,7 @@ const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia
 let dp=null,shown=false;
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;sched(20000)});
-addEventListener('appinstalled',()=>{dp=null;hide();try{localStorage.setItem(K,'done')}catch(x){}});
+addEventListener('appinstalled',()=>{tk('pwa_install');dp=null;hide();try{localStorage.setItem(K,'done')}catch(x){}});
 const el=()=>document.getElementById('inst');
 const svg=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const SHARE=svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>'),DOTS=svg('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'),VDOTS=svg('<circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/>'),PLUS=svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),X=svg('<path d="M6 6l12 12M18 6L6 18"/>',18);
@@ -1740,5 +1740,6 @@ window.tfCanInstall=()=>!installed();
 sched(inApp?8000:25000);
 })();
 </script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(/maps\/dir|^geo:/.test(h))tk('directions_tap');else if(/^https?:/.test(h)&&a.host!==location.host)tk('outbound_click',{link_url:h})},true)</script>
 </body>
 </html>

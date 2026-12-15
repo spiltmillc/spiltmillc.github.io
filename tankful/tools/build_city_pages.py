@@ -58,6 +58,9 @@ def ago(ms, now):
     return "just now" if h < 1 else f"{int(h)} h ago" if h < 24 else f"{int(h // 24)} d ago"
 
 
+GA = """<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.tk=function(n,p){try{gtag('event',n,p||{})}catch(e){}};if(/(^|\\.)tankfulph\\.com$|\\.github\\.io$/.test(location.hostname)){gtag('js',new Date());gtag('config','G-RJR3NGC7LR');var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-RJR3NGC7LR';document.head.appendChild(g)}</script>"""
+
+
 def page(city, slug, sts, P, R, now):
     week = P.get("week", "")
     wk = dt.date.fromisoformat(week).strftime("%b %-d") if week else ""
@@ -100,7 +103,7 @@ def page(city, slug, sts, P, R, now):
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TankFul", "item": BASE}, {"@type": "ListItem", "position": 2, "name": "Gas Prices in Metro Manila", "item": BASE + "gas-prices/"}, {"@type": "ListItem", "position": 3, "name": f"Gas Prices in {city}", "item": url}]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
     upd = dt.datetime.fromtimestamp(now, MANILA).strftime("%b %-d, %Y, %-I:%M %p")
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!DOCTYPE html><html lang="en"><head>{GA}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -156,7 +159,7 @@ def hub(counts, P, now):
     upd = dt.datetime.fromtimestamp(now, MANILA).strftime("%b %-d, %Y, %-I:%M %p")
     head = page("Metro Manila", "", [], P, {}, now)
     head = head[head.index("<style>"):head.index("</head>")]
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!DOCTYPE html><html lang="en"><head>{GA}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
