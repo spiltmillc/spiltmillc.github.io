@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem('tankful.mode')==='dark')document.documentElement.dataset.mode='dark'}catch(e){}</script>
+<title>Messages | TankFul</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1B355A">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0F1B2D;--mute:#4A5563;--line:#d5dbe4;--soft:#eef2f7;--nt:#1B355A;--btn:#1B355A;color-scheme:light}
+html[data-mode=dark]{--bg:#0F1216;--card:#1B2028;--ink:#F3F5F7;--mute:#B3BCC8;--line:#343C48;--soft:#262D38;--nt:#9FC0EC;--btn:#2C4F80;color-scheme:dark}
+body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+header a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--nt);text-decoration:none}
+header span{font-weight:800;color:var(--nt);font-size:20px}
+main{max-width:680px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:26px;margin:8px 0 4px;color:var(--nt);font-weight:700}
+.meta{color:var(--mute);font-size:14px}a{color:var(--nt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--btn);color:#fff;font:500 16px Nunito,system-ui,sans-serif;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.m{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.m.isdone{opacity:.6}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#1B355A;color:#fff}
+.chip.bug,.chip.price{background:#F28A30;color:#0F1B2D}.chip.station{background:#0B7A70}.chip.partner{background:#FFC845;color:#0F1B2D}
+.txt{white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.who{font-size:14px;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts a,.acts button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--btn);background:none;color:var(--nt);font:500 14px Nunito,system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+[hidden]{display:none!important}
+</style></head>
+<body><header><a href="./" aria-label="Back to TankFul map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><span>TankFul</span></header>
+<main>
+<h1>Messages</h1>
+<p class="meta" id="st">Loading…</p>
+<div id="signin" hidden><p>This page is for the TankFul team. Sign in to read messages from the Contact Us form.</p><button class="btn" id="gBtn">Sign in with Google</button></div>
+<div id="box" hidden>
+<div class="tabs" role="group" aria-label="Show"><button data-f="open" aria-pressed="true">To do</button><button data-f="done" aria-pressed="false">Done</button><button data-f="all" aria-pressed="false">All</button></div>
+<div id="list"></div>
+<p class="meta"><button id="outBtn" style="all:unset;color:var(--nt);text-decoration:underline;cursor:pointer">Sign out</button></p>
+</div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const CFG={apiKey:"AIzaSyD04T24DKcowUBaOWrvyzsqWGIxKLfEfqg",authDomain:["tankfulph.com","spiltmillc.github.io"].includes(location.hostname)?location.hostname:"tankful-a705d.firebaseapp.com",projectId:"tankful-a705d",storageBucket:"tankful-a705d.firebasestorage.app",messagingSenderId:"207933503975",appId:"1:207933503975:web:7d95c9bd3448036258e542"};
+const TOPIC={feedback:'Feedback',idea:'Idea',bug:'App problem',price:'Wrong price',station:'Station fix',partner:'Owner or partner',other:'Something else'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+const[A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(B+m+'.js')));
+const app=A.initializeApp(CFG),auth=U.getAuth(app),db=F.getFirestore(app);
+let rows=[],filt='open';
+U.getRedirectResult(auth).catch(e=>{$('st').textContent='Sign in didn\'t work. Please try again.'});
+$('gBtn').onclick=async()=>{const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{if(/Android|iPhone|iPad/i.test(navigator.userAgent))await U.signInWithRedirect(auth,p);else await U.signInWithPopup(auth,p)}catch(e){$('st').textContent='Sign in didn\'t work ('+(e.code||e.message)+').'}};
+$('outBtn').onclick=()=>U.signOut(auth);
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;document.querySelectorAll('.tabs [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+U.onAuthStateChanged(auth,async u=>{
+  if(!u||u.isAnonymous){$('signin').hidden=false;$('box').hidden=true;$('st').textContent='';return}
+  $('signin').hidden=true;$('st').textContent='Signed in as '+(u.email||'you')+'. Loading messages…';
+  try{const s=await F.getDocs(F.query(F.collection(db,'messages'),F.orderBy('t','desc'),F.limit(300)));rows=s.docs.map(d=>({id:d.id,...d.data()}));$('box').hidden=false;draw()}
+  catch(e){console.warn(e);$('box').hidden=true;$('st').textContent=e.code==='permission-denied'?'This account ('+(u.email||'unknown')+') can\'t read messages. Sign in with the TankFul team account.':'Couldn\'t load messages ('+(e.code||e.message)+').';$('signin').hidden=e.code!=='permission-denied'}});
+function when(t){if(!t||!t.toDate)return'';return t.toDate().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Manila'})}
+function draw(){const L=rows.filter(r=>filt==='all'||(filt==='done'?r.done:!r.done)),open=rows.filter(r=>!r.done).length;
+  $('st').textContent=open+' to do · '+rows.length+' total · signed in as '+(auth.currentUser.email||'');
+  $('list').innerHTML=L.length?L.map(r=>`<div class="m${r.done?' isdone':''}"><div class="top"><span class="chip ${esc(r.topic)}">${esc(TOPIC[r.topic]||r.topic)}</span><span class="meta">${when(r.t)}</span></div>${r.station?`<div><b>Station:</b> ${esc(r.station)}</div>`:''}<div class="txt">${esc(r.msg)}</div><div class="who">${esc(r.name||'No name')}${r.email?' · '+esc(r.email):''}</div><div class="acts">${r.email?`<a href="mailto:${esc(r.email)}?from=hello@tankfulph.com&subject=${encodeURIComponent('Re: your TankFul message')}&body=${encodeURIComponent('\n\n---\nYou wrote:\n'+r.msg)}">Reply by email</a>`:''}<button data-id="${r.id}">${r.done?'Move to To do':'Mark done'}</button></div></div>`).join(''):`<p class="meta">${filt==='open'?'All caught up. No new messages.':'Nothing here yet.'}</p>`}
+$('list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const r=rows.find(x=>x.id===b.dataset.id);b.disabled=true;try{await F.updateDoc(F.doc(db,'messages',r.id),{done:!r.done});r.done=!r.done;draw()}catch(x){b.disabled=false;$('st').textContent='Couldn\'t save. Try again.'}};
+</script>
+</body></html>

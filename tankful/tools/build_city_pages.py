@@ -132,7 +132,7 @@ ul{{padding-left:20px;margin:0}}</style></head>
 <section class="card"><h2>Questions</h2>{''.join(f'<h3>{e(q)}</h3><p style="margin:0">{e(a)}</p>' for q, a in faq)}</section>
 <section class="card"><h2>Gas Prices in Other Metro Manila Cities</h2><p class="meta" style="margin:0">{others}</p><p style="margin:10px 0 0"><a href="./">All Metro Manila gas prices</a></p></section>
 <p class="meta">Prices come from the Department of Energy's weekly reports, oil company announcements and drivers' own reports. Until a driver reports a station, its price is an estimate. TankFul is independent and not affiliated with any government agency or oil company. Brand names and logos belong to their owners. Always check the price at the pump.</p>
-<p class="meta">Station locations © OpenStreetMap contributors. <a href="../about.html">About TankFul</a></p>
+<p class="meta">Station locations © OpenStreetMap contributors. <a href="../about.html">About TankFul</a> · <a href="../contact.html">Contact Us</a></p>
 </main></body></html>"""
 
 
@@ -178,7 +178,7 @@ def hub(counts, P, now):
 <section class="card"><h2>Gas Prices by City</h2><div class=scroll><table><tbody>{rows}</tbody></table></div></section>
 <section class="card"><h2>How TankFul Works</h2><p style="margin:0">TankFul shows every gas station in Metro Manila on one map. Drivers snap or type the price board at the pump, so you can see the exact price at each station, compare Petron, Shell, Caltex, Seaoil, Cleanfuel, Phoenix, Unioil and more, and know whether to fill up now or wait for Tuesday. It is free.</p></section>
 <p class="meta">Prices come from the Department of Energy's weekly reports, oil company announcements and drivers' own reports. Until a driver reports a station, its price is an estimate. TankFul is independent and not affiliated with any government agency or oil company. Brand names and logos belong to their owners. Always check the price at the pump.</p>
-<p class="meta">Station locations © OpenStreetMap contributors. <a href="../about.html">About TankFul</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></p>
+<p class="meta">Station locations © OpenStreetMap contributors. <a href="../about.html">About TankFul</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../contact.html">Contact Us</a></p>
 </main></body></html>"""
 
 
@@ -207,7 +207,7 @@ def main():
     with open(os.path.join(ROOT, "gas-prices", "index.html"), "w") as f:
         f.write(hub(counts, P, now))
     today = dt.datetime.now(MANILA).date().isoformat()
-    urls = [BASE, BASE + "about.html", BASE + "gas-prices/"] + [f"{BASE}gas-prices/{s}.html" for _, s in CITIES] + [BASE + "privacy.html", BASE + "terms.html"]
+    urls = [BASE, BASE + "about.html", BASE + "gas-prices/"] + [f"{BASE}gas-prices/{s}.html" for _, s in CITIES] + [BASE + "contact.html", BASE + "privacy.html", BASE + "terms.html"]
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         f.write("".join(f"  <url><loc>{e(u)}</loc><lastmod>{today}</lastmod></url>\n" for u in urls))
