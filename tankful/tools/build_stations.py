@@ -73,6 +73,9 @@ for e in fuel:
     out.append([e["type"][0] + str(e["id"]), round(la, 6), round(ln, 6), t.get("brand") or "", t.get("name") or "",
                 t.get("operator") or "", street.strip(), t.get("addr:suburb") or (b["n"] if b else ""), city])
 
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from apply_brand_fixes import apply
+apply(out)
 json.dump({"t": int(time.time()), "f": ["id", "la", "ln", "brand", "name", "operator", "street", "brgy", "city"], "s": out},
           open(sys.argv[1] if len(sys.argv) > 1 else "tankful/stations.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("stations", len(out))
