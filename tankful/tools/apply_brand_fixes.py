@@ -6,6 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def apply(rows, fixes=None):
     fx = fixes or json.load(open(os.path.join(HERE, "brand_fixes.json"), encoding="utf-8"))
+    gone = set(fx.get("drop", [])) | {"bshell-13318433", "bshell-13318445"}
+    rows[:] = [r for r in rows if r[0] not in gone]
     have = {r[0]: r for r in rows}
     for sid, ch in fx["set"].items():
         r = have.get(sid)

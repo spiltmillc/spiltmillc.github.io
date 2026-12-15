@@ -142,6 +142,18 @@
 "brand": "Shell",
 "name": "Shell",
 "src": "shell.com.ph"
+},
+"n6961369875": {
+"brand": "Shell",
+"name": "Shell Landers Alabang",
+"was": "Caltex (Landers Superstore)",
+"src": "shell.com.ph; reported by a user Dec 15"
+},
+"w795963209": {
+"brand": "Shell",
+"name": "Shell Landers Balintawak",
+"was": "Landers-Caltex",
+"src": "shell.com.ph"
 }
 },
 "add": [
@@ -362,18 +374,6 @@
 "petron.com"
 ],
 [
-"bshell-13318433",
-14.38944,
-121.00833,
-"Shell",
-"Shell Landers Alabang",
-"",
-"Shell Landers Alabang",
-"Molino VII",
-"Muntinlupa",
-"shell.com.ph"
-],
-[
 "bshell-13091050",
 14.576732,
 120.987173,
@@ -431,18 +431,6 @@
 "Shell C3 Dagat-dagatan",
 "NBBS Dagat-Dagatan",
 "Caloocan",
-"shell.com.ph"
-],
-[
-"bshell-13318445",
-14.65869,
-121.01262,
-"Shell",
-"Shell Landers Balintawak",
-"",
-"Shell Landers Balintawak",
-"Apolonio Samson",
-"Quezon City",
 "shell.com.ph"
 ],
 [
@@ -3013,5 +3001,15 @@
 "Burgos",
 "shell.com.ph"
 ]
-]
+],
+"drop": [
+"n4423359594",
+"n4967401621",
+"n6337145236",
+"r12652914",
+"w1097144087",
+"w1554683351",
+"w268556904"
+],
+"drop_why": "LPG sellers (Solane Factory, Fortune Gas, Pinnacle Gas, Ro-Den Refilling) and non-stations (Megawide, Therma Mobile power barge, 7-Eleven), Dec 15 2026"
 }

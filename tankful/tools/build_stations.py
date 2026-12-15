@@ -45,7 +45,7 @@ class Grid:
                     if d < bd: best, bd = it, d
         return best
 
-LPG = re.compile(r"lpg|gasul|autogas|cooking gas", re.I)
+LPG = re.compile(r"lpg|gasul|solane|prycegas|pryce gas|regasco|totalgaz|autogas|cooking gas|refilling|gas corporation", re.I)
 fuel = [e for e in q('nwr["amenity"="fuel"](area.ph);out center tags;') if pt(e)[0] is not None]
 print("fuel", len(fuel))
 time.sleep(10)
