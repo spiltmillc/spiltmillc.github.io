@@ -108,6 +108,9 @@ $('topics').addEventListener('change',onTopic);
 const q=new URLSearchParams(location.search);if(q.get('topic'))pick(q.get('topic'));if(q.get('station')){$('station').value=q.get('station').slice(0,150);if(!q.get('topic'))pick('station')}
 $('msg').addEventListener('input',()=>{$('cnt').textContent=$('msg').value.length+' / 2000'});
 
+const W3K='d9e27f1f-9cd9-4a9e-94d2-e1bb0e953168';/* Web3Forms access key: emails each message to hello@tankfulph.com (free plan) */
+const TN={feedback:'Feedback',idea:'Idea or suggestion',bug:'App problem',price:'Wrong price',station:'Station fix',partner:'Station owner or partner',other:'Something else'};
+function mailAlert(d){if(!W3K)return;try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},keepalive:true,body:JSON.stringify({access_key:W3K,subject:'TankFul message: '+TN[d.topic],from_name:'TankFul Contact Us',...(d.email?{replyto:d.email}:{}),Topic:TN[d.topic],...(d.station?{Station:d.station}:{}),Message:d.msg,Name:d.name||'(not given)',Email:d.email||'(not given)',Inbox:'https://tankfulph.com/tankful/inbox.html'})}).catch(()=>{})}catch(e){}}
 function mailBody(d){return'mailto:hello@tankfulph.com?subject='+encodeURIComponent('TankFul: '+d.topic)+'&body='+encodeURIComponent((d.station?'Station: '+d.station+'\n\n':'')+d.msg)}
 $('cf').addEventListener('submit',async e=>{e.preventDefault();const er=$('err');er.textContent='';
   const topic=(document.querySelector('input[name=topic]:checked')||{}).value,msg=$('msg').value.trim(),name=$('nm').value.trim(),email=$('em').value.trim(),station=$('station').value.trim();
@@ -120,6 +123,7 @@ $('cf').addEventListener('submit',async e=>{e.preventDefault();const er=$('err')
     const d={topic,msg,uid:f.auth.currentUser.uid,t:f.F.serverTimestamp(),done:false,ua:navigator.userAgent.slice(0,300)};
     if(name)d.name=name;if(email)d.email=email;if(station&&STN.has(topic))d.station=station;
     await Promise.race([f.F.addDoc(f.F.collection(f.db,'messages'),d),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);
+    mailAlert({topic,msg,name,email,station:d.station||''});
     if(window.tk)tk('contact_submit',{topic});
     $('doneP').textContent=email?'Your message is in. We\'ll reply to '+email+' soon.':'Your message is in. Every note helps make TankFul better for drivers.';
     $('formView').hidden=true;$('doneView').hidden=false;window.scrollTo(0,0);$('doneH').focus();
