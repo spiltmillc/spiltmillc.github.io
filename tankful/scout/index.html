@@ -54,7 +54,7 @@ main{padding:8px 16px 40px;max-width:640px;margin:0 auto}
 </head>
 <body>
 <header>
-  <div class="brand"><img src="../icons/icon-192.png" alt=""><b>TankFul</b><span>Price Scout</span></div>
+  <div class="brand"><svg width="30" height="30" style="flex:none" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="14" height="11" rx="3.5" fill="none" stroke="#1B355A" stroke-width="4"/><path d="M38.5 21.5 L46 14 L50 18 L42.5 25.5 Z" fill="#1B355A" stroke="#1B355A" stroke-width="2" stroke-linejoin="round"/><path d="M44.5 10.5 L53.5 19.5" stroke="#1B355A" stroke-width="4.5" stroke-linecap="round"/><path d="M12 22 a4 4 0 0 1 4 -4 H36 L46 28 V54 a4 4 0 0 1 -4 4 H16 a4 4 0 0 1 -4 -4 Z" fill="#1B355A"/><path transform="translate(29 40) scale(1.3)" d="M0 9C0 9 -9 3.5 -9 -2.5A4.6 4.6 0 0 1 0 -4.5A4.6 4.6 0 0 1 9 -2.5C9 3.5 0 9 0 9Z" fill="#F28A30"/></svg><b>TankFul</b><span>Price Scout</span></div>
   <div class="routes" id="routes" role="tablist" aria-label="Route"></div>
   <div class="area" id="area"></div>
   <div class="prog"><div class="bar"><i id="barI"></i></div><b id="count">Loading…</b></div>
@@ -117,5 +117,5 @@ $('near').onclick=()=>{if(!navigator.geolocation)return;$('near').textContent='F
   document.addEventListener('visibilitychange',async()=>{if(!document.hidden){try{done=await loadDone();render()}catch(e){}}});
 })();
 </script>
-</body>
+<script src="../nav.js"></script></body>
 </html>
