@@ -679,6 +679,38 @@ body.landing-on #dock{display:none!important}
 .inst .ib button{flex:1 1 140px;min-height:48px;border-radius:var(--r-s);font:inherit;font-size:16px;font-weight:500;cursor:pointer;border:1px solid var(--act)}
 .inst .ib .go{background:var(--act);color:#fff}
 .inst .ib .no{background:transparent;color:var(--nt);border-color:var(--line)}
+/* price check nudge, Price Watch, Top Reporters, invites */
+.still{display:grid;gap:10px;border:2px solid var(--navy);border-radius:var(--r-m);padding:12px 14px;background:var(--bg2)}
+.still>div:first-child{display:grid;gap:2px}.stk{font-size:14px;color:var(--mute)}.stv{font:700 22px/1.2 Nunito,system-ui,sans-serif;color:var(--nt);font-variant-numeric:tabular-nums}.still small{font-size:14px;color:var(--mute)}
+.stb,.tqb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stb .btn,.tqb .btn{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;min-height:48px}.stb .btn svg,.tqb .btn svg{width:20px;height:20px}
+.tripask{position:absolute;left:12px;right:12px;top:calc(var(--fbh,58px) + 44px);z-index:1005;display:none;gap:12px;background:var(--panel);border:2px solid var(--navy);border-radius:var(--r-m);box-shadow:0 10px 28px rgba(15,27,45,.28);padding:12px}
+.tripask.on{display:grid}.tqh{display:grid;grid-template-columns:auto 1fr 36px;gap:10px;align-items:start}.tqh b{display:block;font-weight:700;color:var(--nt);font-size:16px}.tqh small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.pwban{position:absolute;left:12px;right:12px;top:calc(var(--fbh,58px) + 44px);z-index:1003;display:none;grid-template-columns:1fr auto 36px;gap:10px;align-items:center;background:linear-gradient(135deg,#1B355A,#24497a);color:#fff;border-radius:var(--r-m);box-shadow:0 8px 24px rgba(15,27,45,.25);padding:10px 10px 10px 14px}
+.pwban.on{display:grid}.pwban b{display:flex;align-items:center;gap:8px;font-weight:700}.pwban small{display:block;color:#d5deeb;font-size:13px;margin-top:2px}
+.pwban .btn{min-height:44px;padding:0 16px;font-size:15px;background:#fff;color:#1B355A;border-color:#fff}.pwban .atx{background:rgba(255,255,255,.14);color:#fff}
+.tripask.on~.pwban,body:has(.pane.on) .pwban,body:has(.pane.on) .tripask,body:has(#sheet[data-s=full]) .pwban{display:none!important}
+@media(min-width:760px){.pwban,.tripask{right:auto;width:460px}}
+.dot{width:10px;height:10px;border-radius:50%;background:#F28A30;box-shadow:0 0 0 0 rgba(242,138,48,.7);animation:pwp 1.6s infinite;flex:none;display:inline-block}
+@keyframes pwp{70%{box-shadow:0 0 0 8px rgba(242,138,48,0)}100%{box-shadow:0 0 0 0 rgba(242,138,48,0)}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.pwc{gap:10px}.pwc.on{border:2px solid var(--navy)}
+.pwlive{display:flex;align-items:center;gap:8px;font:700 13px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--nt)}
+.pwn{display:flex;align-items:baseline;gap:8px}.pwn b{font:800 40px/1 Nunito,system-ui,sans-serif;color:var(--nt);font-variant-numeric:tabular-nums}.pwn span{color:var(--mute);font-size:15px}
+.pwc p{margin:0;font-size:15px}.pwc .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.lbh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px}.lbh .meta{font-size:13px}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lbr{display:grid;grid-template-columns:32px 40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--r-s);background:var(--bg2)}
+.lbr.mine{outline:2px solid var(--navy);outline-offset:-2px}
+.lbn{font-weight:700;color:var(--nt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbn small{font-weight:400;color:var(--mute)}
+.lbc{color:var(--mute);font-size:14px;white-space:nowrap}.lbc b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.rk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--navy);color:var(--nt);font-variant-numeric:tabular-nums}
+.rk.r1{background:#FFC845;border-color:#0F1B2D;color:#0F1B2D}.rk.r2{background:#C9D2DE;border-color:#0F1B2D;color:#0F1B2D}.rk.r3{background:#F28A30;border-color:#0F1B2D;color:#0F1B2D}
+.avx.anon{background:var(--blue2);color:var(--nt)}
+.nkbox{display:grid;gap:8px}.nkbox input{min-height:48px;border:1.5px solid var(--line);border-radius:var(--r-s);padding:0 12px;font-size:16px;background:var(--panel);color:var(--ink)}
+#lbPane .acts4 .btn,.invc .btn,[data-sharesave]{display:flex;align-items:center;justify-content:center;gap:8px}
+.invc{display:grid;gap:10px}.invr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.invn{display:grid}.invn b{font:800 34px/1 Nunito,system-ui,sans-serif;color:var(--nt)}.invn span{color:var(--mute);font-size:14px}
+html[data-mode=dark] .rk.r1,html[data-mode=dark] .rk.r2,html[data-mode=dark] .rk.r3{border-color:#fff}
 </style>
 </head>
 <body>
@@ -700,6 +732,8 @@ body.landing-on #dock{display:none!important}
     <div class="legend" aria-hidden="true"><span class="ld"><svg viewBox="0 0 12 12"><path d="M6 10 1.5 4.5h9z" fill="currentColor"/></svg>Cheaper</span><span class="lu"><svg viewBox="0 0 12 12"><path d="M6 2 1.5 7.5h9z" fill="currentColor"/></svg>Pricier</span><span><i class="lck"><svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Reported</span><span>~ Estimate</span></div>
     <nav class="dock" id="dock" aria-label="Quick actions"></nav>
     <div class="locask" id="locAsk" role="dialog" aria-label="Use your location"><div><b>Show stations near you</b><small></small></div><button class="btn" data-locyes>Use my location</button><button class="atx" data-locno aria-label="Not now"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="pwban" id="pwBan" role="status"></div>
+    <div class="tripask" id="tripAsk" role="dialog" aria-label="Quick price check"></div>
     <div class="hint" id="hint">Tap the map where you are</div>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
@@ -709,6 +743,7 @@ body.landing-on #dock{display:none!important}
     <div class="sbody" id="sbody">
       <div class="ins">
         <div id="favBox"></div>
+        <div class="card pwc" id="pwCard"></div>
         <div class="card" id="tueCard"></div>
         <div style="display:grid;gap:8px"><h2 class="sec">Best Picks</h2><div class="tiles" id="tiles"></div></div>
       </div>
@@ -724,6 +759,7 @@ body.landing-on #dock{display:none!important}
   <section class="pane" id="detail"></section>
   <section class="pane" id="report"></section>
   <section class="pane" id="mePane"></section>
+  <section class="pane" id="lbPane"></section>
   <section class="pane" id="signPane"></section>
   <section class="pane" id="garage"></section>
   <section class="pane" id="carEdit"></section>
@@ -1046,7 +1082,7 @@ function bestDay(){const grp=fuel==='d'?'d':'g',gname=grp==='d'?'diesel':'gasoli
   ${H.length>1?`<div class="bdh" role="img" aria-label="Weekly ${gname} price changes, last ${H.length} Tuesdays: ${H.map(h=>wkLbl(h.w)+' '+(h[grp]>0?'up ':'down ')+Math.abs(h[grp]).toFixed(2)).join(', ')}"><div class="bdl">Weekly ${gname} change, ₱ per liter</div><div class="bdr">${bars}</div></div>`:''}
   <p class="bds">Ranges from DOE's weekly Metro Manila report. ${upcoming&&nx.official?`Tuesday's change confirmed by DOE and oil companies (<a href="${esc(nx.src||'')}" target="_blank" rel="noopener">news</a>), checked daily.`:`Next week's change from DOE and oil company announcements${nx.src?` (<a href="${esc(nx.src)}" target="_blank" rel="noopener">news</a>)`:''}, checked daily.`}</p>`}
 function insights(){
-  $('tueCard').innerHTML=bestDay();
+  $('tueCard').innerHTML=bestDay();try{pwCard();pwBanner()}catch(e){}
   const L=fillL(),A=area(),all=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   if(!all.length){const ld=!ST.length&&!/claude|frame/.test(location.hostname)&&!osmFail;$('tiles').innerHTML=`<p class="meta">${ld?'Finding gas stations near you…':'No stations match these filters.'}</p>`;$('peek').innerHTML=ld?'Finding gas stations near you…':'No stations match these filters.';return}
   const near=all.filter(x=>x.d<=3).sort((a,b)=>a.p.v-b.p.v)[0]||[...all].sort((a,b)=>a.d-b.d)[0];
@@ -1057,9 +1093,9 @@ function insights(){
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 function open(id){if(sel!==id)calcL=null;sel=id;const s=ST.find(x=>x.id===id);if(!s)return;const A=area(),L=fillL(),p=best(s,fuel),diff=(A.avg-p.v)*L;
   const hist=saved.log.filter(r=>r.s===id).slice(-5).reverse();
-  const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
+  const stale=fresh(p)[0]!=='ok';const ex=PR[s.b].filter(x=>!s.p[x[0]].est&&s.p[x[0]].by!=='You').map(x=>({f:{n:x[0]},p:s.p[x[0]]})).sort((a,b)=>b.p.t-a.p.t).slice(0,3);
   $('detail').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button>${brandMark(s)}<div><h2>${esc(SN(s))}</h2><div class="meta">${esc(LOC(s))} · ${km(you,s).toFixed(1)} km away</div></div><button class="fav ${favs().includes(s.id)?'on':''}" data-fav aria-pressed="${favs().includes(s.id)}" aria-label="Favorite station">${ico(favs().includes(s.id)?'starOn':'star',24)}</button></div>
-  <div class="pb"><div class="acts4"><button class="btn" data-rep>${ico('camera')}Update price</button><a class="btn alt" href="${goURL(s)}" target="_blank" rel="noopener">${ico('nav')}Directions</a>${p.est?'':`<button class="btn alt" data-ok>${ico('check')}Price is right</button>`}<button class="btn alt ${p.est?'wide':''}" data-fill>${ico('fuel')}I filled up here</button></div><div class="hero2 ${diff<0?'warnc':''}"><div class="htop"><span class="hv">${esc(p.k)} · ${L} L fill</span><span class="hv">${p.est?'~':''}${peso(p.v)}/L</span></div><div><span class="hk">${diff>=0?'You save':'You pay more'}</span><b class="hb">${peso(Math.abs(diff))}</b><span class="hk">${diff>=0?'compared with the '+esc(AVN())+' average':'than the '+esc(AVN())+' average'} (${peso(A.avg)}/L)</span></div></div><section class="gsec"><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div><div class="flagrow"><button class="lnk" data-rep>Price wrong? Report the right one</button><button class="lnk" data-flag>Not a gas station?</button></div></section>
+  <div class="pb">${stale?`<div class="still"><div><span class="stk">${p.est?'Know the price here?':'Still the price here?'}</span><b class="stv">${esc(p.k)} ${p.est?'about ':''}${peso(p.v)}</b><small>${p.est?'This is only an estimate.':'Last shared '+ago(p.t)+'.'} One tap helps the next driver.</small></div><div class="stb"><button class="btn" data-ok>${ico('check')}${p.est?'Yes, correct':'Yes, same'}</button><button class="btn alt" data-rep>It changed</button></div></div>`:''}<div class="acts4"><button class="btn" data-rep>${ico('camera')}Update price</button><a class="btn alt" href="${goURL(s)}" data-trip="${s.id}" target="_blank" rel="noopener">${ico('nav')}Directions</a>${stale?'':`<button class="btn alt" data-ok>${ico('check')}Price is right</button>`}<button class="btn alt ${stale?'wide':''}" data-fill>${ico('fuel')}I filled up here</button></div><div class="hero2 ${diff<0?'warnc':''}"><div class="htop"><span class="hv">${esc(p.k)} · ${L} L fill</span><span class="hv">${p.est?'~':''}${peso(p.v)}/L</span></div><div><span class="hk">${diff>=0?'You save':'You pay more'}</span><b class="hb">${peso(Math.abs(diff))}</b><span class="hk">${diff>=0?'compared with the '+esc(AVN())+' average':'than the '+esc(AVN())+' average'} (${peso(A.avg)}/L)</span></div></div><section class="gsec"><h2 class="sec">Prices</h2><div class="board">${PR[s.b].map(([pn,g])=>{const q2=s.p[pn],[fc,ft]=fresh(q2),gn=FUELS.find(z=>z.id===g).n;return`<div class="${g===fuel?'on':''}"><span class="fn">${esc(pn)}</span><span class="fp">${q2.est?'~':''}${q2.v.toFixed(2)}</span><span class="fr ${fc}">${esc(gn)} · ${esc(ft)}</span></div>`}).join('')}</div><div class="flagrow"><button class="lnk" data-rep>Price wrong? Report the right one</button><button class="lnk" data-flag>Not a gas station?</button></div></section>
   ${calcBox(p,L)}
   <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">Recent Reports</h2>${ex.length&&/claude|frame/.test(location.hostname)?'<span class="sample">Sample reports for this prototype.</span>':''}<ul>${hist.map(r=>`<li><span>You · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`).join('')}${ex.map(({f,p})=>`<li><span>${esc(p.by||'You')} · ${f.n}</span><span>${peso(p.v)} · ${ago(p.t)}</span></li>`).join('')||'<li><span>No reports yet. Be the first and earn 10 pts.</span></li>'}</ul></div></div>`;
   $('detail').classList.add('on');drawPins();if(m)m.panTo([s.la,s.ln])}
@@ -1361,8 +1397,9 @@ function avDone(){avPick();if($('mePane').classList.contains('on'))openProfile()
 function openProfile(){const n=saved.log.length,st=new Set(saved.log.map(r=>r.s)).size;
   $('mePane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>${esc(saved.user.name)}</h2></div><div class="pb gpb">
   <div class="mecard"><button class="avbtn" data-avedit aria-label="Change profile photo">${avHTML(76)}<span class="aved">${ico('camera',14,2.4)}</span></button><div><div class="mcn">${esc(saved.user.name)}</div><div class="meta">${saved.pts} points · ${badges().filter(b=>b.ok).length} badges</div><button class="lnk" data-avedit>Change photo</button></div></div>
-  ${totalHTML()}
+  ${totalHTML()}${monthSaved()>0?`<button class="btn alt" data-sharesave="${monthSaved().toFixed(2)}">${ico('heart')}Share my savings</button>`:''}
   <section class="gsec"><h2 class="sec">Badges</h2><div class="badges">${badges().map(b=>`<div class="bdg ${b.ok?'ok':''}">${medal(b)}<span class="bn">${b.n}</span><span class="meta">${b.ok?b.d:b.prog}</span>${b.ok?'<span class="bdone">Earned</span>':`<span class="bp" role="progressbar" aria-label="${b.n} progress" aria-valuenow="${Math.round((b.pc||0)*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round((b.pc||0)*100)}%"></i></span>`}</div>`).join('')}</div></section>
+  ${inviteHTML()}
   <h2 class="sec">Helping Other Drivers</h2>
   <div class="kpis"><div><span class="kk">Points</span><b>${saved.pts}</b></div><div><span class="kk">Reports</span><b>${n}</b></div><div><span class="kk">Stations</span><b>${st}</b></div></div>
   <div class="hist gsec"><h2 class="sec" style="margin-bottom:6px">History</h2><ul>${saved.log.slice().reverse().slice(0,20).map(r=>{const s=ST.find(x=>x.id===r.s);return s?`<li><span>${esc(SN(s))} · ${esc(r.f)}</span><span>${peso(r.v)} · ${ago(r.t)}</span></li>`:''}).join('')||'<li><span>Nothing yet. Open a station and tap Report.</span></li>'}</ul></div>
@@ -1478,8 +1515,9 @@ function badges(){const L=saved.log,photo=Object.values(saved.r).some(o=>Object.
   {ic:'camera',n:'Photo Proof',ok:photo,pc:photo?1:0,d:'Reported with a price board photo.',prog:'Add a photo to a report'},
   {ic:'award',n:'Trusted Reporter',ok:L.length>=10,pc:Math.min(1,L.length/10),d:'10 prices reported.',prog:`${Math.min(L.length,10)} of 10 reports`},
   {ic:'home',n:'Local Hero',ok:!!top&&top[1]>=5,pc:Math.min(1,(top?top[1]:0)/5),d:top?'Top reporter in '+top[0]+'.':'',prog:`${top?top[1]:0} of 5 reports in one city`},
-  {ic:'peso',n:'Smart Saver',ok:al>=500,pc:Math.min(1,Math.max(0,al)/500),d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`}]}
-const PINS={'First Report':['circle','#F28A30','#0F1B2D'],'Photo Proof':['hex','#0B7A70','#fff'],'Trusted Reporter':['shield','#1B355A','#FFC845'],'Local Hero':['burst','#FFC845','#0F1B2D'],'Smart Saver':['diamond','#2C4F80','#FFC845']};
+  {ic:'peso',n:'Smart Saver',ok:al>=500,pc:Math.min(1,Math.max(0,al)/500),d:'Saved ₱500 on gas.',prog:`${peso(Math.max(0,al))} of ₱500 saved`},
+  {ic:'heart',n:'Road Buddy',ok:(saved.refs||[]).length>=1,pc:Math.min(1,(saved.refs||[]).length),d:'A driver you invited shared a price.',prog:'Invite a driver who shares a price'}]}
+const PINS={'First Report':['circle','#F28A30','#0F1B2D'],'Photo Proof':['hex','#0B7A70','#fff'],'Trusted Reporter':['shield','#1B355A','#FFC845'],'Local Hero':['burst','#FFC845','#0F1B2D'],'Smart Saver':['diamond','#2C4F80','#FFC845'],'Road Buddy':['burst','#F28A30','#0F1B2D']};
 function pinShape(k,o){if(k==='circle')return `<circle cx="44" cy="44" r="${40-o}"/>`;
   if(k==='hex'){let q='';for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;q+=(44+(41-o)*Math.cos(a)).toFixed(1)+','+(44+(41-o)*Math.sin(a)).toFixed(1)+' '}return `<polygon points="${q}" stroke-linejoin="round"/>`}
   if(k==='shield'){const t=3+o,l=8+o,r=80-o,b=85-o*1.3;return `<path d="M44 ${t}C56 ${t+7} 68 ${t+9} ${r} ${t+9}V${44}C${r} ${62} 62 ${b-8} 44 ${b}C26 ${b-8} ${l} 62 ${l} 44V${t+9}C20 ${t+9} 32 ${t+7} 44 ${t}z"/>`}
@@ -1563,16 +1601,16 @@ const isDark=()=>document.documentElement.dataset.mode==='dark';
 function setMode(d){if(d)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;try{localStorage.setItem('tankful.mode',d?'dark':'light')}catch(e){}const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#0B1220':'#1B355A';document.querySelectorAll('.tgl[data-go=dark]').forEach(b=>b.setAttribute('aria-checked',d));if(typeof glMap!=='undefined'&&glMap)paintMap(glMap,!!d)}
 const darkRow=()=>`<button class="tgl" data-go="dark" role="switch" aria-checked="${isDark()}"><span>${ico('moon')}Dark mode</span><span class="sw" aria-hidden="true"></span></button>`;
 function openMenu(){const u=saved.user,nb=badges().filter(b=>b.ok).length;
-  if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button><button data-go="contact">${ico('mail')}Contact Us</button>${window.tfCanInstall&&tfCanInstall()?`<button data-go="install">${ico('plus')}Add to home screen</button>`:''}${darkRow()}</div>`;
+  if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="board">${ico('award')}Top Reporters</button><button data-go="invite">${ico('heart')}Invite a driver</button><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button><button data-go="contact">${ico('mail')}Contact Us</button>${window.tfCanInstall&&tfCanInstall()?`<button data-go="install">${ico('plus')}Add to home screen</button>`:''}${darkRow()}</div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50);return}
   $('drawer').innerHTML=`<div class="mhead"><span class="av">${avHTML(44)}</span><div><div class="mn">${esc(u.name)}</div><div class="meta">${saved.pts} pts · ${nb} badge${nb===1?'':'s'}</div></div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div>
-  <div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="profile">${ico('user')}Profile and savings</button><button data-go="garage">${ico('car')}My vehicles</button><button data-go="favs">${ico('star')}Favorite stations</button></div>
+  <div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="profile">${ico('user')}Profile and savings</button><button data-go="garage">${ico('car')}My vehicles</button><button data-go="favs">${ico('star')}Favorite stations</button><button data-go="board">${ico('award')}Top Reporters</button><button data-go="invite">${ico('heart')}Invite a driver</button></div>
   <div class="mlist"><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button><button data-go="contact">${ico('mail')}Contact Us</button>${window.tfCanInstall&&tfCanInstall()?`<button data-go="install">${ico('plus')}Add to home screen</button>`:''}${darkRow()}<button data-go="settings">${ico('gear')}Settings</button><button data-go="out">${ico('out')}Sign out</button></div>`;
   $('menu').classList.add('on');$('menu').setAttribute('aria-hidden','false');setTimeout(()=>$('drawer').querySelector('button')?.focus(),50)}
 function closeMenu(){$('menu').classList.remove('on');$('menu').setAttribute('aria-hidden','true')}
-function closePanes(){for(const id of['favPane','setPane','fillPane','carEdit','garage','mePane','detail','report','avPane'])$(id)?.classList.remove('on')}
-$('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;if(k==='dark'){setMode(!isDark());return}if(k==='contact'){location.href='contact.html';return}closeMenu();if(k==='signin'){$('meBtn').click();return}closePanes();
-  if(k==='profile')openProfile();else if(k==='garage')garage();else if(k==='add')editCar(null);else if(k==='favs')openFavs();
+function closePanes(){for(const id of['lbPane','favPane','setPane','fillPane','carEdit','garage','mePane','detail','report','avPane'])$(id)?.classList.remove('on')}
+$('menu').onclick=e=>{if(e.target.closest('[data-mclose]')){closeMenu();return}const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;if(k==='dark'){setMode(!isDark());return}if(k==='invite'){closeMenu();invite();return}if(k==='contact'){location.href='contact.html';return}closeMenu();if(k==='signin'){$('meBtn').click();return}closePanes();
+  if(k==='board')openBoard();else if(k==='profile')openProfile();else if(k==='garage')garage();else if(k==='add')editCar(null);else if(k==='favs')openFavs();
   else if(k==='alerts'){saved.alert=!saved.alert;persist();insights();toast(saved.alert?'Price alerts on. We will alert you Monday night.':'Price alerts off.')}
   else if(k==='about')showLanding();else if(k==='help')onboard(1,null);else if(k==='install'){if(window.tfInstall)tfInstall()}else if(k==='settings')openSettings();else if(k==='out')signOut();else{sel=null;drawPins()}};
 function signOut(){if(fb)fb.U.signOut(fb.auth).catch(()=>{});delete saved.user;brand='';prod='';$('bSel').value='';$('bPill').classList.remove('set');persist();closePanes();renderAll();toast('Signed out. Drive safe!')}
@@ -1592,7 +1630,7 @@ $('setPane').onclick=e=>{if(e.target.closest('[data-close]'))$('setPane').classL
 function openFavs(){const A=area(),f=favs().map(id=>ST.find(x=>x.id===id)).filter(Boolean).map(s=>({s,p:best(s,fuel),k:km(you,s)})).sort((a,b)=>a.p.v-b.p.v);const gname=prod||FUELS.find(x=>x.id===fuel).n;
   $('favPane').innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Favorite Stations</h2></div><div class="pb gpb">
   ${f.length?`<div class="meta">${esc(gname)} prices, cheapest first. ${esc(AVN().replace(/^./,c=>c.toUpperCase()))} average ${peso(A.avg)}.</div><ul class="flist">${f.map(({s,p,k},i)=>{const d=p.v-A.avg;return`<li><button class="fopen" data-open="${s.id}">${brandMark(s)}<span class="fi"><span class="fs">${esc(SN(s))}</span><span class="meta">${esc(s.c)} · ${k.toFixed(1)} km${i===0&&f.length>1?' · cheapest of your favorites':''}</span></span><span class="frt"><b class="fpv">${p.est?'~':''}${p.v.toFixed(2)}</b><span class="sv ${d<=0?'g':'b'}">${d<=0?'▼ '+Math.abs(d).toFixed(2)+' below':'▲ '+d.toFixed(2)+' above'}</span></span></button>
-  <div class="facts"><a class="btn alt" href="${goURL(s)}" target="_blank" rel="noopener">Directions</a><button class="btn alt" data-unfav="${s.id}">Remove</button></div></li>`}).join('')}</ul>`:
+  <div class="facts"><a class="btn alt" href="${goURL(s)}" data-trip="${s.id}" target="_blank" rel="noopener">Directions</a><button class="btn alt" data-unfav="${s.id}">Remove</button></div></li>`}).join('')}</ul>`:
   `<div class="empty"><div class="tipic" style="margin:0 auto">${ico('star',36)}</div><p>No favorites yet.</p><p class="meta">Tap the star on any station, in the list or on its page. Your favorites show here with today's prices.</p><button class="btn" data-close>Browse the map</button></div>`}</div>`;$('favPane').classList.add('on')}
 $('favPane').onclick=e=>{const t=e.target;if(t.closest('[data-close]')){$('favPane').classList.remove('on');return}const o=t.closest('[data-open]');if(o){open(o.dataset.open);return}
   const u=t.closest('[data-unfav]');if(u){const id=u.dataset.unfav,before=(saved.favs||[]).slice();saved.favs=before.filter(x=>x!==id);persist();renderAll();openFavs();undo=()=>{saved.favs=before;persist();renderAll();openFavs()};toast('Removed from favorites.',true)}};
@@ -1693,11 +1731,99 @@ function cloudFlush(){if(!fb||!cloudReady||!saved.user||!saved.user.uid)return P
 function cloudSave(){if(!fb||!cloudReady||!saved.user||!saved.user.uid)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{const o=Object.assign({},saved);delete o.user;
   fb.F.setDoc(fb.F.doc(fb.db,'users',saved.user.uid),{s:JSON.stringify(o),t:Date.now()}).catch(e=>console.warn(e))},1500)}
 function cloudReport(sid){tk('price_report',{station_id:sid});if(!fb)return;const t0=Date.now()-1000;setTimeout(async()=>{const r=saved.r[sid];if(!r)return;const uid=saved.user&&saved.user.uid||await guestUid();if(!uid)return;const by=saved.user?saved.user.name:'Guest';const p={};
-  for(const f in r)if(r[f].t>=t0)p[f]={v:r[f].v,t:r[f].t,photo:!!r[f].photo,by,uid};if(!Object.keys(p).length)return;
+  for(const f in r)if(r[f].t>=t0){p[f]={v:r[f].v,t:r[f].t,photo:!!r[f].photo,by,uid};if(saved.nkOn&&saved.nk){p[f].nk=saved.nk;if(saved.av&&saved.av.t==='set')p[f].av=saved.av.k}const rf=refFrom();if(rf)p[f].rf=rf}if(!Object.keys(p).length)return;
   const s=ST.find(x=>x.id===sid);fb.F.setDoc(fb.F.doc(fb.db,'reports',sid),{t:Date.now(),la:s?s.la:null,ln:s?s.ln:null,p},{merge:true}).catch(e=>console.warn(e))},6500)}
 async function guestUid(){if(!fb)return null;const c=fb.auth.currentUser;if(c)return c.uid;try{const r=await fb.U.signInAnonymously(fb.auth);return r.user.uid}catch(e){console.warn('guest cloud off',e);return null}}
 async function pullReports(){try{const F=fb.F,q=F.query(F.collection(fb.db,'reports'),F.where('t','>',Date.now()-14*864e5));const r=await F.getDocs(q);
-  r.forEach(d=>{cloudR[d.id]=d.data().p||{}});applySaved();renderAll();if(sel)open(sel)}catch(e){console.warn(e)}}
+  r.forEach(d=>{cloudR[d.id]=d.data().p||{}});applySaved();try{countRefs()}catch(e){}renderAll();if(sel)open(sel)}catch(e){console.warn(e)}}
+/* ===== More ways to report: price check nudge, Tuesday Price Watch, Top Reporters, invites ===== */
+const H6=3600e3;
+// most recent Tuesday 6 AM Manila (weekly price change and Top Reporters reset)
+const wkStart=()=>{const n=Date.now(),M=new Date(n+8*H6),d=(M.getUTCDay()+5)%7;let s=Date.UTC(M.getUTCFullYear(),M.getUTCMonth(),M.getUTCDate()-d,6)-8*H6;if(s>n)s-=7*864e5;return s};
+const myUid=()=>saved.user&&saved.user.uid||(fb&&fb.auth&&fb.auth.currentUser&&fb.auth.currentUser.uid)||'';
+const pwMode=()=>{const M=mnl();if((M.dow===1&&M.h>=17)||(M.dow===2&&M.h<6))return'pre';if(M.dow===2)return'live';return''};
+function updatedSince(t0){const ids=new Set();for(const id in cloudR)for(const f in cloudR[id])if((cloudR[id][f].t||0)>=t0)ids.add(id);for(const id in saved.r)for(const f in saved.r[id])if((saved.r[id][f].t||0)>=t0)ids.add(id);return ids.size}
+let lastPull=Date.now();function freshPull(){if(!fb||Date.now()-lastPull<120000)return Promise.resolve();lastPull=Date.now();return pullReports()}
+/* --- Top Reporters (from shared reports; only nicknames drivers chose are shown) --- */
+function board(){const ws=wkStart(),U={},me=myUid();
+  for(const sid in cloudR)for(const f in cloudR[sid]){const c=cloudR[sid][f];if(!c||!c.uid||(c.t||0)<ws)continue;const u=U[c.uid]=U[c.uid]||{n:0,nk:'',av:null,t:0,ct:{}};u.n++;if(c.t>u.t){u.t=c.t;u.nk=c.nk||'';u.av=typeof c.av==='number'?c.av:null}const s=ST.find(x=>x.id===sid);if(s&&s.c)u.ct[s.c]=(u.ct[s.c]||0)+1}
+  const mine=saved.log.filter(r=>r.t>=ws);const k=me||'me';if(mine.length||U[k]){const u=U[k]=U[k]||{n:0,t:0,ct:{}};u.n=Math.max(u.n,mine.length);u.me=1;u.nk=saved.nkOn&&saved.nk?saved.nk:'';u.av=saved.av&&saved.av.t==='set'?saved.av.k:null;if(!u.t&&mine.length)u.t=mine[mine.length-1].t;mine.forEach(r=>{const s=ST.find(x=>x.id===r.s);if(s&&s.c&&!U[k].ct[s.c])U[k].ct[s.c]=0})}
+  return Object.values(U).filter(u=>u.n>0).sort((a,b)=>b.n-a.n||a.t-b.t).map((u,i)=>{const city=Object.entries(u.ct).sort((a,b)=>b[1]-a[1])[0];return Object.assign(u,{rank:i+1,name:u.me?(saved.nkOn&&saved.nk?saved.nk:'You'):(u.nk||('Driver'+(city?' in '+city[0]:''))),anon:!u.nk&&!u.me})})}
+function bAv(u,px){if(u.me)return avHTML(px);if(typeof u.av==='number'&&AVS[u.av]){const[k,bg,fg]=AVS[u.av];return `<span class="avx" style="width:${px}px;height:${px}px;background:${bg};color:${fg}"><svg width="${Math.round(px*.56)}" height="${Math.round(px*.56)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AVP[k]}</svg></span>`}
+  return `<span class="avx anon" style="width:${px}px;height:${px}px">${u.anon?ico('car',Math.round(px*.55)):esc((u.name||'?').slice(0,1).toUpperCase())}</span>`}
+const rkC=r=>r===1?'r1':r===2?'r2':r===3?'r3':'';
+const daysLeft=()=>{const d=Math.ceil((wkStart()+7*864e5-Date.now())/864e5);return d<=1?'Resets Tuesday, 6 AM':'Resets in '+d+' days, Tuesday 6 AM'};
+function bRow(u){return `<li class="lbr ${u.me?'mine':''}"><span class="rk ${rkC(u.rank)}">${u.rank}</span>${bAv(u,40)}<span class="lbn">${esc(u.name)}${u.me?' <small>(you)</small>':''}</span><span class="lbc"><b>${u.n}</b> price${u.n===1?'':'s'}</span></li>`}
+function pwCard(){const el=$('pwCard');if(!el)return;const mode=pwMode(),B=board(),me=B.find(u=>u.me),top=B.slice(0,3);
+  const head=mode==='live'?`<div class="pwlive"><span class="dot"></span>Tuesday Price Watch</div><div class="pwn"><b>${updatedSince(wkStart())}</b><span>station${updatedSince(wkStart())===1?'':'s'} updated since 6 AM today</span></div><p>Prices changed this morning. Be the first to share the new price at your station.</p><button class="btn" data-pw="rep">${ico('shout')}Share a price</button>`
+   :mode==='pre'?`<div class="pwlive pre">${ico('cal',18)}Price Watch Starts Tuesday, 6 AM</div><p>Prices change Tuesday morning. Be the first to share the new price at your station, and the new week of Top Reporters starts.</p>`:'';
+  el.innerHTML=`${head}<div class="lbh"><h2 class="sec">Top Reporters This Week</h2><span class="meta">${esc(daysLeft())}</span></div>${top.length?`<ol class="lb">${top.map(bRow).join('')}${me&&me.rank>3?bRow(me):''}</ol>`:'<p class="meta" style="margin:0">No prices shared yet this week. Share one and take the top spot.</p>'}<button class="btn alt" data-pw="board">See all Top Reporters</button>`;
+  el.className='card pwc'+(mode?' on':'')}
+function pwBanner(){const b=$('pwBan');if(!b)return;const mode=pwMode(),M=mnl();let off='';try{off=localStorage.getItem('tankful.pw')||''}catch(e){}
+  if(!mode||off===M.iso+mode||$('locAsk').classList.contains('on')||document.querySelector('#landing')){b.classList.remove('on');return}
+  const n=updatedSince(wkStart());
+  b.innerHTML=mode==='live'?`<div><b><span class="dot"></span>Tuesday Price Watch</b><small>${n} station${n===1?'':'s'} updated since 6 AM. Seen a new price?</small></div><button class="btn" data-pw="rep">Share it</button><button class="atx" data-pw="x" aria-label="Hide for today">${ico('close',18,2.2)}</button>`
+   :`<div><b>Prices change Tuesday, 6 AM</b><small>Be the first to share the new price at your station.</small></div><button class="btn" data-pw="board">Top Reporters</button><button class="atx" data-pw="x" aria-label="Hide for today">${ico('close',18,2.2)}</button>`;
+  b.classList.add('on')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-pw]');if(!g)return;const k=g.dataset.pw;
+  if(k==='rep'){tk('pricewatch_tap');quickReport()}else if(k==='board')openBoard();else if(k==='x'){try{localStorage.setItem('tankful.pw',mnl().iso+pwMode())}catch(x){}$('pwBan').classList.remove('on')}});
+function openBoard(){const P=$('lbPane');const draw=()=>{const B=board(),me=B.find(u=>u.me);
+  P.innerHTML=`<div class="ph"><button class="back" data-close aria-label="Back">${ico('back',24,2.4)}</button><h2>Top Reporters</h2></div><div class="pb gpb">
+  <div class="hero2"><div class="htop"><span class="hv">This week · ${esc(daysLeft())}</span></div><div><span class="hk">${me?'Your rank':'Your spot is waiting'}</span><b class="hb">${me?'#'+me.rank:'Share a price'}</b><span class="hk">${me?me.n+' price'+(me.n===1?'':'s')+' shared since Tuesday, 6 AM':'Every price you share or confirm counts.'}</span></div></div>
+  <div class="acts4">${me?`<button class="btn" data-lb="share">${ico('heart')}Share my rank</button>`:''}<button class="btn ${me?'alt':'wide'}" data-lb="rep">${ico('shout')}Share a price</button></div>
+  <section class="gsec"><h2 class="sec">This Week</h2>${B.length?`<ol class="lb">${B.slice(0,20).map(bRow).join('')}${me&&me.rank>20?bRow(me):''}</ol>`:'<p class="meta">No prices shared yet this week. Be the first.</p>'}</section>
+  <section class="gsec nkbox"><h2 class="sec">Your Name on the Board</h2><button class="tog" data-lb="nk" aria-pressed="${!!saved.nkOn}"><span>Show a nickname to other drivers</span><i></i></button>
+  ${saved.nkOn?`<label class="meta" for="nkIn">Nickname</label><input id="nkIn" maxlength="16" value="${esc(saved.nk||'')}" placeholder="Like Kuya Rey or QC Rider"><button class="btn alt" data-lb="nksave">Save nickname</button>`:''}
+  <p class="meta">Off: other drivers see "Driver in" your city. On: they see your nickname${saved.av&&saved.av.t==='set'?' and avatar':''}. We never show your real name, email or photo here. Shows from your next price.</p></section>
+  <p class="meta">Every price you share or confirm counts. Tuesday prices change at 6 AM, and so does the board.</p></div>`};
+  draw();P.classList.add('on');freshPull().then(()=>{if(P.classList.contains('on'))draw()});
+  P.onclick=e=>{if(e.target.closest('[data-close]')){P.classList.remove('on');return}const g=e.target.closest('[data-lb]');if(!g)return;const k=g.dataset.lb;
+    if(k==='rep'){P.classList.remove('on');quickReport()}
+    else if(k==='share'){const me=board().find(u=>u.me);if(me)shareCard('rank',me)}
+    else if(k==='nk'){saved.nkOn=!saved.nkOn;if(saved.nkOn&&!saved.nk&&saved.user)saved.nk=saved.user.name.slice(0,16);persist();draw();pwCard()}
+    else if(k==='nksave'){const v=$('nkIn').value.replace(/[<>]/g,'').trim().slice(0,16);saved.nk=v;if(!v)saved.nkOn=false;persist();draw();pwCard();toast(v?'Nickname saved. It shows from your next price.':'Nickname off.')}}}
+/* --- One-tap price check when coming back from Directions --- */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-trip]');if(!a)return;try{localStorage.setItem('tankful.trip',JSON.stringify({id:a.dataset.trip,t:Date.now()}))}catch(x){}tk('directions_tap')},true);
+function tripCheck(){let tr=null;try{tr=JSON.parse(localStorage.getItem('tankful.trip')||'null')}catch(e){}if(!tr)return;const age=Date.now()-tr.t;
+  if(age>4*H6){localStorage.removeItem('tankful.trip');return}if(age<3*6e4)return;const s=ST.find(x=>x.id===tr.id);if(!s||!s.p)return;
+  localStorage.removeItem('tankful.trip');const p=best(s,fuel),A=$('tripAsk');
+  A.innerHTML=`<div class="tqh">${brandMark(s)}<div><b>Did you gas up at ${esc(SN(s))}?</b><small>Is ${esc(p.k)} still ${p.est?'about ':''}${peso(p.v)}? One tap helps the next driver.</small></div><button class="atx" data-tq="x" aria-label="Not now">${ico('close',18,2.2)}</button></div><div class="tqb"><button class="btn" data-tq="yes">${ico('check')}Yes, same</button><button class="btn alt" data-tq="chg">It changed</button></div>`;
+  A.classList.add('on');tk('trip_ask');
+  A.onclick=e=>{const g=e.target.closest('[data-tq]');if(!g)return;A.classList.remove('on');const k=g.dataset.tq;
+    if(k==='yes'){tk('trip_yes');commit(s,p.k,p.v,'Thanks! '+p.k+' confirmed. +2 pts',2)}else if(k==='chg'){tk('trip_changed');open(s.id);report(s.id)}}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tripCheck();if(pwMode()){freshPull().then(()=>{pwBanner();pwCard()})}}});
+/* --- Invite a driver (no prizes; counts drivers who share a price after opening your link) --- */
+const refCode=()=>{if(!saved.rc){saved.rc=Math.random().toString(36).slice(2,8);persist()}return saved.rc};
+const refFrom=()=>{try{return localStorage.getItem('tankful.rfrom')||''}catch(e){return''}};
+(()=>{const r=new URLSearchParams(location.search).get('ref');if(r&&/^[a-z0-9]{4,10}$/.test(r)&&r!==saved.rc){try{if(!localStorage.getItem('tankful.rfrom')){localStorage.setItem('tankful.rfrom',r);tk('referral_open',{ref:r})}}catch(e){}}})();
+const inviteURL=()=>'https://tankfulph.com/tankful/?ref='+refCode();
+function invite(){tk('invite_tap');const url=inviteURL(),text="I use TankFul to find the cheapest gas near me and the best day to fill up. It's free!";
+  if(navigator.share)navigator.share({title:'TankFul',text,url}).then(()=>tk('invite_shared')).catch(()=>{});
+  else{const t=text+' '+url;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Invite link copied. Paste it in Messenger, Viber or your group chat.')).catch(()=>prompt('Copy this invite:',t))}}
+function countRefs(){if(!saved.rc)return;const me=myUid(),seen=new Set(saved.refs||[]),n0=seen.size;for(const id in cloudR)for(const f in cloudR[id]){const c=cloudR[id][f];if(c&&c.rf===saved.rc&&c.uid&&c.uid!==me)seen.add(c.uid)}
+  if(seen.size>n0){saved.refs=[...seen];persist();toast(seen.size-n0===1?'A driver you invited just shared a price. Thank you!':(seen.size-n0)+' drivers you invited shared prices. Thank you!')}}
+function inviteHTML(){const n=(saved.refs||[]).length;return `<section class="gsec invc"><h2 class="sec">Invite Drivers</h2><div class="invr"><div class="invn"><b>${n}</b><span>driver${n===1?'':'s'} joined from your link</span></div><button class="btn" data-inv>${ico('heart')}Invite a driver</button></div><p class="meta" style="margin:0">TankFul is free. The more drivers share prices, the more everyone saves. A friend counts here once they share their first price.</p></section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-inv]'))invite();const sv=e.target.closest('[data-sharesave]');if(sv)shareCard('save',{v:+sv.dataset.sharesave})});
+/* --- Share cards (story size image with your invite link) --- */
+function monthSaved(){return saved.cars.reduce((a,c)=>a+monthFills(c).reduce((x,f)=>x+(f.avg-f.v)*f.l,0),0)}
+async function shareCard(kind,d){tk('share_card',{kind});const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');
+  try{await document.fonts.load('800 100px Nunito')}catch(e){}
+  const gr=g.createLinearGradient(0,0,W,Hh);gr.addColorStop(0,'#1B355A');gr.addColorStop(1,'#24497a');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  g.fillStyle='#F28A30';g.beginPath();g.arc(W-60,120,260,0,7);g.globalAlpha=.16;g.fill();g.globalAlpha=1;
+  const ic=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='icons/icon-192.png'});
+  if(ic){g.save();g.beginPath();g.roundRect(80,90,120,120,28);g.clip();g.drawImage(ic,80,90,120,120);g.restore()}
+  g.fillStyle='#fff';g.font='800 64px Nunito,system-ui,sans-serif';g.fillText('TankFul',224,172);
+  const F=(w,s)=>w+' '+s+'px Nunito,system-ui,sans-serif';g.textAlign='left';
+  if(kind==='rank'){g.fillStyle='#FFB547';g.font=F(700,44);g.fillText('TOP REPORTERS THIS WEEK',80,400);
+    g.fillStyle='#fff';g.font=F(800,300);g.fillText('#'+d.rank,70,700);g.font=F(600,64);g.fillText(d.n+' gas price'+(d.n===1?'':'s')+' shared',80,820);
+    g.fillStyle='#d5deeb';g.font=F(500,48);['Helping drivers near me find','the cheapest gas.'].forEach((t,i)=>g.fillText(t,80,920+i*64))}
+  else{g.fillStyle='#FFB547';g.font=F(700,44);g.fillText('THIS MONTH I SAVED',80,400);g.fillStyle='#fff';g.font=F(800,230);g.fillText(peso(d.v).replace(/\.\d\d$/,''),70,640);
+    g.font=F(600,64);g.fillText('on gas with TankFul',80,760);g.fillStyle='#d5deeb';g.font=F(500,48);['Cheaper gas, for moments that last.'].forEach((t,i)=>g.fillText(t,80,880+i*64))}
+  g.fillStyle='#F28A30';g.beginPath();g.roundRect(80,1110,W-160,150,75);g.fill();g.fillStyle='#0F1B2D';g.textAlign='center';g.font=F(700,46);g.fillText("It's free: tankfulph.com",W/2,1200);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],kind==='rank'?'tankful-top-reporter.png':'tankful-savings.png',{type:'image/png'}),text=(kind==='rank'?"I'm #"+d.rank+" on TankFul's Top Reporters this week!":"I saved "+peso(d.v)+" on gas this month with TankFul.")+" Find the cheapest gas near you, free: "+inviteURL();
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  try{await navigator.clipboard.writeText(text)}catch(e){}toast('Image saved. Post it to your story. The caption with your link is copied too.')}
 $('appName').textContent=APP_NAME;
 ['bSel','fSel','citySel'].forEach(id=>$(id).addEventListener('change',()=>{listN=30},true));
 new MutationObserver(()=>{if($('atst').classList.contains('on')&&document.querySelector('.pane.on'))$('atst').classList.remove('on')}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
@@ -1715,7 +1841,7 @@ function quickReport(){const pool=()=>ST.filter(x=>PR[x.b]&&x.p&&x.osm!==false);
   let done=false;const t=setTimeout(()=>{if(!done)toast('Finding your station…')},400);
   geoTry(p=>{done=true;clearTimeout(t);you={la:p.coords.latitude,ln:p.coords.longitude};if(typeof youMk!=='undefined'&&youMk)youMk.setLatLng([you.la,you.ln]);watchMe();go('')},
     e=>{done=true;clearTimeout(t);go(e&&e.code===1?'Location is off, so this may not be your station. Pick yours below.':'We could not get your GPS yet, so this may not be your station. Pick yours below.')})}
-$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};applyCar(curCar());let firstLoad=setTimeout(()=>{firstLoad=null;loadOSM()},5000);setSheet('peek');if(!/claude|frame/.test(location.hostname)){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);CLIST.length=0}addSaved();initMap();renderAll();deepLink();cloudInit();
+$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};applyCar(curCar());let firstLoad=setTimeout(()=>{firstLoad=null;loadOSM()},5000);setSheet('peek');if(!/claude|frame/.test(location.hostname)){for(let i=ST.length-1;i>=0;i--)if(!ST[i].osm)ST.splice(i,1);CLIST.length=0}addSaved();initMap();renderAll();deepLink();cloudInit();setTimeout(()=>{try{tripCheck()}catch(e){}},1500);
 }
 
 /* hold to repeat on every -/+ stepper */
