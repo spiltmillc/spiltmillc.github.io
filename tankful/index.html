@@ -414,7 +414,7 @@ form select,form input[type=number]{min-height:48px;border:1px solid var(--line)
 .favc .meta svg{width:10px;height:10px;display:inline-block;vertical-align:baseline}
 
 html[data-mode=dark]{color-scheme:dark;--bg:#0F1216;--panel:#1B2028;--bg2:#0F1216;--ink:#F3F5F7;--mute:#B3BCC8;--line:#343C48;--blue2:#262D38;--nt:#9FC0EC;--navy:#2C4F80;--navy2:#23406A;--blue:#2C4F80;--land:#2A2F36;--water:#22384F;--road:#4A515C;--road2:#7A5A3A;--act:#2C4F80;--act2:#23406A;--lagoon:#0E8A7E;--card-sh:none;--card-bd:#343C48}
-html[data-mode=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.2) contrast(.8) saturate(.5)}
+html[data-mode=dark] .tk-tiles{filter:grayscale(1) invert(1) hue-rotate(180deg) brightness(1.2) contrast(.8) saturate(.5)}
 html[data-mode=dark] .leaflet-container{background:#1A2230}
 html[data-mode=dark] .pp.up{color:var(--onS)}
 html[data-mode=dark] .pp,html[data-mode=dark] .pp::after{border-color:#0B1220}
@@ -906,6 +906,54 @@ function drawPins(){if(!m)return;pinLayer.clearLayers();const A=area();const bb=
     mk.on('click',()=>open(s.id));pinLayer.addLayer(mk)}
   if(youMk)youMk.setLatLng([you.la,you.ln])}
 const zcls=()=>{wrap.classList.toggle('zlo',m.getZoom()<13);wrap.classList.toggle('zhi',m.getZoom()>=14)};
+/* Clean, quiet basemap: OpenFreeMap vector tiles (free, no key, commercial use OK), recolored to TankFul's light and dark map palettes so price pins stand out. */
+const MAPPAL={
+  light:{bg:'#EDEDEB',park:'#C8E8D4',wood:'#D6EEDF',water:'#A8D8EE',wline:'#8CCBE6',bldg:'#E3E3E0',road:'#FFFFFF',major:'#FFFFFF',casing:'#D6D6D2',moto:'#FFFFFF',motocase:'#D0D0CC',rail:'#D3D3CF',air:'#E9E9E6',text:'#80868E',place:'#5C636D',halo:'#EDEDEB',wtext:'#5A97B5'},
+  dark:{bg:'#18212F',park:'#1C3A33',wood:'#1B332E',water:'#0F2C45',wline:'#1A4566',bldg:'#202B3B',road:'#2A3648',major:'#34435A',casing:'#1E2836',moto:'#3D4E68',motocase:'#1E2836',rail:'#2A3546',air:'#222C3B',text:'#8D99AB',place:'#AEB8C7',halo:'#18212F',wtext:'#5C8FB5'}};
+function paintMap(gl,dark){const P=dark?MAPPAL.dark:MAPPAL.light;let st;try{st=gl.getStyle()}catch(e){return}if(!st)return;
+  const set=(id,k,v)=>{try{gl.setPaintProperty(id,k,v)}catch(e){}},hide=id=>{try{gl.setLayoutProperty(id,'visibility','none')}catch(e){}};
+  for(const l of st.layers){const id=l.id,t=l.type;
+    if(t==='background'){set(id,'background-color',P.bg);continue}
+    if(/^boundary|shield|landcover_ice|landcover_glacier|landuse_residential|^building/.test(id)){hide(id);continue}
+    if(t==='fill'){
+      if(/park/.test(id)){set(id,'fill-color',P.park);set(id,'fill-opacity',1)}
+      else if(/wood/.test(id)){set(id,'fill-color',P.wood);set(id,'fill-opacity',1)}
+      else if(id==='water'){set(id,'fill-color',P.water);set(id,'fill-opacity',1)}
+      else if(/building/.test(id)){set(id,'fill-color',P.bldg);set(id,'fill-outline-color',P.bldg)}
+      else if(/aeroway/.test(id))set(id,'fill-color',P.air);
+      else if(/pier/.test(id))set(id,'fill-color',P.bg);
+      continue}
+    if(t==='line'){
+      if(/^waterway/.test(id))set(id,'line-color',P.wline);
+      else if(/rail/.test(id))set(id,'line-color',P.rail);
+      else if(/aeroway/.test(id))set(id,'line-color',P.air);
+      else if(/motorway.*casing/.test(id))set(id,'line-color',P.motocase);
+      else if(/motorway/.test(id))set(id,'line-color',P.moto);
+      else if(/casing/.test(id))set(id,'line-color',P.casing);
+      else if(/major/.test(id))set(id,'line-color',P.major);
+      else if(/pier/.test(id))set(id,'line-color',P.bg);
+      else set(id,'line-color',P.road);
+      continue}
+    if(t==='symbol'){
+      if(/^airport/.test(id)){hide(id);continue}
+      const c=/water/.test(id)?P.wtext:/^label/.test(id)?P.place:P.text;
+      set(id,'text-color',c);set(id,'text-halo-color',P.halo);set(id,'text-halo-width',1.4);set(id,'icon-opacity',0)}}
+  try{gl.setPaintProperty('highway_minor','line-width',['interpolate',['exponential',1.5],['zoom'],13,1.2,15,4,18,14])}catch(e){}
+  const c=gl.getContainer&&gl.getContainer();const w=c&&c.closest('.leaflet-container');if(w)w.style.background=P.bg}
+var glMap=null;
+function rasterBase(base){const t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'tk-tiles',attribution:'&copy; OpenStreetMap contributors'});t.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});t.addTo(m)}
+function glBase(base){
+  const gl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
+  if(!gl){rasterBase(base);return}
+  let done=false;const fail=()=>{if(done)return;done=true;rasterBase(base)};const timer=setTimeout(fail,12000);
+  const js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const css=document.createElement('link');css.rel='stylesheet';css.href='maplibre-gl.css';document.head.appendChild(css);
+  (window.maplibregl?Promise.resolve():js('maplibre-gl.js')).then(()=>L.maplibreGL?0:js('leaflet-maplibre-gl.js')).then(()=>{
+    const lay=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+    lay.addTo(m);const g=lay.getMaplibreMap();
+    g.once('error',()=>{if(!done){try{m.removeLayer(lay)}catch(e){}fail()}});
+    g.once('load',()=>{if(done){try{m.removeLayer(lay)}catch(e){}return}done=true;clearTimeout(timer);glMap=g;paintMap(g,isDark());$('map').classList.add('tkgl');if(m.hasLayer(base))m.removeLayer(base)});
+  }).catch(fail)}
 function initMap(){if(!window.L){$('map').querySelector('.loading').textContent='The map library did not load. The list still works.';return}
   $('map').innerHTML='';
   m=L.map('map',{zoomControl:false,minZoom:6,maxZoom:18,tap:true}).setView([you.la,you.ln],13);
@@ -916,9 +964,9 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
   for(const r of ROADS){base.addLayer(L.polyline(ll(r.p),{className:'rcase',weight:r.m?9:6,interactive:false}));base.addLayer(L.polyline(ll(r.p),{className:r.m?'rmaj':'rmin',weight:r.m?6:3.5,interactive:false}))}
   for(const[n,la,ln]of CITIES)base.addLayer(L.marker([la,ln],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="city" style="transform:translate(-50%,-50%)">${esc(n)}</div>`,iconSize:[0,0]})}));
   base.addTo(m);
-  /* OSM tiles recolored to a muted gray so navy and orange pins stand out (free, no API key) */
-  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'tk-tiles',attribution:'&copy; OpenStreetMap contributors'});
-  if(!/claude|frame/.test(location.hostname)){tiles.once('tileload',()=>{if(m.hasLayer(base))m.removeLayer(base)});tiles.addTo(m)}
+  /* Clean, quiet basemap like delivery apps: OpenFreeMap vector tiles (free, no API key, commercial use OK), recolored to TankFul's light and dark map palettes so price pins stand out.
+     Falls back to gray OpenStreetMap tiles if the phone has no WebGL or the vector map does not load. */
+  if(!/claude|frame/.test(location.hostname))glBase(base);
   pinLayer=L.layerGroup().addTo(m);
   youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
   m.on('zoomend',zcls);zcls();let mvT=0,pinT=0;m.on('moveend',()=>{clearTimeout(pinT);pinT=setTimeout(drawPins,150);clearTimeout(mvT);mvT=setTimeout(()=>{if(m.getZoom()>=11){const c=m.getCenter();loadOSM(c.lat,c.lng,true)}},700)});
@@ -1507,7 +1555,7 @@ function favBox(){const b=$('favBox');if(!saved.user){b.innerHTML='';return}cons
   b.innerHTML=`<div style="display:grid;gap:8px"><h2 class="sec">Favorite Stations</h2>${f.length?`<div class="favs">${f.map(s=>{const p=best(s,fuel),d=p.v-A.avg;return`<button class="favc" data-open="${s.id}">${brandMark(s)}<span class="fn">${esc(SN(s))}</span><span class="fp">${p.est?'~':''}${p.v.toFixed(2)}</span><span class="meta">${d<=0?ARR.dn+' '+Math.abs(d).toFixed(2)+' below avg':ARR.up+' '+d.toFixed(2)+' above avg'}</span></button>`}).join('')}</div>`:'<p class="meta" style="margin:0">Tap the star on any station to keep it here.</p>'}</div>`}
 $('favBox').onclick=e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)};
 const isDark=()=>document.documentElement.dataset.mode==='dark';
-function setMode(d){if(d)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;try{localStorage.setItem('tankful.mode',d?'dark':'light')}catch(e){}const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#0B1220':'#1B355A';document.querySelectorAll('.tgl[data-go=dark]').forEach(b=>b.setAttribute('aria-checked',d))}
+function setMode(d){if(d)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;try{localStorage.setItem('tankful.mode',d?'dark':'light')}catch(e){}const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?'#0B1220':'#1B355A';document.querySelectorAll('.tgl[data-go=dark]').forEach(b=>b.setAttribute('aria-checked',d));if(typeof glMap!=='undefined'&&glMap)paintMap(glMap,!!d)}
 const darkRow=()=>`<button class="tgl" data-go="dark" role="switch" aria-checked="${isDark()}"><span>${ico('moon')}Dark mode</span><span class="sw" aria-hidden="true"></span></button>`;
 function openMenu(){const u=saved.user,nb=badges().filter(b=>b.ok).length;
   if(!u){$('drawer').innerHTML=`<div class="mhead"><div class="mn">Menu</div><button class="mx" data-mclose aria-label="Close menu">${ico('close',22,2.2)}</button></div><div class="mguest"><p>Sign in to keep your points, badges, cars and favorite stations.</p><button class="btn" data-go="signin">Sign in</button></div><div class="mlist"><button data-go="map">${ico('map')}Map</button><button data-go="about">${ico('heart')}About TankFul</button><button data-go="help">${ico('help')}How it works</button><button data-go="contact">${ico('mail')}Contact Us</button>${window.tfCanInstall&&tfCanInstall()?`<button data-go="install">${ico('plus')}Add to home screen</button>`:''}${darkRow()}</div>`;
