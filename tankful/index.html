@@ -118,6 +118,19 @@ html[data-mode=dark] .pp .ck{background:#0E8A7E;border-color:#0B1220}
 .zlo .pp:not(.cheap):not(.sel){padding:0;width:14px;height:14px;font-size:0;transform:translate(-50%,-50%);margin:0}
 .zlo .pp:not(.cheap):not(.sel)>*{display:none}
 .zlo .pp:not(.cheap):not(.sel)::after{display:none}
+.youwrap{position:relative;width:64px;height:64px}
+.youwrap .youdot{position:absolute;left:21px;top:21px;z-index:2}
+.fab.cmp{top:calc(var(--fbh,58px) + 12px);bottom:auto!important;right:12px;width:44px;height:44px;display:none;color:#1B355A;touch-action:manipulation}
+.fab.cmp.show{display:grid}.fab.cmp.on{border:2px solid #0B7A70}
+.fab.cmp svg{width:32px;height:32px;overflow:visible}
+.cneedle{transform-origin:16px 16px}
+html[data-mode=dark] .fab.cmp{color:#fff}
+#map.hup .pp,#map.hup .city{rotate:calc(-1*var(--rot,0deg));transform-origin:0 0}
+.ctlfloat{position:absolute!important;left:0;right:0;bottom:0;top:var(--fbh,58px);pointer-events:none;z-index:900}
+.youbeam{position:absolute;inset:0;opacity:0;transition:opacity .25s;will-change:transform;pointer-events:none}
+.youbeam.on{opacity:1}
+.youbeam svg{display:block;width:64px;height:64px;overflow:visible}
+@media(prefers-reduced-motion:reduce){.youbeam{transition:none}}
 .youdot{width:22px;height:22px;border-radius:50%;background:#2a7bff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,123,255,.22)}
 .setting #map{cursor:crosshair}
 .hint{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:1000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;display:none;white-space:nowrap}
@@ -736,6 +749,7 @@ html[data-mode=dark] .rk.r1,html[data-mode=dark] .rk.r2,html[data-mode=dark] .rk
     <div class="pwban" id="pwBan" role="status"></div>
     <div class="tripask" id="tripAsk" role="dialog" aria-label="Quick price check"></div>
     <div class="hint" id="hint">Tap the map where you are</div>
+    <button class="fab cmp" id="cmpBtn" aria-label="Compass" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L21 16 L11 16 Z" fill="#F28A30"/><path d="M16 29 L21 16 L11 16 Z" fill="currentColor"/></g><circle cx="16" cy="16" r="2" fill="#fff" stroke="currentColor" stroke-width="1"/></svg></button>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
   <section class="sheet" id="sheet" data-s="peek">
@@ -938,7 +952,44 @@ $('fSel').onchange=e=>{const v=e.target.value;if(v.startsWith('p:')){prod=v.slic
 $('bSel').onchange=e=>{brand=e.target.value;prod='';if(brand){const m=PR[brand].find(x=>x[1]===fuel)||PR[brand][0];prod=m[0];fuel=m[1]}$('bPill').classList.toggle('set',!!brand);renderAll()};
 $('vSel').onchange=e=>{veh=e.target.value;renderAll()};
 /* map */
-const wrap=$('wrap');let m=null,pinLayer=null,youMk=null;
+const wrap=$('wrap');let m=null,pinLayer=null,youMk=null,youBeam=null;
+/* Facing direction on the You pin: orange arrow + soft cone that turns with the phone compass (or GPS heading while driving). Hidden when no heading is available. */
+const YOUHTML='<div class="youwrap"><div class="youbeam"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="ybg" cx="32" cy="32" r="31" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#F28A30" stop-opacity=".75"/><stop offset="1" stop-color="#F28A30" stop-opacity="0"/></radialGradient></defs><path d="M32 32 L11 2 A36 36 0 0 1 53 2 Z" fill="url(#ybg)"/><path d="M32 3 L40 17 L32 13 L24 17 Z" fill="#F28A30" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/></svg></div><div class="youdot"></div></div>';
+let hdg=null,hdgShown=0,hdgRaf=0,hdgSrc='',hdgAt=0,gpsHdg=null,gpsHdgAt=0,hdgAsked=false,hdgOn=false;
+const w180=d=>((d%360)+540)%360-180;
+let follow=false,rotShown=0,followPref=true,userOff=false,cmpEl=null;try{followPref=localStorage.getItem('tankful.follow')!=='off'}catch(e){}
+function hdgTick(){hdgRaf=0;if(hdg===null)return;let more=false;
+  let d=w180(hdg-hdgShown);if(Math.abs(d)<0.4)hdgShown+=d;else{hdgShown+=d*0.25;more=true}
+  const want=follow?-hdgShown:0;let r=w180(want-rotShown);if(Math.abs(r)<0.4)rotShown+=r;else{rotShown+=r*0.25;more=true}
+  paintRot();if(more)hdgRaf=requestAnimationFrame(hdgTick)}
+function paintRot(){const mp=$('map');if(mp&&follow){mp.style.transform='rotate('+rotShown+'deg)'}mp&&mp.style.setProperty('--rot',rotShown+'deg');
+  if(youBeam)youBeam.style.transform='rotate('+hdgShown+'deg)';
+  if(cmpEl){const n=cmpEl.querySelector('.cneedle');if(n)n.style.transform='rotate('+rotShown+'deg)'}}
+/* Heading-up: the map turns so the way you are facing is always up, like Google Maps. The map layer is made big enough that its corners never show. */
+let ctlEl=null,ctlHome=null;
+function sizeFollowMap(){const mp=$('map');if(!mp||!follow)return;const top=parseFloat(getComputedStyle(mp).getPropertyValue('--fbh'))||58;const W=wrap.clientWidth,H=wrap.clientHeight-top;const S=Math.ceil(Math.hypot(W,H))+4;
+  const st=(k,v)=>mp.style.setProperty(k,v,'important');st('inset','auto');st('width',S+'px');st('height',S+'px');st('left',(W-S)/2+'px');st('top',(top+(H-S)/2)+'px');if(m)m.invalidateSize({animate:false})}
+function setFollow(on,quiet){if(!m)return;on=!!on&&hdg!==null;if(on===follow)return;const mp=$('map');
+  if(on){follow=true;mp.classList.add('hup');ctlEl=mp.querySelector('.leaflet-control-container');if(ctlEl){ctlHome=ctlEl.parentNode;ctlEl.classList.add('ctlfloat');wrap.appendChild(ctlEl)}
+    sizeFollowMap();if(m.getZoom()<16)m.setZoom(16,{animate:false});m.setView([you.la,you.ln],m.getZoom(),{animate:false});hdgShown=hdg;setTimeout(drawPins,50)}
+  else{follow=false;mp.classList.remove('hup');mp.style.transform='';['inset','width','height','left','top'].forEach(k=>mp.style.removeProperty(k));
+    if(ctlEl&&ctlHome){ctlEl.classList.remove('ctlfloat');ctlHome.appendChild(ctlEl)}rotShown=0;mp.style.setProperty('--rot','0deg');m.invalidateSize({animate:false});m.setView([you.la,you.ln],m.getZoom(),{animate:false});setTimeout(drawPins,50)}
+  syncCmp();if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick);if(!quiet)toast(on?'Map turns with you':'North is up')}
+function syncCmp(){if(!cmpEl)return;cmpEl.classList.toggle('show',hdg!==null);cmpEl.classList.toggle('on',follow);cmpEl.setAttribute('aria-pressed',follow?'true':'false');cmpEl.setAttribute('aria-label',follow?'Compass. Map turns with you. Tap for north up':'Compass. North is up. Tap to turn the map with you')}
+function setHdg(v,src){if(v==null||isNaN(v))return;v=((v%360)+360)%360;const first=hdg===null;hdg=v;hdgSrc=src;if(first){hdgShown=v;syncCmp();if(followPref&&!userOff&&you&&m)setFollow(true,true)}if(youBeam)youBeam.classList.add('on');if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick)}
+function onOrient(e){const now=Date.now();if(now-hdgAt<60)return;let h=null;
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
+  else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=360-e.alpha;
+  if(h===null)return;const ang=(screen.orientation&&screen.orientation.angle)||0;h+=ang;hdgAt=now;
+  /* While driving fast, GPS heading is steadier than a phone compass on a dash mount. */
+  if(gpsHdg!==null&&now-gpsHdgAt<4000)return;setHdg(h,'compass')}
+function listenCompass(){if(hdgOn)return;hdgOn=true;window.addEventListener('deviceorientationabsolute',onOrient,true);window.addEventListener('deviceorientation',onOrient,true)}
+function startCompass(){listenCompass();const DO=window.DeviceOrientationEvent;
+  if(DO&&typeof DO.requestPermission==='function'&&!hdgAsked){hdgAsked=true;try{DO.requestPermission().catch(()=>{hdgAsked=false})}catch(e){hdgAsked=false}}}
+function gpsHeading(c){if(c&&typeof c.heading==='number'&&!isNaN(c.heading)&&c.speed>=3){gpsHdg=c.heading;gpsHdgAt=Date.now();setHdg(c.heading,'gps')}else if(Date.now()-gpsHdgAt>4000)gpsHdg=null}
+/* iOS needs a tap to allow the compass, so ask on the first tap anywhere; other phones start right away. */
+document.addEventListener('click',()=>startCompass(),{once:true,capture:true});
+listenCompass();
 const CK='<span class="ck" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';const PINMAX=60;const ARR={dn:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10 1.5 4.5h9z" fill="currentColor"/></svg>',up:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4.5 5.5h-9z" fill="currentColor"/></svg>'};
 function drawPins(){if(!m)return;pinLayer.clearLayers();const A=area();const bb=m.getBounds().pad(.15),fv0=favs();
   const vis=visible().filter(s=>s.id===sel||bb.contains([s.la,s.ln])).map(s=>[s,best(s,fuel).v]).sort((a,b)=>(b[0].id===sel)-(a[0].id===sel)||fv0.includes(b[0].id)-fv0.includes(a[0].id)||a[1]-b[1]).map(x=>x[0]);const kept=[],vis2=[],ms=m.getSize(),cap=Math.min(PINMAX,Math.max(12,Math.round(ms.x*ms.y/9000)));for(const s of vis){if(vis2.length>=cap)break;const q=m.latLngToContainerPoint([s.la,s.ln]);const pv=best(s,fuel);const lab=(s.b==='Other'?(s.nn?'Station':s.n.slice(0,12)):s.b)+(pv.est?'~':'')+pv.v.toFixed(2);q.w=34+lab.length*8+(pv.est?0:14);const must=s.id===sel||fv0.includes(s.id);if(!must&&kept.some(k=>Math.abs(k.x-q.x)<(k.w+q.w)/2+4&&Math.abs(k.y-q.y)<36))continue;kept.push(q);vis2.push(s)}
@@ -1010,8 +1061,8 @@ function initMap(){if(!window.L){$('map').querySelector('.loading').textContent=
      Falls back to gray OpenStreetMap tiles if the phone has no WebGL or the vector map does not load. */
   if(!/claude|frame/.test(location.hostname))glBase(base);
   pinLayer=L.layerGroup().addTo(m);
-  youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:'<div class="youdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);
-  m.on('zoomend',zcls);zcls();let mvT=0,pinT=0;m.on('moveend',()=>{clearTimeout(pinT);pinT=setTimeout(drawPins,150);clearTimeout(mvT);mvT=setTimeout(()=>{if(m.getZoom()>=11){const c=m.getCenter();loadOSM(c.lat,c.lng,true)}},700)});
+  youMk=L.marker([you.la,you.ln],{interactive:false,keyboard:false,zIndexOffset:-100,icon:L.divIcon({className:'',html:YOUHTML,iconSize:[64,64],iconAnchor:[32,32]})}).addTo(m);youBeam=youMk.getElement().querySelector('.youbeam');if(hdg!==null)youBeam.classList.add('on');
+  m.on('zoomend',zcls);zcls();m.on('dragstart',()=>{if(follow){userOff=true;setFollow(false,true)}});addEventListener('resize',()=>{if(follow)sizeFollowMap()});let mvT=0,pinT=0;m.on('moveend',()=>{clearTimeout(pinT);pinT=setTimeout(drawPins,150);clearTimeout(mvT);mvT=setTimeout(()=>{if(m.getZoom()>=11){const c=m.getCenter();loadOSM(c.lat,c.lng,true)}},700)});
   m.on('click',e=>{if(adding){adding=false;wrap.classList.remove('setting');$('hint').textContent='Tap the map where you are';addForm(e.latlng.lat,e.latlng.lng);return}if(!setting)return;you={la:e.latlng.lat,ln:e.latlng.lng};setting=false;wrap.classList.remove('setting');sort='near';renderAll();toast('Got it. Nearest stations first.')});
   m.on('locationfound',e=>{locating=false;if(setting){setting=false;wrap.classList.remove('setting')}if(firstLoad){clearTimeout(firstLoad);firstLoad=null}setTimeout(()=>{watchMe();atStation()},500);$('locAsk').classList.remove('on');you={la:e.latlng.lat,ln:e.latlng.lng};loadOSM(you.la,you.ln);city='near';saved.city='near';persist();sort='near';renderAll();m.setView(e.latlng,14);if(!quietLoc)toast('Found you. Showing stations near you.');quietLoc=false});
   m.on('locationerror',e=>{locating=false;const den=e&&e.code===1;if(quietLoc){quietLoc=false;locAsk(den);return}setting=true;wrap.classList.add('setting');if(den&&!/claude|frame/.test(location.hostname))locAsk(true);toast(/claude|frame/.test(location.hostname)?'Location is off in this preview. Tap the map where you are.':den?'Location is off. Follow the steps at the top, or tap the map where you are.':'Could not get your GPS yet. Tap the locate button to try again, or tap the map where you are.')});
@@ -1038,7 +1089,8 @@ function geoTry(ok,bad){const g=navigator.geolocation;if(!g){bad({code:2});retur
 function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');const sl=setTimeout(()=>{if(locating&&!quietLoc)toast('Still looking. GPS can take a moment indoors.')},6000);
   geoTry(p=>{clearTimeout(sl);m.fire('locationfound',{latlng:{lat:p.coords.latitude,lng:p.coords.longitude},accuracy:p.coords.accuracy})},e=>{clearTimeout(sl);m.fire('locationerror',{code:e&&e.code,message:e&&e.message})})}
 document.addEventListener('visibilitychange',()=>{const b=$('locAsk');if(document.visibilityState==='visible'&&b&&b.classList.contains('on')&&b.classList.contains('help')&&!locating){quietLoc=true;findMe()}});
-$('locBtn').onclick=()=>{if(!m)return;if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
+cmpEl=$('cmpBtn');cmpEl.onclick=()=>{const on=!follow;followPref=on;userOff=false;try{localStorage.setItem('tankful.follow',on?'on':'off')}catch(e){}setFollow(on)};syncCmp();
+$('locBtn').onclick=()=>{startCompass();if(!m)return;userOff=false;if(followPref&&hdg!==null)setTimeout(()=>setFollow(true,true),0);if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
@@ -1176,7 +1228,7 @@ function atStation(){if(!gpsOn)return;let bs=null,bd=.12;for(const s of ST){cons
   seen[bs.id]=Date.now();try{localStorage.setItem(k,JSON.stringify(seen))}catch(e){}
   $('atst').innerHTML=`${brandMark(bs)}<div><b>You're at ${esc(SN(bs))}</b><small>Report today's prices? Just snap the board.</small></div><button class="btn" data-atr="${bs.id}">Report</button><button class="atx" data-atx aria-label="Not now">${ico('close',20)}</button>`;$('atst').classList.add('on')}
 $('atst').onclick=e=>{const r=e.target.closest('[data-atr]');if(r){const id=r.dataset.atr;$('atst').classList.remove('on');open(id);report(id)}else if(e.target.closest('[data-atx]'))$('atst').classList.remove('on')};
-function watchMe(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;navigator.geolocation.watchPosition(p=>{you={la:p.coords.latitude,ln:p.coords.longitude};if(youMk)youMk.setLatLng([you.la,you.ln]);atStation()},()=>{},{enableHighAccuracy:true,maximumAge:30000})}
+function watchMe(){if(gpsOn||!navigator.geolocation)return;gpsOn=true;navigator.geolocation.watchPosition(p=>{you={la:p.coords.latitude,ln:p.coords.longitude};if(youMk)youMk.setLatLng([you.la,you.ln]);gpsHeading(p.coords);if(follow&&m)m.panTo([you.la,you.ln],{animate:true,duration:.5,noMoveStart:true});atStation()},()=>{},{enableHighAccuracy:true,maximumAge:30000})}
 function deepLink(){const P=new URLSearchParams(location.search),cq=P.get('city');if(cq){let n=0;const iv=setInterval(()=>{if(ST.some(x=>x.c===cq&&x.osm!==false)){clearInterval(iv);city=cq;cityOpts();$('citySel').value=cq;$('citySel').dispatchEvent(new Event('change'))}else if(++n>30)clearInterval(iv)},700)}const q=P.get('report');if(!q)return;const go=()=>{if(ST.find(x=>x.id===q)){open(q);report(q);return true}};if(!go()){let n=0;const iv=setInterval(()=>{if(go()||++n>20)clearInterval(iv)},1000)}}
 /* Read prices from a board photo. Hosted app: on-device OCR (Tesseract). Real app: a vision model on the server. */
 let TESS=null;
