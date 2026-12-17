@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.tk=function(n,p){try{gtag('event',n,p||{})}catch(e){}};if(/(^|\.)tankfulph\.com$|\.github\.io$/.test(location.hostname)){gtag('js',new Date());gtag('config','G-RJR3NGC7LR');var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-RJR3NGC7LR';document.head.appendChild(g)}</script>
+<head><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.tk=function(n,p){try{gtag('event',n,p||{})}catch(e){}};if(/(^|\.)tankfulph\.com$|\.github\.io$/.test(location.hostname)&&!(function(){try{return localStorage.getItem('tankful.noga')==='1'}catch(e){return false}})()){gtag('js',new Date());gtag('config','G-RJR3NGC7LR');var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-RJR3NGC7LR';document.head.appendChild(g)}</script>
 <meta charset="utf-8"><meta name="msvalidate.01" content="16255F889B78655F96912B2F16C1D1C9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TankFul: Cheapest Gas Prices Near You | Philippines</title>
@@ -735,7 +735,7 @@ html[data-mode=dark] .rk.r1,html[data-mode=dark] .rk.r2,html[data-mode=dark] .rk
   <label class="pill car" id="cPill"><select id="carSel" aria-label="Vehicle for today"></select></label>
   <button class="me" id="meBtn">0 pts</button><button class="me icon gnav" id="navBtn" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
-<div class="main">
+<div class="main" role="main">
   <div class="mapwrap" id="wrap">
     <div id="map" role="region" aria-label="Map of gas stations"><div class="loading">Loading map…</div></div>
     <div class="filters">
@@ -934,7 +934,8 @@ const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9
 const ico=(k,z=22,w=2)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const km=(a,b)=>{const dx=(a.ln-b.ln)*111.32*Math.cos(14.6*Math.PI/180),dy=(a.la-b.la)*110.57;return Math.hypot(dx,dy)};
 const LOGO={};/* brand logo files go in logos/<slug>.png; initials show until a file exists */
-Object.keys(BR).filter(b=>b!=='Other').forEach(b=>{const u='logos/'+b.toLowerCase().replace(/\s+/g,'-')+'.png',im=new Image();im.onload=()=>{LOGO[b]=u;renderAll()};im.src=u});
+const HAVE_LOGO=['Aramco','Caltex','Centrum Fuel','Cleanfuel','EcoOil','Filoil','Flying V','Gasso','GT Oil','Jetti','Metro Oil','MyGas','Petro Gazz','Petron','Phoenix','PTT','Rephil','Seaoil','Shell','TotalEnergies','Unioil','Uno Fuel'];
+Object.keys(BR).filter(b=>b!=='Other'&&HAVE_LOGO.includes(b)).forEach(b=>{const u='logos/'+b.toLowerCase().replace(/\s+/g,'-')+'.png',im=new Image();im.onload=()=>{LOGO[b]=u;renderAll()};im.src=u});
 const goURL=s=>{if(!s.osm)return'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.b+' gas station '+s.n+', '+s.c+', Metro Manila');const ll=s.la.toFixed(6)+','+s.ln.toFixed(6);return /Android/i.test(navigator.userAgent)?'geo:'+ll+'?q='+ll+'('+encodeURIComponent(SN(s))+')':'https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=driving'};const LOC=s=>{const r=s.addr?(s.addr.startsWith(s.n)?s.addr.slice(s.n.length).replace(/^,\s*/,''):s.addr):'';return[r,s.c].filter(Boolean).join(', ')};const SN=s=>s.b==='Other'?s.n:s.b+' '+s.n;const brandMark=s=>s.b==='Other'?`<span class="mark" style="background:#4A5563;color:#fff">${ico('fuel',18)}</span>`:LOGO[s.b]?`<span class="mark logo"><img src="${LOGO[s.b]}" alt="${esc(s.b)}"></span>`:`<span class="mark" style="background:${BR[s.b][0]}">${BR[s.b][1]}</span>`;
 let brand='',prod='';
 let city=saved.city||'near';const RAD=6,CLIST=[...new Set(ST.map(s=>s.c))].sort();const AN=()=>city==='near'?'your area':city==='all'?'all areas':city;const AVN=()=>city==='near'?'local':AN();const ANin=()=>city==='near'?'near you':'in '+AN();const inA=s=>city==='near'?km(you,s)<=RAD:city==='all'||s.c===city;
