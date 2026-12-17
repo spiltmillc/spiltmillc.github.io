@@ -124,7 +124,7 @@ html[data-mode=dark] .pp .ck{background:#0E8A7E;border-color:#0B1220}
 .fab.cmp.show{display:grid}.fab.cmp.on{border:2px solid #0B7A70}
 .fab.cmp svg{width:32px;height:32px;overflow:visible}
 .cneedle{transform-origin:16px 16px}
-html[data-mode=dark] .fab.cmp{color:#fff}
+html[data-mode=dark] .fab.cmp{color:#fff}html[data-mode=dark] .cneedle path{stroke:#fff}
 #map.hup .pp,#map.hup .city{rotate:calc(-1*var(--rot,0deg));transform-origin:0 0}
 .ctlfloat{position:absolute!important;left:0;right:0;bottom:0;top:var(--fbh,58px);pointer-events:none;z-index:900}
 .youbeam{position:absolute;inset:0;opacity:0;transition:opacity .25s;will-change:transform;pointer-events:none}
@@ -749,7 +749,7 @@ html[data-mode=dark] .rk.r1,html[data-mode=dark] .rk.r2,html[data-mode=dark] .rk
     <div class="pwban" id="pwBan" role="status"></div>
     <div class="tripask" id="tripAsk" role="dialog" aria-label="Quick price check"></div>
     <div class="hint" id="hint">Tap the map where you are</div>
-    <button class="fab cmp" id="cmpBtn" aria-label="Compass" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L21 16 L11 16 Z" fill="#F28A30"/><path d="M16 29 L21 16 L11 16 Z" fill="currentColor"/></g><circle cx="16" cy="16" r="2" fill="#fff" stroke="currentColor" stroke-width="1"/></svg></button>
+    <button class="fab cmp" id="cmpBtn" aria-label="Facing direction" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L26 28 L16 22 L6 28 Z" fill="#F28A30" stroke="#1B355A" stroke-width="2" stroke-linejoin="round"/></g></svg></button>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
   <section class="sheet" id="sheet" data-s="peek">
@@ -964,7 +964,7 @@ function hdgTick(){hdgRaf=0;if(hdg===null)return;let more=false;
   paintRot();if(more)hdgRaf=requestAnimationFrame(hdgTick)}
 function paintRot(){const mp=$('map');if(mp&&follow){mp.style.transform='rotate('+rotShown+'deg)'}mp&&mp.style.setProperty('--rot',rotShown+'deg');
   if(youBeam)youBeam.style.transform='rotate('+hdgShown+'deg)';
-  if(cmpEl){const n=cmpEl.querySelector('.cneedle');if(n)n.style.transform='rotate('+rotShown+'deg)'}}
+  if(cmpEl){const n=cmpEl.querySelector('.cneedle');if(n)n.style.transform='rotate('+(hdgShown+rotShown)+'deg)'}}
 /* Heading-up: the map turns so the way you are facing is always up, like Google Maps. The map layer is made big enough that its corners never show. */
 let ctlEl=null,ctlHome=null;
 function sizeFollowMap(){const mp=$('map');if(!mp||!follow)return;const top=parseFloat(getComputedStyle(mp).getPropertyValue('--fbh'))||58;const W=wrap.clientWidth,H=wrap.clientHeight-top;const S=Math.ceil(Math.hypot(W,H))+4;
@@ -974,8 +974,8 @@ function setFollow(on,quiet){if(!m)return;on=!!on&&hdg!==null;if(on===follow)ret
     sizeFollowMap();if(m.getZoom()<16)m.setZoom(16,{animate:false});m.setView([you.la,you.ln],m.getZoom(),{animate:false});hdgShown=hdg;setTimeout(drawPins,50)}
   else{follow=false;mp.classList.remove('hup');mp.style.transform='';['inset','width','height','left','top'].forEach(k=>mp.style.removeProperty(k));
     if(ctlEl&&ctlHome){ctlEl.classList.remove('ctlfloat');ctlHome.appendChild(ctlEl)}rotShown=0;mp.style.setProperty('--rot','0deg');m.invalidateSize({animate:false});m.setView([you.la,you.ln],m.getZoom(),{animate:false});setTimeout(drawPins,50)}
-  syncCmp();if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick);if(!quiet)toast(on?'Map turns with you':'North is up')}
-function syncCmp(){if(!cmpEl)return;cmpEl.classList.toggle('show',hdg!==null);cmpEl.classList.toggle('on',follow);cmpEl.setAttribute('aria-pressed',follow?'true':'false');cmpEl.setAttribute('aria-label',follow?'Compass. Map turns with you. Tap for north up':'Compass. North is up. Tap to turn the map with you')}
+  syncCmp();if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick);if(!quiet)toast(on?'Map turns with you':'Map stays north up')}
+function syncCmp(){if(!cmpEl)return;cmpEl.classList.toggle('show',hdg!==null);cmpEl.classList.toggle('on',follow);cmpEl.setAttribute('aria-pressed',follow?'true':'false');cmpEl.setAttribute('aria-label',follow?'Facing direction. The map turns with you. Tap to keep north up':'Facing direction. North is up. Tap to turn the map with you')}
 function setHdg(v,src){if(v==null||isNaN(v))return;v=((v%360)+360)%360;const first=hdg===null;hdg=v;hdgSrc=src;if(first){hdgShown=v;syncCmp();if(followPref&&!userOff&&you&&m)setFollow(true,true)}if(youBeam)youBeam.classList.add('on');if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick)}
 function onOrient(e){const now=Date.now();if(now-hdgAt<60)return;let h=null;
   if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
