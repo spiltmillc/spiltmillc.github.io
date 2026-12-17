@@ -120,11 +120,11 @@ html[data-mode=dark] .pp .ck{background:#0E8A7E;border-color:#0B1220}
 .zlo .pp:not(.cheap):not(.sel)::after{display:none}
 .youwrap{position:relative;width:64px;height:64px}
 .youwrap .youdot{position:absolute;left:21px;top:21px;z-index:2}
-.fab.cmp{top:calc(var(--fbh,58px) + 12px);bottom:auto!important;right:12px;width:44px;height:44px;display:none;color:#1B355A;touch-action:manipulation}
+.fab.cmp{bottom:min(calc(var(--sh,96px) + 28px),calc(100% - 128px))!important;right:66px;background:#fff;width:44px;height:44px;display:none;color:#1B355A;touch-action:manipulation}
 .fab.cmp.show{display:grid}.fab.cmp.on{border:2px solid #0B7A70}
-.fab.cmp svg{width:32px;height:32px;overflow:visible}
+.fab.cmp svg{width:38px;height:38px;overflow:visible}
 .cneedle{transform-origin:16px 16px}
-html[data-mode=dark] .fab.cmp{color:#fff}html[data-mode=dark] .cneedle path{stroke:#fff}
+html[data-mode=dark] .fab.cmp{background:var(--panel)}@media(min-width:760px){.fab.cmp{right:76px;bottom:110px!important}}
 #map.hup .pp,#map.hup .city{rotate:calc(-1*var(--rot,0deg));transform-origin:0 0}
 .ctlfloat{position:absolute!important;left:0;right:0;bottom:0;top:var(--fbh,58px);pointer-events:none;z-index:900}
 .youbeam{position:absolute;inset:0;opacity:0;transition:opacity .25s;will-change:transform;pointer-events:none}
@@ -749,7 +749,7 @@ html[data-mode=dark] .rk.r1,html[data-mode=dark] .rk.r2,html[data-mode=dark] .rk
     <div class="pwban" id="pwBan" role="status"></div>
     <div class="tripask" id="tripAsk" role="dialog" aria-label="Quick price check"></div>
     <div class="hint" id="hint">Tap the map where you are</div>
-    <button class="fab cmp" id="cmpBtn" aria-label="Facing direction" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L26 28 L16 22 L6 28 Z" fill="#F28A30" stroke="#1B355A" stroke-width="2" stroke-linejoin="round"/></g></svg></button>
+    <button class="fab cmp" id="cmpBtn" aria-label="Compass" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L22 16 L10 16 Z" fill="#E53935"/><path d="M16 29 L22 16 L10 16 Z" fill="#8A929C"/></g></svg></button>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
   <section class="sheet" id="sheet" data-s="peek">
@@ -964,7 +964,7 @@ function hdgTick(){hdgRaf=0;if(hdg===null&&!follow)return;let more=false;
   paintRot();if(more)hdgRaf=requestAnimationFrame(hdgTick)}
 function paintRot(){const mp=$('map');if(mp&&rotOn()){mp.style.transform='rotate('+rotShown+'deg)'}mp&&mp.style.setProperty('--rot',rotShown+'deg');
   if(youBeam)youBeam.style.transform='rotate('+hdgShown+'deg)';
-  if(cmpEl){const n=cmpEl.querySelector('.cneedle');if(n)n.style.transform='rotate('+(hdg!==null?hdgShown+rotShown:rotShown)+'deg)'}}
+  if(cmpEl){const n=cmpEl.querySelector('.cneedle');if(n)n.style.transform='rotate('+rotShown+'deg)'}}
 /* Rotated map (heading-up follow, or turned by hand): the map layer is made big enough that its corners never show. */
 let ctlEl=null,ctlHome=null,manual=false,manualRot=0;
 const rotOn=()=>follow||manual;
