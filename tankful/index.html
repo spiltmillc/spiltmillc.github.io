@@ -961,13 +961,13 @@ const w180=d=>((d%360)+540)%360-180;
 let follow=false,rotShown=0,followPref=true,userOff=false,cmpEl=null;try{followPref=localStorage.getItem('tankful.follow')!=='off'}catch(e){}
 function hdgTick(){hdgRaf=0;if(hdg===null&&!follow)return;let more=false;
   if(hdg!==null){let d=w180(hdg-hdgShown);if(Math.abs(d)<0.4)hdgShown+=d;else{hdgShown+=d*0.25;more=true}}
-  if(manual){rotShown=manualRot}else{const want=follow?-hdgShown:0;let r=w180(want-rotShown);if(Math.abs(r)<0.4)rotShown+=r;else{rotShown+=r*0.25;more=true}}
+  if(manual){if(snapTo!==null){const r=w180(snapTo-rotShown);if(Math.abs(r)<0.4){rotShown=snapTo;snapTo=null}else{rotShown+=r*0.25;more=true}manualRot=rotShown}else rotShown=manualRot}else{const want=follow?-hdgShown:0;let r=w180(want-rotShown);if(Math.abs(r)<0.4)rotShown+=r;else{rotShown+=r*0.25;more=true}}
   paintRot();if(more)hdgRaf=requestAnimationFrame(hdgTick)}
 function paintRot(){const mp=$('map');if(mp&&rotOn()){mp.style.transform='rotate('+rotShown+'deg)'}mp&&mp.style.setProperty('--rot',rotShown+'deg');
   if(youBeam)youBeam.style.transform='rotate('+hdgShown+'deg)';
   if(cmpEl){const n=cmpEl.querySelector('.cneedle');if(n)n.style.transform='rotate('+rotShown+'deg)'}}
 /* Rotated map (heading-up follow, or turned by hand): the map layer is made big enough that its corners never show. */
-let ctlEl=null,ctlHome=null,manual=false,manualRot=0;
+let ctlEl=null,ctlHome=null,manual=false,manualRot=0,snapTo=null;
 const rotOn=()=>follow||manual;
 function sizeFollowMap(){const mp=$('map');if(!mp||!rotOn())return;const top=parseFloat(getComputedStyle(mp).getPropertyValue('--fbh'))||58;const W=wrap.clientWidth,H=wrap.clientHeight-top;const S=Math.ceil(Math.hypot(W,H))+4;
   const st=(k,v)=>mp.style.setProperty(k,v,'important');st('inset','auto');st('width',S+'px');st('height',S+'px');st('left',(W-S)/2+'px');st('top',(top+(H-S)/2)+'px');if(m)m.invalidateSize({animate:false})}
@@ -982,10 +982,12 @@ function setFollow(on,quiet){if(!m)return;on=!!on&&hdg!==null;
   syncCmp();if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick);if(!quiet)toast(on?'Map turns with you':'Map stays north up')}
 /* Turned by hand: leaves follow mode but keeps the current angle. */
 function startManual(){if(!m||manual)return;manual=true;follow=false;userOff=true;enterRot();manualRot=rotShown;syncCmp()}
-function rotateBy(d){startManual();manualRot+=d;rotShown=manualRot;paintRot()}
-function snapBack(){userOff=false;followPref=true;try{localStorage.removeItem('tankful.follow')}catch(e){}
-  if(hdg!==null){if(follow){m.setView([you.la,you.ln],Math.max(m.getZoom(),16),{animate:true})}else setFollow(true,true)}
-  else{manual=false;follow=false;exitRot();syncCmp()}}
+function rotateBy(d){snapTo=null;startManual();manualRot+=d;rotShown=manualRot;paintRot()}
+/* Compass tap: turn the map once so you face forward, then leave it still. The pin and cone keep turning with you. */
+function snapBack(){userOff=false;snapTo=null;
+  if(hdg!==null){if(!manual){manual=true;follow=false;enterRot();manualRot=rotShown}snapTo=-hdgShown;m.setView([you.la,you.ln],m.getZoom(),{animate:true});syncCmp();if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick)}
+  else{manual=false;follow=false;exitRot();syncCmp()}
+  if(cmpEl)cmpEl.blur()}
 function syncCmp(){if(!cmpEl)return;const on=hdg!==null||manual;cmpEl.classList.toggle('show',on);cmpEl.classList.toggle('on',follow);cmpEl.setAttribute('aria-pressed',follow?'true':'false');cmpEl.setAttribute('aria-label',follow?'Facing direction. The map turns with you':(hdg!==null?'Facing direction. Tap to bring the map back to where you face':'Tap to turn the map back to north up'))}
 /* Hand turning: two-finger twist on touch screens, right-drag or Shift-drag with a mouse. One finger or the left mouse button pans, also while turned. */
 {const ptr=new Map();let tw=null,pan=null,rd=null,sup=false;const deg=r=>r*180/Math.PI;
