@@ -123,7 +123,7 @@ html[data-mode=dark] .pp .ck{background:#0E8A7E;border-color:#0B1220}
 .fab.cmp{bottom:min(calc(var(--sh,96px) + 28px),calc(100% - 128px))!important;right:66px;background:#fff;width:44px;height:44px;display:none;color:#1B355A;touch-action:manipulation}
 .fab.cmp.show{display:grid}.fab.cmp.on{border:2px solid #0B7A70}
 .fab.cmp svg{width:38px;height:38px;overflow:visible}
-.cneedle{transform-origin:16px 16px}
+.cneedle{transform-box:view-box;transform-origin:50% 50%}.fab.cmp svg{display:block;margin:auto}
 html[data-mode=dark] .fab.cmp{background:var(--panel)}@media(min-width:760px){.fab.cmp{right:76px;bottom:110px!important}}
 #map.hup .pp,#map.hup .city{rotate:calc(-1*var(--rot,0deg));transform-origin:0 0}
 .ctlfloat{position:absolute!important;left:0;right:0;bottom:0;top:var(--fbh,58px);pointer-events:none;z-index:900}
@@ -749,7 +749,7 @@ html[data-mode=dark] .rk.r1,html[data-mode=dark] .rk.r2,html[data-mode=dark] .rk
     <div class="pwban" id="pwBan" role="status"></div>
     <div class="tripask" id="tripAsk" role="dialog" aria-label="Quick price check"></div>
     <div class="hint" id="hint">Tap the map where you are</div>
-    <button class="fab cmp" id="cmpBtn" aria-label="Compass" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L22 16 L10 16 Z" fill="#E53935"/><path d="M16 29 L22 16 L10 16 Z" fill="#8A929C"/></g></svg></button>
+    <button class="fab cmp" id="cmpBtn" aria-label="Compass" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="cneedle"><path d="M16 3 L19.6 16 L12.4 16 Z" fill="#E53935"/><path d="M16 29 L19.6 16 L12.4 16 Z" fill="#8A929C"/></g></svg></button>
     <button class="fab" id="locBtn" aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
   </div>
   <section class="sheet" id="sheet" data-s="peek">
@@ -1003,7 +1003,7 @@ function syncCmp(){if(!cmpEl)return;const on=hdg!==null||manual;cmpEl.classList.
    const t=rotShown*Math.PI/180,c=Math.cos(t),s=Math.sin(t);m.panBy([-(dx*c+dy*s),-(-dx*s+dy*c)],{animate:false})}},true);
  const up=e=>{if(!ptr.delete(e.pointerId))return;if(pan&&pan.moved){sup=true;setTimeout(()=>sup=false,60)}if(ptr.size<2)tw=null;if(ptr.size===0)pan=null;rd=null};
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)}
-function setHdg(v,src){if(v==null||isNaN(v))return;v=((v%360)+360)%360;const first=hdg===null;hdg=v;hdgSrc=src;if(first){hdgShown=v;syncCmp();if(followPref&&!userOff&&you&&m)setFollow(true,true)}if(youBeam)youBeam.classList.add('on');if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick)}
+function setHdg(v,src){if(v==null||isNaN(v))return;v=((v%360)+360)%360;const first=hdg===null;if(!first){const dd=w180(v-hdg);if(Math.abs(dd)<3)return;v=(hdg+dd*0.5+360)%360}hdg=v;hdgSrc=src;if(first){hdgShown=v;syncCmp()}if(youBeam)youBeam.classList.add('on');if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick)}
 function onOrient(e){const now=Date.now();if(now-hdgAt<60)return;let h=null;
   if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
   else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=360-e.alpha;
@@ -1117,7 +1117,7 @@ function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Findi
   geoTry(p=>{clearTimeout(sl);m.fire('locationfound',{latlng:{lat:p.coords.latitude,lng:p.coords.longitude},accuracy:p.coords.accuracy})},e=>{clearTimeout(sl);m.fire('locationerror',{code:e&&e.code,message:e&&e.message})})}
 document.addEventListener('visibilitychange',()=>{const b=$('locAsk');if(document.visibilityState==='visible'&&b&&b.classList.contains('on')&&b.classList.contains('help')&&!locating){quietLoc=true;findMe()}});
 cmpEl=$('cmpBtn');cmpEl.onclick=()=>snapBack();syncCmp();
-$('locBtn').onclick=()=>{startCompass();if(!m)return;userOff=false;if(followPref&&hdg!==null)setTimeout(()=>setFollow(true,true),0);if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
+$('locBtn').onclick=()=>{startCompass();if(!m)return;userOff=false;if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
   const top=[...a].sort((x,y)=>x.p.v-y.p.v)[0];
