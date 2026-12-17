@@ -975,7 +975,7 @@ function setFollow(on,quiet){if(!m)return;on=!!on&&hdg!==null;if(on===follow)ret
   else{follow=false;mp.classList.remove('hup');mp.style.transform='';['inset','width','height','left','top'].forEach(k=>mp.style.removeProperty(k));
     if(ctlEl&&ctlHome){ctlEl.classList.remove('ctlfloat');ctlHome.appendChild(ctlEl)}rotShown=0;mp.style.setProperty('--rot','0deg');m.invalidateSize({animate:false});m.setView([you.la,you.ln],m.getZoom(),{animate:false});setTimeout(drawPins,50)}
   syncCmp();if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick);if(!quiet)toast(on?'Map turns with you':'Map stays north up')}
-function syncCmp(){if(!cmpEl)return;cmpEl.classList.toggle('show',hdg!==null);cmpEl.classList.toggle('on',follow);cmpEl.setAttribute('aria-pressed',follow?'true':'false');cmpEl.setAttribute('aria-label',follow?'Facing direction. The map turns with you. Tap to keep north up':'Facing direction. North is up. Tap to turn the map with you')}
+function syncCmp(){if(!cmpEl)return;cmpEl.classList.toggle('show',hdg!==null);cmpEl.classList.toggle('on',follow);cmpEl.setAttribute('aria-pressed',follow?'true':'false');cmpEl.setAttribute('aria-label',follow?'Facing direction. The map turns with you':'Facing direction. Tap to bring the map back to where you face')}
 function setHdg(v,src){if(v==null||isNaN(v))return;v=((v%360)+360)%360;const first=hdg===null;hdg=v;hdgSrc=src;if(first){hdgShown=v;syncCmp();if(followPref&&!userOff&&you&&m)setFollow(true,true)}if(youBeam)youBeam.classList.add('on');if(!hdgRaf)hdgRaf=requestAnimationFrame(hdgTick)}
 function onOrient(e){const now=Date.now();if(now-hdgAt<60)return;let h=null;
   if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
@@ -1089,7 +1089,7 @@ function geoTry(ok,bad){const g=navigator.geolocation;if(!g){bad({code:2});retur
 function findMe(){if(!m||locating)return;locating=true;if(!quietLoc)toast('Finding you…');const sl=setTimeout(()=>{if(locating&&!quietLoc)toast('Still looking. GPS can take a moment indoors.')},6000);
   geoTry(p=>{clearTimeout(sl);m.fire('locationfound',{latlng:{lat:p.coords.latitude,lng:p.coords.longitude},accuracy:p.coords.accuracy})},e=>{clearTimeout(sl);m.fire('locationerror',{code:e&&e.code,message:e&&e.message})})}
 document.addEventListener('visibilitychange',()=>{const b=$('locAsk');if(document.visibilityState==='visible'&&b&&b.classList.contains('on')&&b.classList.contains('help')&&!locating){quietLoc=true;findMe()}});
-cmpEl=$('cmpBtn');cmpEl.onclick=()=>{const on=!follow;followPref=on;userOff=false;try{localStorage.setItem('tankful.follow',on?'on':'off')}catch(e){}setFollow(on)};syncCmp();
+cmpEl=$('cmpBtn');cmpEl.onclick=()=>{userOff=false;followPref=true;try{localStorage.removeItem('tankful.follow')}catch(e){}if(follow){m.setView([you.la,you.ln],Math.max(m.getZoom(),16),{animate:true});return}setFollow(true,true)};syncCmp();
 $('locBtn').onclick=()=>{startCompass();if(!m)return;userOff=false;if(followPref&&hdg!==null)setTimeout(()=>setFollow(true,true),0);if(setting){setting=false;wrap.classList.remove('setting');return}quietLoc=false;findMe()};
 function list(){const A=area(),L=fillL(),f=FUELS.find(x=>x.id===fuel);let a=visible().map(s=>({s,p:best(s,fuel),d:km(you,s)}));
   a.sort(sort==='cheap'?(x,y)=>x.p.v-y.p.v||x.d-y.d:(x,y)=>x.d-y.d);
