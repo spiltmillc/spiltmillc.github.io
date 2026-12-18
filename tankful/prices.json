@@ -60,8 +60,10 @@
  ],
  "next": {
   "w": "2026-12-22",
-  "g": null,
-  "d": null,
-  "src": ""
+  "g": -0.5,
+  "d": -3.1,
+  "official": false,
+  "news": true,
+  "src": "https://www.gmanetwork.com/news/money/economy/1013040/diesel-gasoline-prices-seen-rolling-back-next-week/story/"
  }
 }
